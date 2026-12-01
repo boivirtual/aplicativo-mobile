@@ -492,8 +492,16 @@ class _PedidoModalState extends State<PedidoModal> {
         child: SingleChildScrollView(
           child: Table(
             defaultColumnWidth: const IntrinsicColumnWidth(),
-            // a descrição fica com o que sobrar (quebra se precisar)
-            columnWidths: const {1: FlexColumnWidth()},
+            // a descrição fica com o que sobrar; a quantidade (texto livre)
+            // ocupa no máximo 35% da linha, senão um texto comprido toma o
+            // espaço da descrição (as duas quebram se precisar)
+            columnWidths: const {
+              1: FlexColumnWidth(),
+              2: MinColumnWidth(
+                IntrinsicColumnWidth(),
+                FractionColumnWidth(0.35),
+              ),
+            },
             defaultVerticalAlignment: TableCellVerticalAlignment.top,
             children: linhas,
           ),

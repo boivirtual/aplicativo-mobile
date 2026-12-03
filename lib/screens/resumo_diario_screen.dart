@@ -899,18 +899,36 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     // dia escolhido no calendário já registrado: avisa, fica na data que
     // estava e confere ela de novo
     final tipo = r?.tipoNoDia;
-    if (nova != null && tipo != null) {
+    if (nova != null && tipo == 'F') {
       setState(() => _conferindoDia = false);
       await AppAlert.erro(
         context,
-        tipo == 'F'
-            ? 'O dia ${_formatar(nova)} já foi registrado como folga. '
-                  'Escolha outra data.'
-            : 'O dia ${_formatar(nova)} já tem o resumo registrado. '
-                  'Escolha outra data.',
+        'O dia ${_formatar(nova)} já foi registrado como folga. '
+        'Escolha outra data.',
       );
       if (!mounted || minha != _conferencia) return;
       await _conferirDiaAnterior();
+      return;
+    }
+    // dia escolhido no calendário já com resumo: Alterar Resumo (a tela
+    // passa para esse dia), Outra Data (calendário de novo) ou Sair
+    if (nova != null && tipo == 'R') {
+      setState(() => _conferindoDia = false);
+      final escolha = await _avisoDiaRegistrado(nova);
+      if (!mounted || minha != _conferencia) return;
+      if (escolha == 'alterar') {
+        setState(() => _data = nova);
+        await _iniciarAlteracao();
+      } else {
+        // a data da tela continua a de antes (conferida de novo, sem aviso)
+        await _conferirDiaAnterior(avisar: false);
+        if (!mounted) return;
+        if (escolha == 'data') {
+          await _escolherDataInicial(inicial: nova);
+        } else {
+          _sairDoResumo();
+        }
+      }
       return;
     }
     setState(() {

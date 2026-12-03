@@ -1056,27 +1056,32 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           if (!saiu) Navigator.pop(ctx, 'sair');
         },
         child: AlertDialog(
-          title: const Text('Atenção'),
-          content: Text(
-            'O dia ${_formatar(dia)} já tem o resumo registrado.\n'
-            'Selecione uma opção.',
-          ),
-          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          actionsAlignment: MainAxisAlignment.end,
-          actions: [
-            botaoTexto(ctx, 'Alterar Resumo', 'alterar'),
-            botaoTexto(ctx, 'Outra Data', 'data'),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _azulBotao,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+          title: const Text('Atenção!'),
+          // a informação e, separado e com peso maior, o pedido
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('O dia ${_formatar(dia)} já tem o resumo registrado.'),
+              const SizedBox(height: 16),
+              Text(
+                'Selecione uma Opção!',
+                style: _textoForte(16, Colors.black87),
               ),
-              onPressed: () => Navigator.pop(ctx, 'sair'),
-              child: const Text('Sair', style: TextStyle(fontSize: 14)),
+            ],
+          ),
+          // botões ocupando a largura toda do modal
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          actions: [
+            Row(
+              children: [
+                botao(ctx, 'Alterar Resumo', 'alterar'),
+                const SizedBox(width: 6),
+                botao(ctx, 'Outra Data', 'data'),
+                const SizedBox(width: 6),
+                botao(ctx, 'Sair', 'sair', destaque: true),
+              ],
             ),
           ],
         ),

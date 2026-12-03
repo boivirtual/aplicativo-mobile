@@ -1521,6 +1521,82 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     ),
   ];
 
+  /// Sim do "Todos os usuários já Atualizaram os dados On-Line?": avisa que
+  /// o que não foi enviado não entra no resumo. Continuar segue para a
+  /// Seção 1; Sair (em evidência, também o voltar do Android) volta para a
+  /// tela inicial do aplicativo.
+  Future<void> _confirmarAtualizacao() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Widget botao(
+      BuildContext ctx,
+      String texto,
+      String valor, {
+      bool destaque = false,
+    }) => Expanded(
+      child: SizedBox(
+        height: 40,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: destaque ? _azulBotao : const Color(0xFFE9ECEF),
+            foregroundColor: destaque ? Colors.white : const Color(0xFF333333),
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          onPressed: () => Navigator.pop(ctx, valor),
+          child: Text(texto, style: const TextStyle(fontSize: 14)),
+        ),
+      ),
+    );
+    final escolha = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        // voltar do Android = Sair
+        canPop: false,
+        onPopInvokedWithResult: (saiu, _) {
+          if (!saiu) Navigator.pop(ctx, 'sair');
+        },
+        child: AlertDialog(
+          title: const Text('Atenção!'),
+          content: Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(
+                  text:
+                      'Se algum usuário ainda não enviou os dados do '
+                      'celular, eles ',
+                ),
+                TextSpan(
+                  text: 'não entrarão neste resumo',
+                  style: _textoForte(15, Colors.black87),
+                ),
+                const TextSpan(text: '.'),
+              ],
+            ),
+          ),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          actions: [
+            Row(
+              children: [
+                botao(ctx, 'Continuar', 'continuar'),
+                const SizedBox(width: 8),
+                botao(ctx, 'Sair', 'sair', destaque: true),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (escolha == 'continuar') {
+      await _abrirSecao1();
+    } else {
+      _sairDoResumo();
+    }
+  }
+
   /// Caixa vermelha de aviso (alert-danger do web).
   Widget _avisoTelaInicial(String texto, {Widget? acao}) => Container(
     width: double.infinity,

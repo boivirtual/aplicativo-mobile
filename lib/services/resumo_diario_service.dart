@@ -127,6 +127,37 @@ class ResumoDiarioService {
     return 'Não foi possível registrar a folga. Tente novamente.';
   }
 
+  /// "Alterar Resumo": o Resumo gravado do [dia] da [fazenda], no mesmo
+  /// formato da gravação (ver rest/resumo-diario/resumo.php). Só online.
+  /// null se não conseguiu buscar.
+  Future<Map<String, dynamic>?> lerResumo(
+    String bd,
+    String fazenda,
+    DateTime dia,
+  ) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse("${ApiConfig.baseUrl}/rest/resumo-diario/resumo.php"),
+            headers: {"Content-Type": "application/json"},
+            body: json.encode({
+              'bd': bd,
+              'fazenda': fazenda,
+              'data': _diaApi(dia),
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) return null;
+      final dados = json.decode(response.body);
+      if (dados is Map && dados['success'] == true && dados['resumo'] is Map) {
+        return Map<String, dynamic>.from(dados['resumo'] as Map);
+      }
+    } catch (e) {
+      debugPrint('[ResumoDiario] ler resumo: falhou -> $e');
+    }
+    return null;
+  }
+
   /// "Finalizar" da Seção 9: grava o Resumo do [dia] da [fazenda] com os
   /// dados das seções ([resumo], ver rest/resumo-diario/gravar.php). Só
   /// online. Devolve null se gravou (ou se já estava gravado — reenvio) ou
@@ -137,6 +168,7 @@ class ResumoDiarioService {
     String usuario,
     DateTime dia,
     Map<String, dynamic> resumo,
+    {bool alterar = false}
   ) async {
     try {
       final response = await http
@@ -149,6 +181,8 @@ class ResumoDiarioService {
               'usuario': usuario,
               'data': _diaApi(dia),
               'resumo': resumo,
+              // "Alterar Resumo": grava por cima do resumo do dia
+              if (alterar) 'alterar': true,
             }),
           )
           .timeout(const Duration(seconds: 30));

@@ -977,6 +977,218 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     }
   }
 
+  /// Resumo já gravado da data da tela: o modal com as opções e o que cada
+  /// uma faz.
+  Future<void> _opcoesDiaRegistrado() async {
+    final escolha = await _avisoDiaRegistrado(_data);
+    if (!mounted) return;
+    if (escolha == 'alterar') {
+      await _iniciarAlteracao();
+    } else if (escolha == 'data') {
+      await _escolherDataInicial();
+    } else {
+      _sairDoResumo();
+    }
+  }
+
+  /// "O dia ... já tem o resumo registrado. Selecione uma opção.": Alterar
+  /// Resumo, Outra Data ou Sair (Sair em evidência, btn-primary). Devolve
+  /// 'alterar', 'data' ou 'sair'.
+  Future<String> _avisoDiaRegistrado(DateTime dia) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Widget botaoTexto(BuildContext ctx, String texto, String valor) =>
+        TextButton(
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+          onPressed: () => Navigator.pop(ctx, valor),
+          child: Text(texto, style: const TextStyle(fontSize: 14)),
+        );
+    final escolha = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        // voltar do Android = Sair
+        canPop: false,
+        onPopInvokedWithResult: (saiu, _) {
+          if (!saiu) Navigator.pop(ctx, 'sair');
+        },
+        child: AlertDialog(
+          title: const Text('Atenção'),
+          content: Text(
+            'O dia ${_formatar(dia)} já tem o resumo registrado.\n'
+            'Selecione uma opção.',
+          ),
+          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          actionsAlignment: MainAxisAlignment.end,
+          actions: [
+            botaoTexto(ctx, 'Alterar Resumo', 'alterar'),
+            botaoTexto(ctx, 'Outra Data', 'data'),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _azulBotao,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () => Navigator.pop(ctx, 'sair'),
+              child: const Text('Sair', style: TextStyle(fontSize: 14)),
+            ),
+          ],
+        ),
+      ),
+    );
+    return escolha ?? 'sair';
+  }
+
+  /// Sai do Resumo (tela limpa) e volta para a tela inicial do aplicativo.
+  void _sairDoResumo() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(_limparResumo);
+    if (widget.onBack != null) {
+      widget.onBack!();
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
+  /// "Alterar Resumo": busca o resumo gravado da data da tela (só online),
+  /// preenche todas as seções com ele e começa pela Seção 1. O que mudou no
+  /// sistema desde a gravação (atividades da Seção 1) aparece para
+  /// confirmar como da primeira vez — ver [_marcarDoResumoSalvo].
+  Future<void> _iniciarAlteracao() async {
+    final bd = _bd;
+    final fazenda = _fazenda;
+    if (bd == null || fazenda == null) return;
+    final dia = _data;
+    setState(() => _conferindoDia = true);
+    final nivel = await ConnectivityService.instance.verificarAgora();
+    String? erro = _mensagemSemInternet(nivel);
+    Map<String, dynamic>? salvo;
+    if (erro == null) {
+      salvo = await ResumoDiarioService.instance.lerResumo(bd, fazenda, dia);
+      if (salvo == null) {
+        erro =
+            'Não foi possível buscar o resumo do dia ${_formatar(dia)}. '
+            'Tente novamente.';
+      }
+    }
+    if (!mounted) return;
+    setState(() => _conferindoDia = false);
+    if (erro != null) {
+      await AppAlert.erro(context, erro);
+      return;
+    }
+    setState(() {
+      _limparSecoes();
+      _preencherDoResumo(salvo!);
+      _alterando = true;
+      _resumoSalvo = salvo;
+      _aplicarResumoSalvo = true;
+      _tipoNoDiaTela = null;
+    });
+    await _abrirSecao1();
+  }
+
+  /// Preenche as seções com o resumo gravado (mesmo formato da gravação,
+  /// ver [_dadosDoResumo]).
+  void _preencherDoResumo(Map<String, dynamic> r) {
+    List<Map<String, dynamic>> lista(String campo) => [
+      for (final m in (r[campo] as List? ?? const []))
+        if (m is Map) Map<String, dynamic>.from(m),
+    ];
+    Set<int> ids(String campo) => {
+      for (final p in lista(campo))
+        if (int.tryParse('${p['id']}') case final id?) id,
+    };
+    List<String> textos(String campo) => [
+      for (final t in (r[campo] as List? ?? const [])) '$t',
+    ];
+    String texto(String campo) => '${r[campo] ?? ''}';
+    TimeOfDay? hora(String campo) {
+      final p = texto(campo).split(':');
+      if (p.length < 2) return null;
+      final h = int.tryParse(p[0]), m = int.tryParse(p[1]);
+      return h == null || m == null ? null : TimeOfDay(hour: h, minute: m);
+    }
+
+    // Seção 3
+    _conferiuGado = switch (r['conferiu_gado']) {
+      'T' => 'todo',
+      'P' => 'parte',
+      'N' => 'nao',
+      _ => null,
+    };
+    _pastosConferidos.addAll(ids('pastos_conferidos'));
+    _encontradosController.text = r['animais_encontrados'] == null
+        ? ''
+        : '${r['animais_encontrados']}';
+    _pastosDiferenca.addAll(ids('pastos_diferenca'));
+    _conferiuPrenhas = switch (r['conferiu_prenhas']) {
+      'S' => 'sim',
+      'N' => 'nao',
+      _ => null,
+    };
+    _obsRebanhoController.text = texto('obs_rebanho');
+    _obsLiberada = _obsRebanhoController.text.isNotEmpty;
+    // Seção 4
+    _curralMarcadas.addAll(textos('curral_atividades'));
+    final remedios = lista('remedios');
+    _remedio = remedios.isEmpty ? null : {'aplicacoes': remedios};
+    _outrasAtividadesController.text = texto('curral_outras');
+    // Seções 5 a 8
+    _nenhumaMistura = r['nenhuma_mistura'] == 'S';
+    _misturas = lista('misturas');
+    _nenhumServico = r['nenhum_servico'] == 'S';
+    _servicos = lista('servicos');
+    _nenhumaSolicitacao = r['nenhuma_solicitacao'] == 'S';
+    _pedidos = lista('pedidos');
+    _nenhumaChegadaSaida = r['nenhuma_chegada_saida'] == 'S';
+    _movimentos = lista('chegadas_saidas');
+    // Seção 9 (a equipe volta pela presença de cada funcionário; a lista
+    // de funcionários é buscada de novo ao entrar na seção)
+    _tratorInicio = hora('trator_inicio');
+    _tratorTermino = hora('trator_termino');
+    _motivosMarcados.addAll(textos('trator_motivos'));
+    _outrosMotivosController.text = texto('trator_outros_motivos');
+    _bombaInicio = hora('bomba_inicio');
+    _bombaTermino = hora('bomba_termino');
+    for (final f in lista('equipe')) {
+      final id = int.tryParse('${f['id']}');
+      final presenca = f['presenca']?.toString();
+      if (id != null && presenca != null) _presencaMarcada[id] = presenca;
+    }
+    _obsGeraisController.text = texto('obs_gerais');
+  }
+
+  /// Alterar Resumo, ao carregar as atividades da Seção 1: marca as que
+  /// estão iguais ao que foi gravado; as novas ou que mudaram (ex.: mais um
+  /// nascimento) ficam para confirmar como da primeira vez. Devolve true se
+  /// nada mudou.
+  bool _marcarDoResumoSalvo(AtividadesDoDia a) {
+    final s = _resumoSalvo!;
+    num n(Object? v) => v is num ? v : 0;
+    final chuvaSalva = s['chuva_mm'];
+    final iguais = <String, bool>{
+      'choveu': chuvaSalva is num
+          ? a.chuvaMm != null && (chuvaSalva - a.chuvaMm!).abs() < 0.005
+          : a.chuvaMm == null,
+      'mudei_pasto': (s['mudou_pasto'] == 'S') == a.mudouPasto,
+      'nutricao': (s['nutricao'] == 'S') == a.nutricao,
+      'nascimento': n(s['nascimentos']) == a.nascimentos,
+      'aborto_natimorto': n(s['abortos']) == a.abortos,
+      'morte': n(s['mortes']) == a.mortes,
+    };
+    for (final e in iguais.entries) {
+      if (e.value && _atividadesRegistradas.containsKey(e.key)) {
+        _atividadesMarcadas.add(e.key);
+      }
+    }
+    return iguais.values.every((v) => v);
+  }
+
   bool _registrandoFolga = false;
 
   /// Grava o [dia] como Folga da fazenda (no servidor, só online) e volta

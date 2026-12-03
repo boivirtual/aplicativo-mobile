@@ -1474,21 +1474,23 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             child: SizedBox(
               height: 48,
               child: ElevatedButton(
+                // Sim em btn-default; o Não fica em evidência
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: EstiloApp.azulPrimario,
-                  disabledBackgroundColor: EstiloApp.azulPrimario,
-                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0xFFE9ECEF),
+                  disabledBackgroundColor: const Color(0xFFE9ECEF),
+                  foregroundColor: const Color(0xFF333333),
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                onPressed: _carregandoAtividades ? null : _abrirSecao1,
+                onPressed: _carregandoAtividades ? null : _confirmarAtualizacao,
                 child: _carregandoAtividades
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: Color(0xFF333333),
                           strokeWidth: 2,
                         ),
                       )

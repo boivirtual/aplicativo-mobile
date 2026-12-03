@@ -797,7 +797,10 @@ class _RemedioModalState extends State<RemedioModal> {
                             ],
                           )
                         else
-                          _botaoGuardar('+ Medicamento', _guardarEOutro),
+                          _botaoGuardar(
+                            'Gravar e Incluir Outro',
+                            _guardarEOutro,
+                          ),
                         if (_aplicacoes.isNotEmpty) _listaAplicacoes(),
                       ],
                     ),
@@ -819,7 +822,7 @@ class _RemedioModalState extends State<RemedioModal> {
                         ),
                         onPressed: _confirmar,
                         child: const Text(
-                          'Encerrar Aplicação',
+                          'Gravar e Encerrar',
                           style: TextStyle(fontSize: 16, color: Colors.white),
                         ),
                       ),

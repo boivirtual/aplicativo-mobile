@@ -621,6 +621,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Dados do modal "Aplicação de Remédio(s)" (card "Aplicamos Remédio(s)").
   Map<String, dynamic>? _remedio;
 
+  /// Quantos remédios estão na lista do modal (aparece no card).
+  int get _qtdeRemedios => (_remedio?['aplicacoes'] as List?)?.length ?? 0;
+
   /// Seção 4 pronta para o Próximo: alguma atividade (ou "Nenhuma das
   /// Atividades") marcada.
   bool get _secao4Completa => _curralMarcadas.isNotEmpty;

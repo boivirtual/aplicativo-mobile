@@ -14,7 +14,7 @@ import '../widgets/campo_topo_widget.dart';
 /// Campos: Categoria Animal (uma só), Qtde Animais e, com 1 animal, o Id do
 /// Brinco (opcional); Tipo; Nome do Produto (select na Vacina); Sintomas (só no
 /// Medicamento, vários, opcional);
-/// Qtde/Cabeça e Unidade. Devolve { aplicacoes } ao encerrar e também pelo
+/// Dose Aplicada e Unidade. Devolve { aplicacoes } ao encerrar e também pelo
 /// (x) — a lista vale do jeito que está; pelo (x) só os campos se perdem.
 class RemedioModal extends StatefulWidget {
   /// Dados já informados (editar); null = novo.
@@ -148,7 +148,7 @@ class _RemedioModalState extends State<RemedioModal> {
       : _produtoController.text.trim().isEmpty
       ? 'Informe o Nome do Produto.'
       : _doseController.text.trim().isEmpty
-      ? 'Informe a Qtde/Cabeça.'
+      ? 'Informe a Dose Aplicada.'
       : _unidade == null
       ? 'Selecione a Unidade.'
       : null;
@@ -370,7 +370,7 @@ class _RemedioModalState extends State<RemedioModal> {
         : _produtoController.text.trim().isEmpty
         ? 'Informe o Nome do Produto.'
         : _doseController.text.trim().isEmpty
-        ? 'Informe a Qtde/Cabeça.'
+        ? 'Informe a Dose Aplicada.'
         : _unidade == null
         ? 'Selecione a Unidade.'
         : null;
@@ -757,7 +757,7 @@ class _RemedioModalState extends State<RemedioModal> {
                           children: [
                             Expanded(
                               child: CampoTextoTopo(
-                                rotulo: 'Qtde/Cabeça',
+                                rotulo: 'Dose Aplicada',
                                 corRotulo: _corRotulo,
                                 controller: _doseController,
                                 keyboardType:

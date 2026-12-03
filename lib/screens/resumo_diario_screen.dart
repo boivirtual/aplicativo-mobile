@@ -1996,14 +1996,21 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
                                                     ),
                                               )
                                             : _secao == 9
-                                            ? const Row(
+                                            ? Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Icon(Icons.check, size: 20),
-                                                  SizedBox(width: 8),
+                                                  const Icon(
+                                                    Icons.check,
+                                                    size: 20,
+                                                  ),
+                                                  const SizedBox(width: 8),
                                                   Text(
-                                                    'Finalizar',
-                                                    style: TextStyle(
+                                                    // Alterar Resumo: grava
+                                                    // por cima
+                                                    _alterando
+                                                        ? 'Alterar'
+                                                        : 'Finalizar',
+                                                    style: const TextStyle(
                                                       fontSize: 16,
                                                       color: Colors.white,
                                                     ),

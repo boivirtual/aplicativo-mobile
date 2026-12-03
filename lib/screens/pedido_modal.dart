@@ -540,126 +540,136 @@ class _PedidoModalState extends State<PedidoModal> {
     if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
     _tecladoAntes = tecladoAberto;
     final exemplos = _exemplos;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      // centralizado, mas sem passar para cima da barra do título "Resumo
-      // Diário da Fazenda" quando o conteúdo é alto
-      alignment: Alignment.center,
-      insetPadding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                  child: Text(
-                    _editando == null
-                        ? 'Pedido'
-                        : 'Pedido ${_editando! + 1} — editando',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                  ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    controller: _rolagem,
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      4,
-                      12,
-                      tecladoAberto ? 160 : 12,
+    // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está
+    // (sem isso o modal fechava sem devolver nada e a lista se perdia)
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) {
+          Navigator.pop(context, <String, dynamic>{'pedidos': _pedidos});
+        }
+      },
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        // centralizado, mas sem passar para cima da barra do título "Resumo
+        // Diário da Fazenda" quando o conteúdo é alto
+        alignment: Alignment.center,
+        insetPadding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                    child: Text(
+                      _editando == null
+                          ? 'Pedido'
+                          : 'Pedido ${_editando! + 1} — editando',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _selectTipo(),
-                        const SizedBox(height: 12),
-                        // exemplos de acordo com o tipo escolhido
-                        CampoTextoTopo(
-                          rotulo: 'Descrição',
-                          corRotulo: _corRotulo,
-                          controller: _descricaoController,
-                          focusNode: _descricaoFoco,
-                          dica: exemplos.$1.isEmpty ? null : exemplos.$1,
-                          altura: null,
-                          linhas: 2,
-                          textCapitalization: TextCapitalization.sentences,
-                        ),
-                        const SizedBox(height: 12),
-                        CampoTextoTopo(
-                          rotulo: 'Quantidade',
-                          corRotulo: _corRotulo,
-                          controller: _qtdeController,
-                          focusNode: _qtdeFoco,
-                          dica: exemplos.$2.isEmpty ? null : exemplos.$2,
-                          altura: 64,
-                        ),
-                        const SizedBox(height: 12),
-                        _opcoesUrgencia(),
-                        const SizedBox(height: 14),
-                        if (_editando == null)
-                          _botao('Confirmar Pedido', _confirmar)
-                        else
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _botao(
-                                  'Confirmar Edição',
-                                  _confirmar,
-                                  cor: _azulBotao,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _botao(
-                                  'Cancelar',
-                                  _cancelarEdicao,
-                                  cor: const Color(0xFFE9ECEF),
-                                  corTexto: const Color(0xFF333333),
-                                ),
-                              ),
-                            ],
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      controller: _rolagem,
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        4,
+                        12,
+                        tecladoAberto ? 160 : 12,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _selectTipo(),
+                          const SizedBox(height: 12),
+                          // exemplos de acordo com o tipo escolhido
+                          CampoTextoTopo(
+                            rotulo: 'Descrição',
+                            corRotulo: _corRotulo,
+                            controller: _descricaoController,
+                            focusNode: _descricaoFoco,
+                            dica: exemplos.$1.isEmpty ? null : exemplos.$1,
+                            altura: null,
+                            linhas: 2,
+                            textCapitalization: TextCapitalization.sentences,
                           ),
-                        if (_pedidos.isNotEmpty) _listaPedidos(),
-                      ],
+                          const SizedBox(height: 12),
+                          CampoTextoTopo(
+                            rotulo: 'Quantidade',
+                            corRotulo: _corRotulo,
+                            controller: _qtdeController,
+                            focusNode: _qtdeFoco,
+                            dica: exemplos.$2.isEmpty ? null : exemplos.$2,
+                            altura: 64,
+                          ),
+                          const SizedBox(height: 12),
+                          _opcoesUrgencia(),
+                          const SizedBox(height: 14),
+                          if (_editando == null)
+                            _botao('Confirmar Pedido', _confirmar)
+                          else
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _botao(
+                                    'Confirmar Edição',
+                                    _confirmar,
+                                    cor: _azulBotao,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _botao(
+                                    'Cancelar',
+                                    _cancelarEdicao,
+                                    cor: const Color(0xFFE9ECEF),
+                                    corTexto: const Color(0xFF333333),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          if (_pedidos.isNotEmpty) _listaPedidos(),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          // (x) no canto: fecha; os pedidos da lista valem do jeito que estão
-          // (só o que está nos campos e não foi confirmado se perde)
-          Positioned(
-            top: -10,
-            right: -10,
-            child: Material(
-              color: _azulTitulo,
-              shape: const CircleBorder(
-                side: BorderSide(color: Colors.white, width: 2),
-              ),
-              elevation: 3,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => Navigator.pop(context, <String, dynamic>{
-                  'pedidos': _pedidos,
-                }),
-                child: const Padding(
-                  padding: EdgeInsets.all(6),
-                  child: Icon(Icons.close, color: Colors.white, size: 22),
-                ),
+                ],
               ),
             ),
-          ),
-        ],
+            // (x) no canto: fecha; os pedidos da lista valem do jeito que estão
+            // (só o que está nos campos e não foi confirmado se perde)
+            Positioned(
+              top: -10,
+              right: -10,
+              child: Material(
+                color: _azulTitulo,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Colors.white, width: 2),
+                ),
+                elevation: 3,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.pop(context, <String, dynamic>{
+                    'pedidos': _pedidos,
+                  }),
+                  child: const Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(Icons.close, color: Colors.white, size: 22),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

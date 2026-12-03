@@ -923,136 +923,146 @@ class _ServicoModalState extends State<ServicoModal> {
     // teclado acabou de abrir: leva o campo em edição para a parte visível
     if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
     _tecladoAntes = tecladoAberto;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      // centralizado, mas sem passar para cima da barra do título "Resumo
-      // Diário da Fazenda" quando o conteúdo é alto
-      alignment: Alignment.center,
-      insetPadding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                  child: Text(
-                    _editando == null
-                        ? 'Serviço(s)'
-                        : 'Serviço ${_editando! + 1} — editando',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                  ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    controller: _rolagem,
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      4,
-                      12,
-                      tecladoAberto ? 160 : 12,
+    // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está
+    // (sem isso o modal fechava sem devolver nada e a lista se perdia)
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) {
+          Navigator.pop(context, <String, dynamic>{'servicos': _servicos});
+        }
+      },
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        // centralizado, mas sem passar para cima da barra do título "Resumo
+        // Diário da Fazenda" quando o conteúdo é alto
+        alignment: Alignment.center,
+        insetPadding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                    child: Text(
+                      _editando == null
+                          ? 'Serviço(s)'
+                          : 'Serviço ${_editando! + 1} — editando',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _selectTipo(),
-                        // Máquina (manutenção): qual máquina
-                        if (_comMaquina) ...[
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      controller: _rolagem,
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        4,
+                        12,
+                        tecladoAberto ? 160 : 12,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _selectTipo(),
+                          // Máquina (manutenção): qual máquina
+                          if (_comMaquina) ...[
+                            const SizedBox(height: 12),
+                            _selectMaquina(),
+                          ],
+                          // o que precisa ser feito (Pasto, Bebedouro, Cerca)
+                          // e os pastos (ver [_tiposComPasto])
+                          if (_acoes.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            _opcoesPasto(),
+                          ],
+                          // Pasto + Limpeza: tipo de limpeza, antes dos pastos
+                          if (_comTipoLimpeza) ...[
+                            const SizedBox(height: 12),
+                            _selectTipoLimpeza(),
+                          ],
+                          if (_comPastos) ...[
+                            const SizedBox(height: 12),
+                            _selectPastos(),
+                          ],
                           const SizedBox(height: 12),
-                          _selectMaquina(),
-                        ],
-                        // o que precisa ser feito (Pasto, Bebedouro, Cerca)
-                        // e os pastos (ver [_tiposComPasto])
-                        if (_acoes.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          _opcoesPasto(),
-                        ],
-                        // Pasto + Limpeza: tipo de limpeza, antes dos pastos
-                        if (_comTipoLimpeza) ...[
-                          const SizedBox(height: 12),
-                          _selectTipoLimpeza(),
-                        ],
-                        if (_comPastos) ...[
-                          const SizedBox(height: 12),
-                          _selectPastos(),
-                        ],
-                        const SizedBox(height: 12),
-                        CampoTextoTopo(
-                          rotulo:
-                              'Descreva o que precisa ser feito e a urgência',
-                          corRotulo: _corRotulo,
-                          controller: _descricaoController,
-                          focusNode: _descricaoFoco,
-                          altura: null,
-                          linhas: 3,
-                          textCapitalization: TextCapitalization.sentences,
-                        ),
-                        const SizedBox(height: 12),
-                        _opcoesAndamento(),
-                        const SizedBox(height: 14),
-                        if (_editando == null)
-                          _botao('Confirmar Serviço', _confirmar)
-                        else
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _botao(
-                                  'Confirmar Edição',
-                                  _confirmar,
-                                  cor: _azulBotao,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _botao(
-                                  'Cancelar',
-                                  _cancelarEdicao,
-                                  cor: const Color(0xFFE9ECEF),
-                                  corTexto: const Color(0xFF333333),
-                                ),
-                              ),
-                            ],
+                          CampoTextoTopo(
+                            rotulo:
+                                'Descreva o que precisa ser feito e a urgência',
+                            corRotulo: _corRotulo,
+                            controller: _descricaoController,
+                            focusNode: _descricaoFoco,
+                            altura: null,
+                            linhas: 3,
+                            textCapitalization: TextCapitalization.sentences,
                           ),
-                        if (_servicos.isNotEmpty) _listaServicos(),
-                      ],
+                          const SizedBox(height: 12),
+                          _opcoesAndamento(),
+                          const SizedBox(height: 14),
+                          if (_editando == null)
+                            _botao('Confirmar Serviço', _confirmar)
+                          else
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _botao(
+                                    'Confirmar Edição',
+                                    _confirmar,
+                                    cor: _azulBotao,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _botao(
+                                    'Cancelar',
+                                    _cancelarEdicao,
+                                    cor: const Color(0xFFE9ECEF),
+                                    corTexto: const Color(0xFF333333),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          if (_servicos.isNotEmpty) _listaServicos(),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          // (x) no canto: fecha; os serviços da lista valem do jeito que
-          // estão (só o que está nos campos e não foi confirmado se perde)
-          Positioned(
-            top: -10,
-            right: -10,
-            child: Material(
-              color: _azulTitulo,
-              shape: const CircleBorder(
-                side: BorderSide(color: Colors.white, width: 2),
-              ),
-              elevation: 3,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => Navigator.pop(context, <String, dynamic>{
-                  'servicos': _servicos,
-                }),
-                child: const Padding(
-                  padding: EdgeInsets.all(6),
-                  child: Icon(Icons.close, color: Colors.white, size: 22),
-                ),
+                ],
               ),
             ),
-          ),
-        ],
+            // (x) no canto: fecha; os serviços da lista valem do jeito que
+            // estão (só o que está nos campos e não foi confirmado se perde)
+            Positioned(
+              top: -10,
+              right: -10,
+              child: Material(
+                color: _azulTitulo,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Colors.white, width: 2),
+                ),
+                elevation: 3,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.pop(context, <String, dynamic>{
+                    'servicos': _servicos,
+                  }),
+                  child: const Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(Icons.close, color: Colors.white, size: 22),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

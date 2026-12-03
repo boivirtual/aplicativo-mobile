@@ -2963,7 +2963,11 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         if (a.$1 != 'nenhuma' ||
             !_curralMarcadas.any((c) => c != 'nenhuma')) ...[
           _cardSecao1(
-            a.$2,
+            // Aplicamos Remédio(s): com a quantidade de remédios da lista,
+            // como o "Adicionar Serviço (N)" das outras seções
+            a.$1 == 'remedio' && _qtdeRemedios > 0
+                ? '${a.$2} ($_qtdeRemedios)'
+                : a.$2,
             a.$3,
             _curralMarcadas.contains(a.$1),
             (v) => a.$1 == 'remedio' ? _abrirRemedio() : _marcarCurral(a.$1, v),

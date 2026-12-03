@@ -338,120 +338,133 @@ class _MisturaModalState extends State<MisturaModal> {
     // teclado acabou de abrir: leva o campo em edição para a parte visível
     if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
     _tecladoAntes = tecladoAberto;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      // centralizado, mas sem passar para cima da barra do título "Resumo
-      // Diário da Fazenda" quando o conteúdo é alto
-      alignment: Alignment.center,
-      insetPadding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                  child: Text(
-                    _editando == null
-                        ? 'Mistura(s)'
-                        : 'Mistura ${_editando! + 1} — editando',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                  ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    controller: _rolagem,
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      4,
-                      12,
-                      tecladoAberto ? 160 : 12,
+    // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está
+    // (sem isso o modal fechava sem devolver nada e a lista se perdia)
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) {
+          Navigator.pop(context, <String, dynamic>{'misturas': _misturas});
+        }
+      },
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        // centralizado, mas sem passar para cima da barra do título "Resumo
+        // Diário da Fazenda" quando o conteúdo é alto
+        alignment: Alignment.center,
+        insetPadding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                    child: Text(
+                      _editando == null
+                          ? 'Mistura(s)'
+                          : 'Mistura ${_editando! + 1} — editando',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_carregando)
-                          const Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        else if (_produtos.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Text(
-                              'Os produtos da Nutrição ainda não foram '
-                              'baixados neste aparelho. Abra o Mapa de Gado '
-                              'com internet e tente de novo.',
-                              style: TextStyle(fontSize: 14, color: _corRotulo),
-                            ),
-                          )
-                        else ...[
-                          for (final p in _produtos) _linhaProduto(p),
-                          const SizedBox(height: 6),
-                          if (_editando == null)
-                            _botao('Confirmar Mistura', _concluir)
-                          else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _botao(
-                                    'Confirmar Edição',
-                                    _concluir,
-                                    cor: _azulBotao,
-                                  ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      controller: _rolagem,
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        4,
+                        12,
+                        tecladoAberto ? 160 : 12,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_carregando)
+                            const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          else if (_produtos.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Text(
+                                'Os produtos da Nutrição ainda não foram '
+                                'baixados neste aparelho. Abra o Mapa de Gado '
+                                'com internet e tente de novo.',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: _corRotulo,
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _botao(
-                                    'Cancelar',
-                                    _cancelarEdicao,
-                                    cor: const Color(0xFFE9ECEF),
-                                    corTexto: const Color(0xFF333333),
+                              ),
+                            )
+                          else ...[
+                            for (final p in _produtos) _linhaProduto(p),
+                            const SizedBox(height: 6),
+                            if (_editando == null)
+                              _botao('Confirmar Mistura', _concluir)
+                            else
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _botao(
+                                      'Confirmar Edição',
+                                      _concluir,
+                                      cor: _azulBotao,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          if (_misturas.isNotEmpty) _listaMisturas(),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: _botao(
+                                      'Cancelar',
+                                      _cancelarEdicao,
+                                      cor: const Color(0xFFE9ECEF),
+                                      corTexto: const Color(0xFF333333),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (_misturas.isNotEmpty) _listaMisturas(),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          // (x) no canto: fecha; as misturas da lista valem do jeito que
-          // estão (só as quantidades ainda não concluídas se perdem)
-          Positioned(
-            top: -10,
-            right: -10,
-            child: Material(
-              color: _azulTitulo,
-              shape: const CircleBorder(
-                side: BorderSide(color: Colors.white, width: 2),
-              ),
-              elevation: 3,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => Navigator.pop(context, <String, dynamic>{
-                  'misturas': _misturas,
-                }),
-                child: const Padding(
-                  padding: EdgeInsets.all(6),
-                  child: Icon(Icons.close, color: Colors.white, size: 22),
-                ),
+                ],
               ),
             ),
-          ),
-        ],
+            // (x) no canto: fecha; as misturas da lista valem do jeito que
+            // estão (só as quantidades ainda não concluídas se perdem)
+            Positioned(
+              top: -10,
+              right: -10,
+              child: Material(
+                color: _azulTitulo,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Colors.white, width: 2),
+                ),
+                elevation: 3,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.pop(context, <String, dynamic>{
+                    'misturas': _misturas,
+                  }),
+                  child: const Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(Icons.close, color: Colors.white, size: 22),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

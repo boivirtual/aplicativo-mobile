@@ -871,8 +871,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   String _mensagemDiaRegistrado(String tipo, DateTime dia) => tipo == 'F'
       ? 'O dia ${_formatar(dia)} da $_nomeFazenda já foi registrado como '
             'Folga.'
-      : 'O Resumo Diário do dia ${_formatar(dia)} da $_nomeFazenda já foi '
-            'feito.';
+      : 'O dia ${_formatar(dia)} já tem o resumo registrado.';
 
   /// Só a última conferência vale (a data pode mudar no meio de uma).
   int _conferencia = 0;

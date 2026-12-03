@@ -1806,6 +1806,19 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       _anterior();
     } else if (_secao == 1) {
       FocusManager.instance.primaryFocus?.unfocus();
+      if (_alterando) {
+        // desistiu de alterar: as seções voltam em branco e o dia (que já
+        // tem resumo) mostra as opções de novo
+        setState(() {
+          _secao = 0;
+          _alterando = false;
+          _resumoSalvo = null;
+          _aplicarResumoSalvo = false;
+          _limparSecoes();
+        });
+        _conferirDiaAnterior();
+        return;
+      }
       setState(() => _secao = 0);
     } else if (widget.onBack != null) {
       widget.onBack!();

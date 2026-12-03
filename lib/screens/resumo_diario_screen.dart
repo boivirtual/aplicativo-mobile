@@ -862,7 +862,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Confere a data da tela. Com [nova] (data escolhida no calendário),
   /// confere ela antes de aceitar: dia que já tem resumo ou folga avisa e
   /// não troca a data.
-  Future<void> _conferirDiaAnterior({DateTime? nova}) async {
+  /// [avisar] false: confere sem abrir o modal do dia já registrado (ex.:
+  /// voltando da escolha "Outra Data").
+  Future<void> _conferirDiaAnterior({
+    DateTime? nova,
+    bool avisar = true,
+  }) async {
     final bd = _bd;
     final fazenda = _fazenda;
     if (!mounted || bd == null || fazenda == null) return;

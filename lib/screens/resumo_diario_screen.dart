@@ -2576,7 +2576,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// está abrindo — o Flutter, sozinho, deixaria o campo atrás dos botões.
   void _rolarAteObs({bool comEspera = false}) {
     void rolar() {
-      if (!mounted || !_rolagem.hasClients) return;
+      // só na Seção 3: as repetições (enquanto o teclado abre) não podem
+      // rolar a seção seguinte se o usuário já tocou no Próximo
+      if (!mounted || !_rolagem.hasClients || _secao != 3) return;
       _rolagem.jumpTo(_rolagem.position.maxScrollExtent);
     }
 

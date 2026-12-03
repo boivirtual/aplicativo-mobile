@@ -1013,14 +1013,39 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// 'alterar', 'data' ou 'sair'.
   Future<String> _avisoDiaRegistrado(DateTime dia) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    Widget botaoTexto(BuildContext ctx, String texto, String valor) =>
-        TextButton(
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+    // os três lado a lado, do mesmo tamanho: Alterar Resumo e Outra Data em
+    // cinza (btn-default), Sair em azul (btn-primary, em evidência)
+    Widget botao(
+      BuildContext ctx,
+      String texto,
+      String valor, {
+      bool destaque = false,
+    }) => Expanded(
+      child: SizedBox(
+        height: 40,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: destaque ? _azulBotao : const Color(0xFFE9ECEF),
+            foregroundColor: destaque ? Colors.white : const Color(0xFF333333),
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
           onPressed: () => Navigator.pop(ctx, valor),
-          child: Text(texto, style: const TextStyle(fontSize: 14)),
-        );
+          // sempre numa linha: se não couber, a fonte encolhe um pouco
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              texto,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+        ),
+      ),
+    );
     final escolha = await showDialog<String>(
       context: context,
       barrierDismissible: false,

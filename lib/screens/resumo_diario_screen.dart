@@ -3581,6 +3581,14 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   void _limparResumo() {
     _secao = 0;
     _data = _hoje();
+    _alterando = false;
+    _resumoSalvo = null;
+    _aplicarResumoSalvo = false;
+    _limparSecoes();
+  }
+
+  /// Todas as seções em branco (a data e a fazenda continuam).
+  void _limparSecoes() {
     _atividadesDia = null;
     _chaveAtividades = null;
     _atividadesMarcadas.clear();

@@ -3491,6 +3491,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       _nomeUsuario,
       dia,
       _dadosDoResumo(),
+      // Alterar Resumo: grava por cima do resumo do dia
+      alterar: _alterando,
     );
     if (!mounted) return;
     setState(() => _gravandoResumo = false);
@@ -3500,15 +3502,11 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     }
     await AppAlert.sucesso(
       context,
-      'Resumo Diário do dia ${_formatar(dia)} gravado com sucesso!',
+      'Resumo Diário do dia ${_formatar(dia)} '
+      '${_alterando ? 'alterado' : 'gravado'} com sucesso!',
     );
     if (!mounted) return;
-    setState(_limparResumo);
-    if (widget.onBack != null) {
-      widget.onBack!();
-    } else {
-      Navigator.pop(context);
-    }
+    _sairDoResumo();
   }
 
   /// Dados das 9 seções para a gravação (ver rest/resumo-diario/gravar.php).

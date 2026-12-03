@@ -82,12 +82,12 @@ class _RemedioModalState extends State<RemedioModal> {
   final _doseController = TextEditingController();
   String? _unidade;
 
-  /// Remédios já guardados pelo "+ Medicamento" / "Outra Categoria" (cada um
+  /// Remédios já guardados pelo "+ Medicamento" (cada um
   /// com a categoria e a qtde da hora), na ordem em que entraram.
   final List<Map<String, dynamic>> _aplicacoes = [];
 
-  /// Select com a borda azul, indicando o próximo a preencher (Tipo depois do
-  /// "+ Medicamento"; Categoria Animal depois do "Outra Categoria").
+  /// Select com a borda azul, indicando o próximo a preencher (o Tipo depois
+  /// do "+ Medicamento").
   String? _destacado;
 
   /// Remédio da lista em edição (índice em [_aplicacoes]); null = incluindo.
@@ -95,15 +95,10 @@ class _RemedioModalState extends State<RemedioModal> {
   /// fica guardado em [_rascunho] e volta ao confirmar ou cancelar.
   int? _editando;
 
-  /// Depois do "+ Medicamento" a categoria fica presa (os próximos remédios
-  /// são da mesma) até o "Outra Categoria".
-  bool _categoriaPresa = false;
-
-  /// Categoria Animal, Qtde Animais e Id do Brinco travados só depois que o
-  /// primeiro remédio da categoria entrou na lista ("+ Medicamento") e
-  /// durante a edição de um remédio da lista. Antes disso ficam livres (dá
-  /// para corrigir a Qtde esquecida). Só o "Outra Categoria" libera.
-  bool get _categoriaTravada => _editando != null || _categoriaPresa;
+  /// Categoria Animal, Qtde Animais e Id do Brinco ficam sempre liberados
+  /// (cada remédio guardado leva a categoria e a qtde da hora); só travam
+  /// durante a edição de um remédio da lista, que não muda a categoria.
+  bool get _categoriaTravada => _editando != null;
   Map<String, dynamic>? _rascunho;
   final _rolagem = ScrollController();
 
@@ -189,34 +184,20 @@ class _RemedioModalState extends State<RemedioModal> {
   }
 
   /// "+ Medicamento": guarda o remédio, limpa só o grupo Remédio(s) (a
-  /// categoria fica) e destaca o Tipo para incluir o próximo.
-  /// "Outra Categoria": guarda o remédio (se tiver um na tela — depois do
-  /// "+ Medicamento" o grupo já está vazio e guardado), limpa tudo e destaca
-  /// a Categoria.
-  Future<void> _guardarE({required bool outraCategoria}) async {
+  /// categoria fica, liberada para trocar) e destaca o Tipo para incluir o
+  /// próximo.
+  Future<void> _guardarEOutro() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    // Outra Categoria com o grupo Remédio(s) vazio e algo já guardado: só
-    // limpa e passa para a próxima categoria
-    final guardar = !outraCategoria || _remedioComecado || _aplicacoes.isEmpty;
-    final erro = guardar ? _faltaNoRemedio : null;
+    final erro = _faltaNoRemedio;
     if (erro != null) {
       await AppAlert.erro(context, erro);
       return;
     }
     setState(() {
-      if (guardar) _guardarRemedio();
+      _guardarRemedio();
       _limparRemedio();
       _selectAberto = null;
-      if (outraCategoria) {
-        _categoria = null;
-        _qtdeController.clear();
-        _brincoController.clear();
-        _destacado = 'Categoria Animal';
-        _categoriaPresa = false;
-      } else {
-        _destacado = 'Tipo';
-        _categoriaPresa = true;
-      }
+      _destacado = 'Tipo';
     });
   }
 
@@ -428,7 +409,7 @@ class _RemedioModalState extends State<RemedioModal> {
     });
   }
 
-  /// Botão de guardar (+ Medicamento / Outra Categoria): btn-primary do app;
+  /// Botão de guardar (+ Medicamento): btn-primary do app;
   /// [cor]/[corTexto] para os da edição (Confirmar / Cancelar).
   Widget _botaoGuardar(
     String texto,
@@ -479,6 +460,12 @@ class _RemedioModalState extends State<RemedioModal> {
 
   /// Select aberto no próprio campo (só um por vez); null = todos fechados.
   String? _selectAberto;
+
+  /// Foi para um campo digitado: fecha o select aberto (ex.: Sintomas, mesmo
+  /// com várias opções marcadas).
+  void _fecharSelect() {
+    if (_selectAberto != null) setState(() => _selectAberto = null);
+  }
 
   /// Select com a lista aberta embaixo do próprio campo (como o Responsável
   /// do Tratamento). De uma opção ([valor]/[aoEscolher]: Tipo, Unidade), o
@@ -684,6 +671,7 @@ class _RemedioModalState extends State<RemedioModal> {
                                   rotulo: 'Qtde Animais',
                                   corRotulo: _corRotulo,
                                   controller: _qtdeController,
+                                  onTap: _fecharSelect,
                                   enabled: !_categoriaTravada,
                                   keyboardType: TextInputType.number,
                                   inputFormatters: [
@@ -702,6 +690,7 @@ class _RemedioModalState extends State<RemedioModal> {
                                         rotuloComplemento: '(opcional)',
                                         corRotulo: _corRotulo,
                                         controller: _brincoController,
+                                        onTap: _fecharSelect,
                                         enabled: !_categoriaTravada,
                                         textCapitalization:
                                             TextCapitalization.characters,
@@ -740,6 +729,7 @@ class _RemedioModalState extends State<RemedioModal> {
                             rotulo: 'Nome do Produto',
                             corRotulo: _corRotulo,
                             controller: _produtoController,
+                            onTap: _fecharSelect,
                             textCapitalization: TextCapitalization.characters,
                           ),
                         // Sintomas: só no Medicamento
@@ -760,6 +750,7 @@ class _RemedioModalState extends State<RemedioModal> {
                                 rotulo: 'Dose Aplicada',
                                 corRotulo: _corRotulo,
                                 controller: _doseController,
+                                onTap: _fecharSelect,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                       decimal: true,
@@ -806,23 +797,7 @@ class _RemedioModalState extends State<RemedioModal> {
                             ],
                           )
                         else
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _botaoGuardar(
-                                  '+ Medicamento',
-                                  () => _guardarE(outraCategoria: false),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _botaoGuardar(
-                                  'Outra Categoria',
-                                  () => _guardarE(outraCategoria: true),
-                                ),
-                              ),
-                            ],
-                          ),
+                          _botaoGuardar('+ Medicamento', _guardarEOutro),
                         if (_aplicacoes.isNotEmpty) _listaAplicacoes(),
                       ],
                     ),

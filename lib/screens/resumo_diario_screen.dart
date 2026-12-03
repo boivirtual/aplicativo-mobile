@@ -763,6 +763,15 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       );
       // o texto da Seção 2 pode ter mudado: confirma de novo
       _secao2Confirmada = false;
+      // Alterar Resumo (primeira carga): o que não mudou já vem marcado; com
+      // tudo igual, a Seção 2 também vem confirmada
+      if (_aplicarResumoSalvo && _resumoSalvo != null) {
+        _aplicarResumoSalvo = false;
+        if (_marcarDoResumoSalvo(a) &&
+            _resumoSalvo!['confirmou_nao_registradas'] == 'S') {
+          _secao2Confirmada = true;
+        }
+      }
       // voltando dos links: fica na Seção 2, a não ser que ela tenha ficado
       // sem nenhuma afirmativa e a Seção 1 ganhou atividade para marcar
       _secao = naSecao2 && (_chavesNaoRegistradas.isNotEmpty || _secao1Completa)

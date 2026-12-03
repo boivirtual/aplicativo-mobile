@@ -105,6 +105,12 @@ class _RemedioModalState extends State<RemedioModal> {
   @override
   void initState() {
     super.initState();
+    // digitou: os botões Gravar ativam/desativam na hora
+    for (final c in [_qtdeController, _produtoController, _doseController]) {
+      c.addListener(() {
+        if (mounted) setState(() {});
+      });
+    }
     final d = widget.dados;
     if (d != null) {
       for (final a in (d['aplicacoes'] as List? ?? const [])) {
@@ -147,6 +153,13 @@ class _RemedioModalState extends State<RemedioModal> {
       : _unidade == null
       ? 'Selecione a Unidade.'
       : null;
+
+  /// "Gravar e Encerrar" ativo: remédio da tela completo, ou nada começado
+  /// nele e algum remédio já na lista (fora da edição).
+  bool get _podeEncerrar =>
+      _editando == null &&
+      (_faltaNoRemedio == null ||
+          (!_remedioComecado && _aplicacoes.isNotEmpty));
 
   /// Algum campo do grupo Remédio(s) começado.
   bool get _remedioComecado =>
@@ -413,15 +426,19 @@ class _RemedioModalState extends State<RemedioModal> {
   /// [cor]/[corTexto] para os da edição (Confirmar / Cancelar).
   Widget _botaoGuardar(
     String texto,
-    VoidCallback aoTocar, {
+    VoidCallback? aoTocar, {
     Color cor = _azulBotao,
     Color corTexto = Colors.white,
   }) => SizedBox(
-    height: 42,
+    // mesma altura do Gravar e Encerrar
+    height: 46,
     child: ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: cor,
         foregroundColor: corTexto,
+        // desativado: a mesma cor, clareada
+        disabledBackgroundColor: cor.withValues(alpha: 0.35),
+        disabledForegroundColor: corTexto,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -797,9 +814,10 @@ class _RemedioModalState extends State<RemedioModal> {
                             ],
                           )
                         else
+                          // só ativo com todos os campos preenchidos
                           _botaoGuardar(
                             'Gravar e Incluir Outro',
-                            _guardarEOutro,
+                            _faltaNoRemedio == null ? _guardarEOutro : null,
                           ),
                         if (_aplicacoes.isNotEmpty) _listaAplicacoes(),
                       ],
@@ -811,19 +829,25 @@ class _RemedioModalState extends State<RemedioModal> {
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: SizedBox(
-                      height: 48,
+                      height: 46,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _verde,
                           foregroundColor: Colors.white,
+                          disabledBackgroundColor: _verde.withValues(
+                            alpha: 0.35,
+                          ),
+                          disabledForegroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        onPressed: _confirmar,
+                        // ativo com todos os campos preenchidos, ou com
+                        // remédios já na lista e o grupo Remédio(s) vazio
+                        onPressed: _podeEncerrar ? _confirmar : null,
                         child: const Text(
                           'Gravar e Encerrar',
-                          style: TextStyle(fontSize: 16, color: Colors.white),
+                          style: TextStyle(fontSize: 14, color: Colors.white),
                         ),
                       ),
                     ),

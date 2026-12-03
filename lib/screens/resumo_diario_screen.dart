@@ -568,6 +568,15 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Gravando o Resumo (Finalizar): não deixa tocar duas vezes.
   bool _gravandoResumo = false;
 
+  /// "Alterar Resumo": as seções vieram do resumo já gravado ([_resumoSalvo])
+  /// e o Finalizar vira "Alterar" (grava por cima).
+  bool _alterando = false;
+  Map<String, dynamic>? _resumoSalvo;
+
+  /// Na próxima carga das atividades da Seção 1, marca as que não mudaram
+  /// desde a gravação (ver [_marcarDoResumoSalvo]).
+  bool _aplicarResumoSalvo = false;
+
   /// Seção 4: atividades do curral feitas no dia (cards no padrão da Seção
   /// 1). "Nenhuma das Atividades" não se mistura com as outras.
   static const _atividadesCurralDia = <(String, String, IconData)>[

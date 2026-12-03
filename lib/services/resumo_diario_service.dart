@@ -167,9 +167,9 @@ class ResumoDiarioService {
     String fazenda,
     String usuario,
     DateTime dia,
-    Map<String, dynamic> resumo,
-    {bool alterar = false}
-  ) async {
+    Map<String, dynamic> resumo, {
+    bool alterar = false,
+  }) async {
     try {
       final response = await http
           .post(

@@ -1096,6 +1096,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     setState(() => _conferindoDia = false);
     if (erro != null) {
       await AppAlert.erro(context, erro);
+      // a tela volta a mostrar o aviso do dia já registrado
+      if (mounted) await _conferirDiaAnterior(avisar: false);
       return;
     }
     setState(() {

@@ -1397,10 +1397,20 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           child: const Text('Tentar novamente'),
         ),
       )
-    else if (_tipoNoDiaTela != null)
+    else if (_tipoNoDiaTela == 'F')
       _avisoTelaInicial(
-        '${_mensagemDiaRegistrado(_tipoNoDiaTela!, _data)} Para fazer o '
-        'resumo de outro dia, toque no calendário.',
+        '${_mensagemDiaRegistrado('F', _data)} Para fazer o resumo de outro '
+        'dia, toque no calendário.',
+      )
+    else if (_tipoNoDiaTela == 'R')
+      // resumo já gravado: as opções (Alterar Resumo, Outra Data, Sair)
+      // ficam a um toque, se o modal foi fechado
+      _avisoTelaInicial(
+        _mensagemDiaRegistrado('R', _data),
+        acao: TextButton(
+          onPressed: _opcoesDiaRegistrado,
+          child: const Text('Selecione uma opção'),
+        ),
       ),
   ];
 

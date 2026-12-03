@@ -118,7 +118,7 @@ class _ServicoModalState extends State<ServicoModal> {
   bool get _comMaquina => _tipo == 'Máquina (manutenção)';
 
   /// Pasto + Limpeza: tipo de limpeza (um, obrigatório).
-  static const _tiposLimpeza = ['Motofoice', 'Herbicida', 'Trator'];
+  static const _tiposLimpeza = ['Motofoice', 'Herbicida', 'Trator', 'Outro'];
   String? _tipoLimpeza;
   bool _limpezaAberta = false;
   bool get _comTipoLimpeza =>
@@ -207,7 +207,8 @@ class _ServicoModalState extends State<ServicoModal> {
         ? 'Selecione qual máquina.'
         : _comPastos && _pastosMarcados.isEmpty
         ? 'Selecione o(s) Pasto(s).'
-        : _tipo == 'Outro' && _descricaoController.text.trim().isEmpty
+        : (_tipo == 'Outro' || (_comTipoLimpeza && _tipoLimpeza == 'Outro')) &&
+              _descricaoController.text.trim().isEmpty
         ? 'Descreva o que precisa ser feito.'
         : _andamento == null
         ? 'Marque se o serviço foi feito, está em andamento ou será feito.'

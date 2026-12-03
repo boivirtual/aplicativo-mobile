@@ -1945,8 +1945,20 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     }
   }
 
+  /// Seção mostrada na última vez que a rolagem foi acertada.
+  int _secaoDaRolagem = -1;
+
   @override
   Widget build(BuildContext context) {
+    // Trocou de seção (Anterior, Próximo, voltar, links): a rolagem é uma
+    // só para todas as seções, então a nova começaria rolada como a
+    // anterior estava — volta para o início da tela.
+    if (_secao != _secaoDaRolagem) {
+      _secaoDaRolagem = _secao;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _rolagem.hasClients) _rolagem.jumpTo(0);
+      });
+    }
     // Dentro do rodapé o Resumo fica montado mesmo escondido (ver
     // main_container.dart): escondido, não segura o "voltar" do Android.
     final visivel = TickerMode.of(context);

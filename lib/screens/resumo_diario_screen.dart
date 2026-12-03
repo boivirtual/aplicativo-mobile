@@ -2866,15 +2866,19 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           style: _negrito(14, _corRotulo),
         ),
       ),
-      for (final a in _atividadesCurralDia) ...[
-        _cardSecao1(
-          a.$2,
-          a.$3,
-          _curralMarcadas.contains(a.$1),
-          (v) => a.$1 == 'remedio' ? _abrirRemedio() : _marcarCurral(a.$1, v),
-        ),
-        const SizedBox(height: 8),
-      ],
+      // "Nenhuma das Atividades" fica escondida enquanto tiver alguma atividade
+      // marcada (evita apagar tudo num toque sem querer); desmarcou todas, volta
+      for (final a in _atividadesCurralDia)
+        if (a.$1 != 'nenhuma' ||
+            !_curralMarcadas.any((c) => c != 'nenhuma')) ...[
+          _cardSecao1(
+            a.$2,
+            a.$3,
+            _curralMarcadas.contains(a.$1),
+            (v) => a.$1 == 'remedio' ? _abrirRemedio() : _marcarCurral(a.$1, v),
+          ),
+          const SizedBox(height: 8),
+        ],
       // outras atividades ou observações (não obrigatório)
       const SizedBox(height: 6),
       CampoTextoTopo(
@@ -2916,16 +2920,19 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       (_) => _abrirMisturas(),
     ),
     const SizedBox(height: 8),
-    _cardSecao1(
-      'Nenhuma Mistura feita hoje',
-      Icons.block,
-      _nenhumaMistura,
-      // marcar "Nenhuma Mistura" apaga as misturas feitas
-      (v) => setState(() {
-        _nenhumaMistura = v;
-        if (v) _misturas = [];
-      }),
-    ),
+    // escondido enquanto tiver lançamento (evita apagar tudo num toque sem
+    // querer); excluiu todos, volta
+    if (_misturas.isEmpty)
+      _cardSecao1(
+        'Nenhuma Mistura feita hoje',
+        Icons.block,
+        _nenhumaMistura,
+        // marcar "Nenhuma Mistura" apaga as misturas feitas
+        (v) => setState(() {
+          _nenhumaMistura = v;
+          if (v) _misturas = [];
+        }),
+      ),
     const SizedBox(height: 8),
   ];
 
@@ -2956,16 +2963,19 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       (_) => _abrirServicos(),
     ),
     const SizedBox(height: 8),
-    _cardSecao1(
-      'Nenhum serviço necessário hoje',
-      Icons.block,
-      _nenhumServico,
-      // marcar "Nenhum serviço" apaga os serviços incluídos
-      (v) => setState(() {
-        _nenhumServico = v;
-        if (v) _servicos = [];
-      }),
-    ),
+    // escondido enquanto tiver lançamento (evita apagar tudo num toque sem
+    // querer); excluiu todos, volta
+    if (_servicos.isEmpty)
+      _cardSecao1(
+        'Nenhum serviço necessário hoje',
+        Icons.block,
+        _nenhumServico,
+        // marcar "Nenhum serviço" apaga os serviços incluídos
+        (v) => setState(() {
+          _nenhumServico = v;
+          if (v) _servicos = [];
+        }),
+      ),
     const SizedBox(height: 8),
   ];
 
@@ -2996,15 +3006,18 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       (_) => _abrirPedidos(),
     ),
     const SizedBox(height: 8),
-    _cardSecao1(
-      'Nenhuma solicitação hoje',
-      Icons.block,
-      _nenhumaSolicitacao,
-      (v) => setState(() {
-        _nenhumaSolicitacao = v;
-        if (v) _pedidos = [];
-      }),
-    ),
+    // escondido enquanto tiver lançamento (evita apagar tudo num toque sem
+    // querer); excluiu todos, volta
+    if (_pedidos.isEmpty)
+      _cardSecao1(
+        'Nenhuma solicitação hoje',
+        Icons.block,
+        _nenhumaSolicitacao,
+        (v) => setState(() {
+          _nenhumaSolicitacao = v;
+          if (v) _pedidos = [];
+        }),
+      ),
     const SizedBox(height: 8),
   ];
 
@@ -3035,15 +3048,18 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       (_) => _abrirChegadaSaida(),
     ),
     const SizedBox(height: 8),
-    _cardSecao1(
-      'Nenhuma Chegada/Saída hoje',
-      Icons.block,
-      _nenhumaChegadaSaida,
-      (v) => setState(() {
-        _nenhumaChegadaSaida = v;
-        if (v) _movimentos = [];
-      }),
-    ),
+    // escondido enquanto tiver lançamento (evita apagar tudo num toque sem
+    // querer); excluiu todos, volta
+    if (_movimentos.isEmpty)
+      _cardSecao1(
+        'Nenhuma Chegada/Saída hoje',
+        Icons.block,
+        _nenhumaChegadaSaida,
+        (v) => setState(() {
+          _nenhumaChegadaSaida = v;
+          if (v) _movimentos = [];
+        }),
+      ),
 
     const SizedBox(height: 8),
   ];

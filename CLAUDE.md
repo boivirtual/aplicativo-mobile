@@ -99,6 +99,11 @@ reaproveitar os componentes e cores abaixo — nunca criar cor, borda ou campo
   borda do "campo da vez" (`CampoDaVez`, `lib/widgets/campo_da_vez_widget.dart`:
   azul #29B6F6, 2 px, por cima do campo). Um só por vez. Opcionais nunca.
 - O teclado NUNCA abre sozinho: o destaque só indica onde tocar.
+- Grupos de opções lado a lado (cards de marcar, ex.: Limpeza/Plantio,
+  Feito/Em andamento/Será feito) NÃO recebem a borda (fica feio) e são
+  pulados na ordem; continuam obrigatórios para liberar o Confirmar.
+- Campo de texto opcional pode entrar na ordem se o George pedir (ex.: a
+  descrição do Serviço), sem virar obrigatório.
 - Campo de texto: com o teclado aberto o destaque fica parado; ao fechar o
   teclado, pula para o próximo vazio. Selects/opções: muda na hora.
 - Tudo preenchido: sai o destaque e os botões Gravar/Confirmar (desativados

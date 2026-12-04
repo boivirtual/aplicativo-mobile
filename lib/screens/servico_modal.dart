@@ -927,24 +927,33 @@ class _ServicoModalState extends State<ServicoModal> {
   bool get _descricaoObrigatoria =>
       _tipo == 'Outro' || (_comTipoLimpeza && _tipoLimpeza == 'Outro');
 
-  /// Padrão "campo da vez" (CLAUDE.md do app): o primeiro campo obrigatório
-  /// vazio, na ordem da tela. null = tudo preenchido (Confirmar ativo).
+  /// Padrão "campo da vez" (CLAUDE.md do app): o primeiro campo vazio, na
+  /// ordem da tela, ganha a borda. As opções lado a lado (Limpeza/Plantio,
+  /// Elétrica/Liso/Farpado e o andamento) não recebem borda e são puladas;
+  /// a descrição entra sempre (mesmo quando não é obrigatória).
   String? get _campoDaVezAgora {
     final campos = <(String, bool)>[
       ('tipo', _tipo != null),
       if (_comMaquina) ('maquina', _maquina != null),
-      if (_acoes.isNotEmpty) ('acoes', _acoesMarcadas.isNotEmpty),
       if (_comTipoLimpeza) ('limpeza', _tipoLimpeza != null),
       if (_comPastos) ('pastos', _pastosMarcados.isNotEmpty),
-      if (_descricaoObrigatoria)
-        ('descricao', _descricaoController.text.trim().isNotEmpty),
-      ('andamento', _andamento != null),
+      ('descricao', _descricaoController.text.trim().isNotEmpty),
     ];
     for (final c in campos) {
       if (!c.$2) return c.$1;
     }
     return null;
   }
+
+  /// Tudo o que é obrigatório preenchido: o Confirmar fica ativo.
+  bool get _completo =>
+      _tipo != null &&
+      (!_comMaquina || _maquina != null) &&
+      (_acoes.isEmpty || _acoesMarcadas.isNotEmpty) &&
+      (!_comTipoLimpeza || _tipoLimpeza != null) &&
+      (!_comPastos || _pastosMarcados.isNotEmpty) &&
+      (!_descricaoObrigatoria || _descricaoController.text.trim().isNotEmpty) &&
+      _andamento != null;
 
   /// Campo da vez mostrado: com o teclado aberto fica parado (não pula
   /// enquanto o usuário digita); ao fechar, vai para o próximo vazio.
@@ -1021,7 +1030,7 @@ class _ServicoModalState extends State<ServicoModal> {
                           // e os pastos (ver [_tiposComPasto])
                           if (_acoes.isNotEmpty) ...[
                             const SizedBox(height: 12),
-                            _daVez('acoes', _opcoesPasto()),
+                            _opcoesPasto(),
                           ],
                           // Pasto + Limpeza: tipo de limpeza, antes dos pastos
                           if (_comTipoLimpeza) ...[
@@ -1047,13 +1056,13 @@ class _ServicoModalState extends State<ServicoModal> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          _daVez('andamento', _opcoesAndamento()),
+                          _opcoesAndamento(),
                           const SizedBox(height: 14),
                           if (_editando == null)
                             // só ativo com todos os campos preenchidos
                             _botao(
                               'Confirmar Serviço',
-                              _campoDaVezAgora == null ? _confirmar : null,
+                              _completo ? _confirmar : null,
                             )
                           else
                             Row(

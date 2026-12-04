@@ -86,9 +86,41 @@ class _RemedioModalState extends State<RemedioModal> {
   /// com a categoria e a qtde da hora), na ordem em que entraram.
   final List<Map<String, dynamic>> _aplicacoes = [];
 
-  /// Select com a borda azul, indicando o próximo a preencher (o Tipo depois
-  /// do "+ Medicamento").
-  String? _destacado;
+  /// "Campo da vez": o primeiro campo obrigatório ainda vazio, na ordem da
+  /// tela (Categoria Animal, Qtde Animais, Tipo, Nome do Produto, Dose
+  /// Aplicada, Unidade). Ganha a borda azul de "próximo a preencher" — o
+  /// teclado NÃO abre sozinho, o usuário toca quando quiser. Os opcionais
+  /// (Id do Brinco, Sintomas) nunca ficam destacados. null = tudo
+  /// preenchido (o próximo passo são os botões Gravar).
+  String? get _campoDaVez {
+    final campos = <(String, bool)>[
+      // na edição de um remédio da lista só o grupo Remédio(s) muda
+      if (_editando == null) ('Categoria Animal', _categoria != null),
+      if (_editando == null) ('Qtde Animais', _qtde > 0),
+      ('Tipo', _tipo != null),
+      ('Nome do Produto', _produtoController.text.trim().isNotEmpty),
+      ('Dose Aplicada', _doseController.text.trim().isNotEmpty),
+      ('Unidade', _unidade != null),
+    ];
+    for (final c in campos) {
+      if (!c.$2) return c.$1;
+    }
+    return null;
+  }
+
+  /// Borda do "campo da vez": azul claro, mais grossa que a do campo em
+  /// edição (que é a fina, padrão do app).
+  static final _molduraDaVez = BoxDecoration(
+    borderRadius: BorderRadius.circular(8),
+    border: Border.all(color: const Color(0xFF29B6F6), width: 2),
+  );
+
+  /// Envolve um campo com a borda do "campo da vez" quando for ele.
+  Widget _daVez(String rotulo, Widget campo) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: _campoDaVez == rotulo ? _molduraDaVez : const BoxDecoration(),
+    child: campo,
+  );
 
   /// Remédio da lista em edição (índice em [_aplicacoes]); null = incluindo.
   /// Na edição só o grupo Remédio(s) muda; o que estava sendo digitado antes
@@ -210,7 +242,6 @@ class _RemedioModalState extends State<RemedioModal> {
       _guardarRemedio();
       _limparRemedio();
       _selectAberto = null;
-      _destacado = 'Tipo';
     });
   }
 
@@ -349,7 +380,6 @@ class _RemedioModalState extends State<RemedioModal> {
       _editando = n;
       _preencherRemedio(_aplicacoes[n]);
       _selectAberto = null;
-      _destacado = null;
     });
   }
 
@@ -498,7 +528,6 @@ class _RemedioModalState extends State<RemedioModal> {
     bool habilitado = true,
   }) {
     final aberto = habilitado && _selectAberto == rotulo;
-    final destacado = _destacado == rotulo;
     final varios = marcados != null;
     final escolhidos = [
       for (final o in opcoes)
@@ -511,11 +540,10 @@ class _RemedioModalState extends State<RemedioModal> {
           opacity: habilitado ? 1 : 0.5,
           child: IgnorePointer(
             ignoring: !habilitado,
-            child: // destacado: borda azul (a mesma do campo em edição)
-            DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: EstiloApp.molduraCampo(ativo: destacado),
-              child: CampoValorTopo(
+            // o "campo da vez" ganha a borda azul de próximo a preencher
+            child: _daVez(
+              rotulo,
+              CampoValorTopo(
                 rotulo: rotulo,
                 corRotulo: _corRotulo,
                 valor: varios
@@ -531,7 +559,6 @@ class _RemedioModalState extends State<RemedioModal> {
                   FocusManager.instance.primaryFocus?.unfocus();
                   setState(() {
                     _selectAberto = aberto ? null : rotulo;
-                    if (destacado) _destacado = null;
                   });
                 },
               ),
@@ -693,7 +720,9 @@ class _RemedioModalState extends State<RemedioModal> {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: CampoTextoTopo(
+                                  child: _daVez(
+                                    'Qtde Animais',
+                                    CampoTextoTopo(
                                     rotulo: 'Qtde Animais',
                                     corRotulo: _corRotulo,
                                     controller: _qtdeController,
@@ -751,12 +780,15 @@ class _RemedioModalState extends State<RemedioModal> {
                               aoEscolher: (v) => _produtoController.text = v,
                             )
                           else
-                            CampoTextoTopo(
+                            _daVez(
+                              'Nome do Produto',
+                              CampoTextoTopo(
                               rotulo: 'Nome do Produto',
                               corRotulo: _corRotulo,
                               controller: _produtoController,
                               onTap: _fecharSelect,
                               textCapitalization: TextCapitalization.characters,
+                            ),
                             ),
                           // Sintomas: só no Medicamento
                           if (_tipo == 'Medicamento') ...[
@@ -772,7 +804,9 @@ class _RemedioModalState extends State<RemedioModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: CampoTextoTopo(
+                                child: _daVez(
+                                  'Dose Aplicada',
+                                  CampoTextoTopo(
                                   rotulo: 'Dose Aplicada',
                                   corRotulo: _corRotulo,
                                   controller: _doseController,

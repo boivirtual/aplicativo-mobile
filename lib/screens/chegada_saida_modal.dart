@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 
 /// Modal "Chegada / Saída" do Resumo Diário (Seção 8 — Chegada e Saída de
@@ -55,6 +56,12 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
   @override
   void initState() {
     super.initState();
+    // digitou: o campo da vez e o Confirmar acompanham
+    for (final c in [_localController, _produtosController]) {
+      c.addListener(() {
+        if (mounted) setState(() {});
+      });
+    }
     for (final m in widget.movimentos ?? const []) {
       _movimentos.add(Map<String, dynamic>.from(m));
     }
@@ -307,7 +314,7 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
   /// Botão do modal (Confirmar / Confirmar Edição / Cancelar).
   Widget _botao(
     String texto,
-    VoidCallback aoTocar, {
+    VoidCallback? aoTocar, {
     Color cor = _verde,
     Color corTexto = Colors.white,
   }) => SizedBox(
@@ -316,6 +323,9 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
       style: ElevatedButton.styleFrom(
         backgroundColor: cor,
         foregroundColor: corTexto,
+        // desativado (falta campo): a mesma cor, clareada
+        disabledBackgroundColor: cor.withValues(alpha: 0.35),
+        disabledForegroundColor: corTexto,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -325,6 +335,27 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
     ),
   );
 
+  /// Padrão "campo da vez" (CLAUDE.md do app): o primeiro campo obrigatório
+  /// vazio, na ordem da tela. null = tudo preenchido (Confirmar ativo).
+  String? get _campoDaVezAgora {
+    final campos = <(String, bool)>[
+      ('tipo', _tipo != null),
+      ('local', _localController.text.trim().isNotEmpty),
+      ('produtos', _produtosController.text.trim().isNotEmpty),
+    ];
+    for (final c in campos) {
+      if (!c.$2) return c.$1;
+    }
+    return null;
+  }
+
+  /// Campo da vez mostrado: com o teclado aberto fica parado (não pula
+  /// enquanto o usuário digita); ao fechar, vai para o próximo vazio.
+  String? _campoDaVez;
+
+  Widget _daVez(String campo, Widget filho) =>
+      CampoDaVez(ativo: _campoDaVez == campo, child: filho);
+
   bool _tecladoAntes = false;
 
   @override
@@ -333,6 +364,7 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
     // teclado acabou de abrir: leva o campo em edição para a parte visível
     if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
     _tecladoAntes = tecladoAberto;
+    if (!tecladoAberto) _campoDaVez = _campoDaVezAgora;
     // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está
     // (sem isso o modal fechava sem devolver nada e a lista se perdia)
     return PopScope(
@@ -382,31 +414,42 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _opcoesTipo(),
+                          _daVez('tipo', _opcoesTipo()),
                           // "De onde veio" (Chegada) / "Para onde foi" (Saída)
                           if (_tipo != null) ...[
                             const SizedBox(height: 12),
-                            CampoTextoTopo(
-                              rotulo: _rotuloLocal,
-                              corRotulo: _corRotulo,
-                              controller: _localController,
-                              focusNode: _localFoco,
-                              textCapitalization: TextCapitalization.sentences,
+                            _daVez(
+                              'local',
+                              CampoTextoTopo(
+                                rotulo: _rotuloLocal,
+                                corRotulo: _corRotulo,
+                                controller: _localController,
+                                focusNode: _localFoco,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                              ),
                             ),
                           ],
                           const SizedBox(height: 12),
-                          CampoTextoTopo(
-                            rotulo: 'Produtos e Quantidades',
-                            corRotulo: _corRotulo,
-                            controller: _produtosController,
-                            focusNode: _produtosFoco,
-                            altura: null,
-                            linhas: 3,
-                            textCapitalization: TextCapitalization.sentences,
+                          _daVez(
+                            'produtos',
+                            CampoTextoTopo(
+                              rotulo: 'Produtos e Quantidades',
+                              corRotulo: _corRotulo,
+                              controller: _produtosController,
+                              focusNode: _produtosFoco,
+                              altura: null,
+                              linhas: 3,
+                              textCapitalization: TextCapitalization.sentences,
+                            ),
                           ),
                           const SizedBox(height: 14),
                           if (_editando == null)
-                            _botao('Confirmar', _confirmar)
+                            // só ativo com todos os campos preenchidos
+                            _botao(
+                              'Confirmar',
+                              _campoDaVezAgora == null ? _confirmar : null,
+                            )
                           else
                             Row(
                               children: [

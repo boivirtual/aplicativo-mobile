@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../utils/app_alert.dart';
-import '../utils/estilo_app.dart';
 import '../utils/rolar_ate_foco.dart';
 import '../widgets/campo_topo_widget.dart';
 
@@ -723,18 +722,18 @@ class _RemedioModalState extends State<RemedioModal> {
                                   child: _daVez(
                                     'Qtde Animais',
                                     CampoTextoTopo(
-                                    rotulo: 'Qtde Animais',
-                                    corRotulo: _corRotulo,
-                                    controller: _qtdeController,
-                                    onTap: _fecharSelect,
-                                    enabled: !_categoriaTravada,
-                                    keyboardType: TextInputType.number,
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.digitsOnly,
-                                    ],
-                                    // o Id do Brinco aparece/some conforme a qtde
-                                    onChanged: (_) => setState(() {}),
-                                  ),
+                                      rotulo: 'Qtde Animais',
+                                      corRotulo: _corRotulo,
+                                      controller: _qtdeController,
+                                      onTap: _fecharSelect,
+                                      enabled: !_categoriaTravada,
+                                      keyboardType: TextInputType.number,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
+                                      // o Id do Brinco aparece/some conforme a qtde
+                                      onChanged: (_) => setState(() {}),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -784,12 +783,13 @@ class _RemedioModalState extends State<RemedioModal> {
                             _daVez(
                               'Nome do Produto',
                               CampoTextoTopo(
-                              rotulo: 'Nome do Produto',
-                              corRotulo: _corRotulo,
-                              controller: _produtoController,
-                              onTap: _fecharSelect,
-                              textCapitalization: TextCapitalization.characters,
-                            ),
+                                rotulo: 'Nome do Produto',
+                                corRotulo: _corRotulo,
+                                controller: _produtoController,
+                                onTap: _fecharSelect,
+                                textCapitalization:
+                                    TextCapitalization.characters,
+                              ),
                             ),
                           // Sintomas: só no Medicamento
                           if (_tipo == 'Medicamento') ...[
@@ -808,20 +808,20 @@ class _RemedioModalState extends State<RemedioModal> {
                                 child: _daVez(
                                   'Dose Aplicada',
                                   CampoTextoTopo(
-                                  rotulo: 'Dose Aplicada',
-                                  corRotulo: _corRotulo,
-                                  controller: _doseController,
-                                  onTap: _fecharSelect,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                        decimal: true,
+                                    rotulo: 'Dose Aplicada',
+                                    corRotulo: _corRotulo,
+                                    controller: _doseController,
+                                    onTap: _fecharSelect,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                        RegExp(r'[0-9,]'),
                                       ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'[0-9,]'),
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),

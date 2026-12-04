@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 
 /// Modal "Pedido" do Resumo Diário (Seção 7 — Solicitação de Produtos, card
@@ -105,6 +106,16 @@ class _PedidoModalState extends State<PedidoModal> {
   @override
   void initState() {
     super.initState();
+    // digitou: o campo da vez e o Confirmar acompanham
+    for (final c in [
+      _descricaoController,
+      _qtdeController,
+      _urgenciaOutroController,
+    ]) {
+      c.addListener(() {
+        if (mounted) setState(() {});
+      });
+    }
     for (final p in widget.pedidos ?? const []) {
       _pedidos.add(Map<String, dynamic>.from(p));
     }
@@ -392,30 +403,40 @@ class _PedidoModalState extends State<PedidoModal> {
             style: TextStyle(fontSize: 14, color: _corRotulo),
           ),
         ),
-        Row(
-          children: [
-            opcao(_urgencias[0]),
-            const SizedBox(width: 8),
-            opcao(_urgencias[1]),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            opcao(_urgencias[2]),
-            const SizedBox(width: 8),
-            opcao(_urgencias[3]),
-          ],
+        _daVez(
+          'urgencia',
+          Column(
+            children: [
+              Row(
+                children: [
+                  opcao(_urgencias[0]),
+                  const SizedBox(width: 8),
+                  opcao(_urgencias[1]),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  opcao(_urgencias[2]),
+                  const SizedBox(width: 8),
+                  opcao(_urgencias[3]),
+                ],
+              ),
+            ],
+          ),
         ),
         // "Outro": descrever a urgência (obrigatório)
         if (_urgencia == 'Outro') ...[
           const SizedBox(height: 8),
-          CampoTextoTopo(
-            rotulo: 'Descreva a urgência',
-            corRotulo: _corRotulo,
-            controller: _urgenciaOutroController,
-            focusNode: _urgenciaOutroFoco,
-            textCapitalization: TextCapitalization.sentences,
+          _daVez(
+            'urgencia_outro',
+            CampoTextoTopo(
+              rotulo: 'Descreva a urgência',
+              corRotulo: _corRotulo,
+              controller: _urgenciaOutroController,
+              focusNode: _urgenciaOutroFoco,
+              textCapitalization: TextCapitalization.sentences,
+            ),
           ),
         ],
       ],
@@ -513,7 +534,7 @@ class _PedidoModalState extends State<PedidoModal> {
   /// Botão do modal (Confirmar / Confirmar Edição / Cancelar).
   Widget _botao(
     String texto,
-    VoidCallback aoTocar, {
+    VoidCallback? aoTocar, {
     Color cor = _verde,
     Color corTexto = Colors.white,
   }) => SizedBox(
@@ -522,6 +543,9 @@ class _PedidoModalState extends State<PedidoModal> {
       style: ElevatedButton.styleFrom(
         backgroundColor: cor,
         foregroundColor: corTexto,
+        // desativado (falta campo): a mesma cor, clareada
+        disabledBackgroundColor: cor.withValues(alpha: 0.35),
+        disabledForegroundColor: corTexto,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -531,6 +555,30 @@ class _PedidoModalState extends State<PedidoModal> {
     ),
   );
 
+  /// Padrão "campo da vez" (CLAUDE.md do app): o primeiro campo obrigatório
+  /// vazio, na ordem da tela. null = tudo preenchido (Confirmar ativo).
+  String? get _campoDaVezAgora {
+    final campos = <(String, bool)>[
+      ('tipo', _tipo != null),
+      ('descricao', _descricaoController.text.trim().isNotEmpty),
+      ('quantidade', _qtdeController.text.trim().isNotEmpty),
+      ('urgencia', _urgencia != null),
+      if (_urgencia == 'Outro')
+        ('urgencia_outro', _urgenciaOutroController.text.trim().isNotEmpty),
+    ];
+    for (final c in campos) {
+      if (!c.$2) return c.$1;
+    }
+    return null;
+  }
+
+  /// Campo da vez mostrado: com o teclado aberto fica parado (não pula
+  /// enquanto o usuário digita); ao fechar, vai para o próximo vazio.
+  String? _campoDaVez;
+
+  Widget _daVez(String campo, Widget filho) =>
+      CampoDaVez(ativo: _campoDaVez == campo, child: filho);
+
   bool _tecladoAntes = false;
 
   @override
@@ -539,6 +587,7 @@ class _PedidoModalState extends State<PedidoModal> {
     // teclado acabou de abrir: leva o campo em edição para a parte visível
     if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
     _tecladoAntes = tecladoAberto;
+    if (!tecladoAberto) _campoDaVez = _campoDaVezAgora;
     final exemplos = _exemplos;
     // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está
     // (sem isso o modal fechava sem devolver nada e a lista se perdia)
@@ -589,33 +638,43 @@ class _PedidoModalState extends State<PedidoModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _selectTipo(),
+                          _daVez('tipo', _selectTipo()),
                           const SizedBox(height: 12),
                           // exemplos de acordo com o tipo escolhido
-                          CampoTextoTopo(
-                            rotulo: 'Descrição',
-                            corRotulo: _corRotulo,
-                            controller: _descricaoController,
-                            focusNode: _descricaoFoco,
-                            dica: exemplos.$1.isEmpty ? null : exemplos.$1,
-                            altura: null,
-                            linhas: 2,
-                            textCapitalization: TextCapitalization.sentences,
+                          _daVez(
+                            'descricao',
+                            CampoTextoTopo(
+                              rotulo: 'Descrição',
+                              corRotulo: _corRotulo,
+                              controller: _descricaoController,
+                              focusNode: _descricaoFoco,
+                              dica: exemplos.$1.isEmpty ? null : exemplos.$1,
+                              altura: null,
+                              linhas: 2,
+                              textCapitalization: TextCapitalization.sentences,
+                            ),
                           ),
                           const SizedBox(height: 12),
-                          CampoTextoTopo(
-                            rotulo: 'Quantidade',
-                            corRotulo: _corRotulo,
-                            controller: _qtdeController,
-                            focusNode: _qtdeFoco,
-                            dica: exemplos.$2.isEmpty ? null : exemplos.$2,
-                            altura: 64,
+                          _daVez(
+                            'quantidade',
+                            CampoTextoTopo(
+                              rotulo: 'Quantidade',
+                              corRotulo: _corRotulo,
+                              controller: _qtdeController,
+                              focusNode: _qtdeFoco,
+                              dica: exemplos.$2.isEmpty ? null : exemplos.$2,
+                              altura: 64,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           _opcoesUrgencia(),
                           const SizedBox(height: 14),
                           if (_editando == null)
-                            _botao('Confirmar Pedido', _confirmar)
+                            // só ativo com todos os campos preenchidos
+                            _botao(
+                              'Confirmar Pedido',
+                              _campoDaVezAgora == null ? _confirmar : null,
+                            )
                           else
                             Row(
                               children: [

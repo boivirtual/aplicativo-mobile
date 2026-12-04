@@ -821,6 +821,7 @@ class _RemedioModalState extends State<RemedioModal> {
                                     ),
                                   ],
                                 ),
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Expanded(

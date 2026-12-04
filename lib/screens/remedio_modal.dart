@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 
 /// Modal "Aplicação de Remédio(s)" do Resumo Diário (Seção 4 — Atividades do
@@ -113,19 +114,9 @@ class _RemedioModalState extends State<RemedioModal> {
   /// hora.
   String? _campoDaVez;
 
-  /// Borda do "campo da vez": azul claro, mais grossa que a do campo em
-  /// edição (que é a fina, padrão do app).
-  static final _molduraDaVez = BoxDecoration(
-    borderRadius: BorderRadius.circular(8),
-    border: Border.all(color: const Color(0xFF29B6F6), width: 2),
-  );
-
   /// Envolve um campo com a borda do "campo da vez" quando for ele.
-  Widget _daVez(String rotulo, Widget campo) => DecoratedBox(
-    position: DecorationPosition.foreground,
-    decoration: _campoDaVez == rotulo ? _molduraDaVez : const BoxDecoration(),
-    child: campo,
-  );
+  Widget _daVez(String rotulo, Widget campo) =>
+      CampoDaVez(ativo: _campoDaVez == rotulo, child: campo);
 
   /// Remédio da lista em edição (índice em [_aplicacoes]); null = incluindo.
   /// Na edição só o grupo Remédio(s) muda; o que estava sendo digitado antes

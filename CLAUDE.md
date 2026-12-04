@@ -101,7 +101,9 @@ reaproveitar os componentes e cores abaixo — nunca criar cor, borda ou campo
 - O teclado NUNCA abre sozinho: o destaque só indica onde tocar.
 - Grupos de opções lado a lado (cards de marcar, ex.: Limpeza/Plantio,
   Feito/Em andamento/Será feito) NÃO recebem a borda (fica feio) e são
-  pulados na ordem; continuam obrigatórios para liberar o Confirmar.
+  pulados na ordem. Continuam obrigatórios, mas NÃO bloqueiam o Confirmar:
+  o Confirmar fica ativo (com os campos preenchidos) e, no toque, avisa o
+  que falta marcar.
 - Campo de texto opcional pode entrar na ordem se o George pedir (ex.: a
   descrição do Serviço), sem virar obrigatório.
 - Campo de texto: com o teclado aberto o destaque fica parado; ao fechar o

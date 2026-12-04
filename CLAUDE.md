@@ -89,6 +89,21 @@ reaproveitar os componentes e cores abaixo — nunca criar cor, borda ou campo
 - Campo de número: `keyboardType: TextInputType.number` +
   `FilteringTextInputFormatter.digitsOnly` (peso sempre inteiro).
 
+### Campo da vez (guiar a digitação) — SÓ nas telas que o George escolher
+- **Antes de aplicar numa tela, perguntar ao George se ela adota o padrão.**
+  Não vale para todas (ex.: o modal Mistura(s) não usa).
+- Telas que usam (2026-12-04): Remédio (Seção 4), Serviço (Seção 6),
+  Pedido (Seção 7), Chegada/Saída (Seção 8) e, no Fechamento (Seção 9), o
+  Uso do Trator e a Bomba d'água só depois que o usuário começa a preencher.
+- Regra: os campos obrigatórios na ordem da tela; o PRIMEIRO vazio ganha a
+  borda do "campo da vez" (`CampoDaVez`, `lib/widgets/campo_da_vez_widget.dart`:
+  azul #29B6F6, 2 px, por cima do campo). Um só por vez. Opcionais nunca.
+- O teclado NUNCA abre sozinho: o destaque só indica onde tocar.
+- Campo de texto: com o teclado aberto o destaque fica parado; ao fechar o
+  teclado, pula para o próximo vazio. Selects/opções: muda na hora.
+- Tudo preenchido: sai o destaque e os botões Gravar/Confirmar (desativados
+  até então, cor clareada) ficam ativos.
+
 ### Selects
 - Fora de modal: `SeletorCampoWidget` (`destaque: true`).
 - Dentro de modal: lista que abre embaixo do campo, dentro do próprio modal

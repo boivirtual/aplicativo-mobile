@@ -91,7 +91,7 @@ class _RemedioModalState extends State<RemedioModal> {
   /// teclado NÃO abre sozinho, o usuário toca quando quiser. Os opcionais
   /// (Id do Brinco, Sintomas) nunca ficam destacados. null = tudo
   /// preenchido (o próximo passo são os botões Gravar).
-  String? get _campoDaVez {
+  String? get _campoDaVezAgora {
     final campos = <(String, bool)>[
       // na edição de um remédio da lista só o grupo Remédio(s) muda
       if (_editando == null) ('Categoria Animal', _categoria != null),
@@ -106,6 +106,12 @@ class _RemedioModalState extends State<RemedioModal> {
     }
     return null;
   }
+
+  /// Campo da vez mostrado na tela. Com o teclado aberto fica parado (o
+  /// destaque não pula enquanto o usuário digita); ao fechar o teclado vai
+  /// para o próximo vazio. Os selects fecham o teclado, então neles muda na
+  /// hora.
+  String? _campoDaVez;
 
   /// Borda do "campo da vez": azul claro, mais grossa que a do campo em
   /// edição (que é a fina, padrão do app).
@@ -654,6 +660,7 @@ class _RemedioModalState extends State<RemedioModal> {
   @override
   Widget build(BuildContext context) {
     final tecladoAberto = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (!tecladoAberto) _campoDaVez = _campoDaVezAgora;
     // teclado acabou de abrir: leva o campo em edição para a parte visível
     if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
     _tecladoAntes = tecladoAberto;
@@ -861,7 +868,7 @@ class _RemedioModalState extends State<RemedioModal> {
                           else
                             // só ativo com todos os campos preenchidos
                             _botaoGuardar(
-                              'Gravar e Incluir Outro',
+                              'Gravar e Digitar Outro',
                               _faltaNoRemedio == null ? _guardarEOutro : null,
                             ),
                           if (_aplicacoes.isNotEmpty) _listaAplicacoes(),

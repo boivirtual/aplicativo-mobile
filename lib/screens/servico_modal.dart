@@ -945,15 +945,15 @@ class _ServicoModalState extends State<ServicoModal> {
     return null;
   }
 
-  /// Tudo o que é obrigatório preenchido: o Confirmar fica ativo.
+  /// Campos (não as opções lado a lado) preenchidos: o Confirmar fica
+  /// ativo. As opções (Limpeza/Plantio..., Feito/Em andamento/Será feito)
+  /// são conferidas no toque do Confirmar, que avisa o que falta marcar.
   bool get _completo =>
       _tipo != null &&
       (!_comMaquina || _maquina != null) &&
-      (_acoes.isEmpty || _acoesMarcadas.isNotEmpty) &&
       (!_comTipoLimpeza || _tipoLimpeza != null) &&
       (!_comPastos || _pastosMarcados.isNotEmpty) &&
-      (!_descricaoObrigatoria || _descricaoController.text.trim().isNotEmpty) &&
-      _andamento != null;
+      (!_descricaoObrigatoria || _descricaoController.text.trim().isNotEmpty);
 
   /// Campo da vez mostrado: com o teclado aberto fica parado (não pula
   /// enquanto o usuário digita); ao fechar, vai para o próximo vazio.

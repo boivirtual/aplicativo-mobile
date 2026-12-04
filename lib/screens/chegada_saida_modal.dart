@@ -339,7 +339,6 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
   /// vazio, na ordem da tela. null = tudo preenchido (Confirmar ativo).
   String? get _campoDaVezAgora {
     final campos = <(String, bool)>[
-      ('tipo', _tipo != null),
       ('local', _localController.text.trim().isNotEmpty),
       ('produtos', _produtosController.text.trim().isNotEmpty),
     ];
@@ -414,7 +413,8 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _daVez('tipo', _opcoesTipo()),
+                          // opções lado a lado: sem a borda do campo da vez
+                          _opcoesTipo(),
                           // "De onde veio" (Chegada) / "Para onde foi" (Saída)
                           if (_tipo != null) ...[
                             const SizedBox(height: 12),
@@ -430,47 +430,52 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
                               ),
                             ),
                           ],
-                          const SizedBox(height: 12),
-                          _daVez(
-                            'produtos',
-                            CampoTextoTopo(
-                              rotulo: 'Produtos e Quantidades',
-                              corRotulo: _corRotulo,
-                              controller: _produtosController,
-                              focusNode: _produtosFoco,
-                              altura: null,
-                              linhas: 3,
-                              textCapitalization: TextCapitalization.sentences,
+                          // Produtos e o Confirmar só depois de escolher
+                          // Chegada ou Saída
+                          if (_tipo != null) ...[
+                            const SizedBox(height: 12),
+                            _daVez(
+                              'produtos',
+                              CampoTextoTopo(
+                                rotulo: 'Produtos e Quantidades',
+                                corRotulo: _corRotulo,
+                                controller: _produtosController,
+                                focusNode: _produtosFoco,
+                                altura: null,
+                                linhas: 3,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          if (_editando == null)
-                            // só ativo com todos os campos preenchidos
-                            _botao(
-                              'Confirmar',
-                              _campoDaVezAgora == null ? _confirmar : null,
-                            )
-                          else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _botao(
-                                    'Confirmar Edição',
-                                    _confirmar,
-                                    cor: _azulBotao,
+                            const SizedBox(height: 14),
+                            if (_editando == null)
+                              // só ativo com todos os campos preenchidos
+                              _botao(
+                                'Confirmar',
+                                _campoDaVezAgora == null ? _confirmar : null,
+                              )
+                            else
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _botao(
+                                      'Confirmar Edição',
+                                      _confirmar,
+                                      cor: _azulBotao,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _botao(
-                                    'Cancelar',
-                                    _cancelarEdicao,
-                                    cor: const Color(0xFFE9ECEF),
-                                    corTexto: const Color(0xFF333333),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: _botao(
+                                      'Cancelar',
+                                      _cancelarEdicao,
+                                      cor: const Color(0xFFE9ECEF),
+                                      corTexto: const Color(0xFF333333),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                          ],
                           if (_movimentos.isNotEmpty) _listaMovimentos(),
                         ],
                       ),

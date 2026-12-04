@@ -3448,14 +3448,14 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     children: [
       Expanded(
         child: _daVezFechamento(
-          '_inicio',
+          '${grupo}_inicio',
           _campoHora('Início', inicio, aoMudarInicio),
         ),
       ),
       const SizedBox(width: 10),
       Expanded(
         child: _daVezFechamento(
-          '_termino',
+          '${grupo}_termino',
           _campoHora('Término', termino, aoMudarTermino),
         ),
       ),

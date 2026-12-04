@@ -403,27 +403,26 @@ class _PedidoModalState extends State<PedidoModal> {
             style: TextStyle(fontSize: 14, color: _corRotulo),
           ),
         ),
-        _daVez(
-          'urgencia',
-          Column(
-            children: [
-              Row(
-                children: [
-                  opcao(_urgencias[0]),
-                  const SizedBox(width: 8),
-                  opcao(_urgencias[1]),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  opcao(_urgencias[2]),
-                  const SizedBox(width: 8),
-                  opcao(_urgencias[3]),
-                ],
-              ),
-            ],
-          ),
+        // opções lado a lado: sem a borda do campo da vez (a Urgência é
+        // conferida no Confirmar, que avisa se faltar)
+        Column(
+          children: [
+            Row(
+              children: [
+                opcao(_urgencias[0]),
+                const SizedBox(width: 8),
+                opcao(_urgencias[1]),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                opcao(_urgencias[2]),
+                const SizedBox(width: 8),
+                opcao(_urgencias[3]),
+              ],
+            ),
+          ],
         ),
         // "Outro": descrever a urgência (obrigatório)
         if (_urgencia == 'Outro') ...[
@@ -556,13 +555,14 @@ class _PedidoModalState extends State<PedidoModal> {
   );
 
   /// Padrão "campo da vez" (CLAUDE.md do app): o primeiro campo obrigatório
-  /// vazio, na ordem da tela. null = tudo preenchido (Confirmar ativo).
+  /// vazio, na ordem da tela; as opções da Urgência ficam de fora (sem
+  /// borda) e são conferidas no toque do Confirmar. null = campos
+  /// preenchidos (Confirmar ativo).
   String? get _campoDaVezAgora {
     final campos = <(String, bool)>[
       ('tipo', _tipo != null),
       ('descricao', _descricaoController.text.trim().isNotEmpty),
       ('quantidade', _qtdeController.text.trim().isNotEmpty),
-      ('urgencia', _urgencia != null),
       if (_urgencia == 'Outro')
         ('urgencia_outro', _urgenciaOutroController.text.trim().isNotEmpty),
     ];

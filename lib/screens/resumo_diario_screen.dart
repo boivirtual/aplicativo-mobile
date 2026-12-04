@@ -156,6 +156,49 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   List<Map<String, dynamic>> _servicos = [];
   bool get _secao6Completa => _nenhumServico || _servicos.isNotEmpty;
 
+  /// Serviços pendentes já trazidos para esta fazenda e data (busca uma vez
+  /// só) e de que dia vieram / quantos (aviso na tela da Seção 6).
+  String? _chavePendentes;
+  DateTime? _pendentesDe;
+  int _pendentesTrazidos = 0;
+
+  /// Ao entrar na Seção 6 (resumo novo): os serviços "Em andamento" e "Será
+  /// feito" do último resumo da fazenda vêm para a lista — o usuário edita
+  /// o andamento ou exclui no modal. Na alteração de um resumo não busca (a
+  /// lista gravada já tem o que ficou).
+  Future<void> _trazerServicosPendentes() async {
+    final bd = _bd;
+    final fazenda = _fazenda;
+    if (bd == null || fazenda == null || _alterando) return;
+    final dia = _data;
+    final chave = '$fazenda|${_formatar(dia)}';
+    if (chave == _chavePendentes) return;
+    _chavePendentes = chave;
+    final r = await ResumoDiarioService.instance.servicosPendentes(
+      bd,
+      fazenda,
+      dia,
+    );
+    if (!mounted || fazenda != _fazenda || dia != _data) return;
+    if (r == null) {
+      // tenta de novo na próxima vez que entrar na seção
+      _chavePendentes = null;
+      await AppAlert.erro(
+        context,
+        'Não foi possível buscar os serviços em andamento do dia anterior. '
+        'Volte e entre de novo na seção para tentar outra vez.',
+      );
+      return;
+    }
+    if (r.servicos.isEmpty) return;
+    setState(() {
+      _servicos = [...r.servicos, ..._servicos];
+      _nenhumServico = false;
+      _pendentesDe = r.de;
+      _pendentesTrazidos = r.servicos.length;
+    });
+  }
+
   /// Card "Adicionar Serviço": abre o modal com os serviços já incluídos. Ao
   /// fechar vale a lista do modal: com serviços o card fica marcado (e sai o
   /// "Nenhum serviço necessário hoje"); vazia, desmarca.

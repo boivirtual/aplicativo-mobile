@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/daos/mapa_gado_dao.dart';
 import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 
 /// Modal "Serviço(s)" do Resumo Diário (Seção 6 — Serviços, card "Adicionar
@@ -139,6 +140,9 @@ class _ServicoModalState extends State<ServicoModal> {
     // foi para a descrição: fecha as listas abertas (Tipo, Pastos)
     _descricaoFoco.addListener(() {
       if (_descricaoFoco.hasFocus) _fecharListas();
+    });
+    _descricaoController.addListener(() {
+      if (mounted) setState(() {});
     });
   }
 
@@ -898,7 +902,7 @@ class _ServicoModalState extends State<ServicoModal> {
   /// Botão do modal (Confirmar / Confirmar Edição / Cancelar).
   Widget _botao(
     String texto,
-    VoidCallback aoTocar, {
+    VoidCallback? aoTocar, {
     Color cor = _verde,
     Color corTexto = Colors.white,
   }) => SizedBox(
@@ -907,6 +911,9 @@ class _ServicoModalState extends State<ServicoModal> {
       style: ElevatedButton.styleFrom(
         backgroundColor: cor,
         foregroundColor: corTexto,
+        // desativado (falta campo): a mesma cor, clareada
+        disabledBackgroundColor: cor.withValues(alpha: 0.35),
+        disabledForegroundColor: corTexto,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -916,6 +923,36 @@ class _ServicoModalState extends State<ServicoModal> {
     ),
   );
 
+  /// Descrição obrigatória: Tipo "Outro" ou Tipo de Limpeza "Outro".
+  bool get _descricaoObrigatoria =>
+      _tipo == 'Outro' || (_comTipoLimpeza && _tipoLimpeza == 'Outro');
+
+  /// Padrão "campo da vez" (CLAUDE.md do app): o primeiro campo obrigatório
+  /// vazio, na ordem da tela. null = tudo preenchido (Confirmar ativo).
+  String? get _campoDaVezAgora {
+    final campos = <(String, bool)>[
+      ('tipo', _tipo != null),
+      if (_comMaquina) ('maquina', _maquina != null),
+      if (_acoes.isNotEmpty) ('acoes', _acoesMarcadas.isNotEmpty),
+      if (_comTipoLimpeza) ('limpeza', _tipoLimpeza != null),
+      if (_comPastos) ('pastos', _pastosMarcados.isNotEmpty),
+      if (_descricaoObrigatoria)
+        ('descricao', _descricaoController.text.trim().isNotEmpty),
+      ('andamento', _andamento != null),
+    ];
+    for (final c in campos) {
+      if (!c.$2) return c.$1;
+    }
+    return null;
+  }
+
+  /// Campo da vez mostrado: com o teclado aberto fica parado (não pula
+  /// enquanto o usuário digita); ao fechar, vai para o próximo vazio.
+  String? _campoDaVez;
+
+  Widget _daVez(String campo, Widget filho) =>
+      CampoDaVez(ativo: _campoDaVez == campo, child: filho);
+
   bool _tecladoAntes = false;
 
   @override
@@ -924,6 +961,7 @@ class _ServicoModalState extends State<ServicoModal> {
     // teclado acabou de abrir: leva o campo em edição para a parte visível
     if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
     _tecladoAntes = tecladoAberto;
+    if (!tecladoAberto) _campoDaVez = _campoDaVezAgora;
     // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está
     // (sem isso o modal fechava sem devolver nada e a lista se perdia)
     return PopScope(
@@ -973,43 +1011,50 @@ class _ServicoModalState extends State<ServicoModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _selectTipo(),
+                          _daVez('tipo', _selectTipo()),
                           // Máquina (manutenção): qual máquina
                           if (_comMaquina) ...[
                             const SizedBox(height: 12),
-                            _selectMaquina(),
+                            _daVez('maquina', _selectMaquina()),
                           ],
                           // o que precisa ser feito (Pasto, Bebedouro, Cerca)
                           // e os pastos (ver [_tiposComPasto])
                           if (_acoes.isNotEmpty) ...[
                             const SizedBox(height: 12),
-                            _opcoesPasto(),
+                            _daVez('acoes', _opcoesPasto()),
                           ],
                           // Pasto + Limpeza: tipo de limpeza, antes dos pastos
                           if (_comTipoLimpeza) ...[
                             const SizedBox(height: 12),
-                            _selectTipoLimpeza(),
+                            _daVez('limpeza', _selectTipoLimpeza()),
                           ],
                           if (_comPastos) ...[
                             const SizedBox(height: 12),
-                            _selectPastos(),
+                            _daVez('pastos', _selectPastos()),
                           ],
                           const SizedBox(height: 12),
-                          CampoTextoTopo(
-                            rotulo:
-                                'Descreva o que precisa ser feito e a urgência',
-                            corRotulo: _corRotulo,
-                            controller: _descricaoController,
-                            focusNode: _descricaoFoco,
-                            altura: null,
-                            linhas: 3,
-                            textCapitalization: TextCapitalization.sentences,
+                          _daVez(
+                            'descricao',
+                            CampoTextoTopo(
+                              rotulo:
+                                  'Descreva o que precisa ser feito e a urgência',
+                              corRotulo: _corRotulo,
+                              controller: _descricaoController,
+                              focusNode: _descricaoFoco,
+                              altura: null,
+                              linhas: 3,
+                              textCapitalization: TextCapitalization.sentences,
+                            ),
                           ),
                           const SizedBox(height: 12),
-                          _opcoesAndamento(),
+                          _daVez('andamento', _opcoesAndamento()),
                           const SizedBox(height: 14),
                           if (_editando == null)
-                            _botao('Confirmar Serviço', _confirmar)
+                            // só ativo com todos os campos preenchidos
+                            _botao(
+                              'Confirmar Serviço',
+                              _campoDaVezAgora == null ? _confirmar : null,
+                            )
                           else
                             Row(
                               children: [

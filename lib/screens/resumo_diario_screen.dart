@@ -3093,6 +3093,21 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             'Quais os serviços foram necessários hoje?',
             style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
           ),
+          // vieram serviços pendentes do último resumo
+          if (_pendentesTrazidos > 0 && _pendentesDe != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _pendentesTrazidos == 1
+                  ? 'Trouxemos 1 serviço em andamento ou a fazer do dia '
+                        '${_formatar(_pendentesDe!)}. Abra o Adicionar '
+                        'Serviço para atualizar o andamento ou excluir.'
+                  : 'Trouxemos $_pendentesTrazidos serviços em andamento ou '
+                        'a fazer do dia ${_formatar(_pendentesDe!)}. Abra o '
+                        'Adicionar Serviço para atualizar o andamento ou '
+                        'excluir.',
+              style: _textoMedio(14, _corRotulo).copyWith(height: 1.4),
+            ),
+          ],
         ],
       ),
     ),

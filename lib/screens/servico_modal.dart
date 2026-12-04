@@ -945,6 +945,12 @@ class _ServicoModalState extends State<ServicoModal> {
     return null;
   }
 
+  /// Tela por etapas: antes do Tipo só aparece o Tipo (e a lista); no
+  /// Pasto, Bebedouro e Cerca só as opções do que precisa ser feito, até
+  /// marcar uma; depois, o restante conforme o tipo.
+  bool get _mostrarResto =>
+      _tipo != null && (_acoes.isEmpty || _acoesMarcadas.isNotEmpty);
+
   /// Campos (não as opções lado a lado) preenchidos: o Confirmar fica
   /// ativo. As opções (Limpeza/Plantio..., Feito/Em andamento/Será feito)
   /// são conferidas no toque do Confirmar, que avisa o que falta marcar.
@@ -1021,70 +1027,76 @@ class _ServicoModalState extends State<ServicoModal> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _daVez('tipo', _selectTipo()),
-                          // Máquina (manutenção): qual máquina
-                          if (_comMaquina) ...[
-                            const SizedBox(height: 12),
-                            _daVez('maquina', _selectMaquina()),
-                          ],
                           // o que precisa ser feito (Pasto, Bebedouro, Cerca)
                           // e os pastos (ver [_tiposComPasto])
                           if (_acoes.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             _opcoesPasto(),
                           ],
-                          // Pasto + Limpeza: tipo de limpeza, antes dos pastos
-                          if (_comTipoLimpeza) ...[
+                          // o resto da tela aparece por etapas: depois do Tipo
+                          // e, no Pasto, Bebedouro e Cerca, depois de marcar o
+                          // que precisa ser feito
+                          if (_mostrarResto) ...[
+                            // Máquina (manutenção): qual máquina
+                            if (_comMaquina) ...[
+                              const SizedBox(height: 12),
+                              _daVez('maquina', _selectMaquina()),
+                            ],
+                            // Pasto + Limpeza: tipo de limpeza, antes dos pastos
+                            if (_comTipoLimpeza) ...[
+                              const SizedBox(height: 12),
+                              _daVez('limpeza', _selectTipoLimpeza()),
+                            ],
+                            if (_comPastos) ...[
+                              const SizedBox(height: 12),
+                              _daVez('pastos', _selectPastos()),
+                            ],
                             const SizedBox(height: 12),
-                            _daVez('limpeza', _selectTipoLimpeza()),
-                          ],
-                          if (_comPastos) ...[
+                            _daVez(
+                              'descricao',
+                              CampoTextoTopo(
+                                rotulo:
+                                    'Descreva o que precisa ser feito e a urgência',
+                                corRotulo: _corRotulo,
+                                controller: _descricaoController,
+                                focusNode: _descricaoFoco,
+                                altura: null,
+                                linhas: 3,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                              ),
+                            ),
                             const SizedBox(height: 12),
-                            _daVez('pastos', _selectPastos()),
+                            _opcoesAndamento(),
+                            const SizedBox(height: 14),
+                            if (_editando == null)
+                              // só ativo com todos os campos preenchidos
+                              _botao(
+                                'Confirmar Serviço',
+                                _completo ? _confirmar : null,
+                              )
+                            else
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _botao(
+                                      'Confirmar Edição',
+                                      _confirmar,
+                                      cor: _azulBotao,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: _botao(
+                                      'Cancelar',
+                                      _cancelarEdicao,
+                                      cor: const Color(0xFFE9ECEF),
+                                      corTexto: const Color(0xFF333333),
+                                    ),
+                                  ),
+                                ],
+                              ),
                           ],
-                          const SizedBox(height: 12),
-                          _daVez(
-                            'descricao',
-                            CampoTextoTopo(
-                              rotulo:
-                                  'Descreva o que precisa ser feito e a urgência',
-                              corRotulo: _corRotulo,
-                              controller: _descricaoController,
-                              focusNode: _descricaoFoco,
-                              altura: null,
-                              linhas: 3,
-                              textCapitalization: TextCapitalization.sentences,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          _opcoesAndamento(),
-                          const SizedBox(height: 14),
-                          if (_editando == null)
-                            // só ativo com todos os campos preenchidos
-                            _botao(
-                              'Confirmar Serviço',
-                              _completo ? _confirmar : null,
-                            )
-                          else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _botao(
-                                    'Confirmar Edição',
-                                    _confirmar,
-                                    cor: _azulBotao,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _botao(
-                                    'Cancelar',
-                                    _cancelarEdicao,
-                                    cor: const Color(0xFFE9ECEF),
-                                    corTexto: const Color(0xFF333333),
-                                  ),
-                                ),
-                              ],
-                            ),
                           if (_servicos.isNotEmpty) _listaServicos(),
                         ],
                       ),

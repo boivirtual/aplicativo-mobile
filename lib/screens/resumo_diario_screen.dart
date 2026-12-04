@@ -13,6 +13,7 @@ import '../services/resumo_diario_service.dart';
 import '../utils/app_alert.dart';
 import '../utils/estilo_app.dart';
 import '../widgets/cabecalho_fazenda_widget.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 import '../widgets/tarja_fazenda_widget.dart';
 import 'chuva_screen.dart';
@@ -2001,6 +2002,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     // Trocou de seção (Anterior, Próximo, voltar, links): a rolagem é uma
     // só para todas as seções, então a nova começaria rolada como a
     // anterior estava — volta para o início da tela.
+    // Fechamento: o campo da vez só muda com o teclado fechado
+    if (!_tecladoAberto) {
+      _campoDaVezFechamento = _campoDaVezFechamentoAgora;
+    }
     if (_secao != _secaoDaRolagem) {
       _secaoDaRolagem = _secao;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -3243,27 +3248,34 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     ),
     _tituloGrupo('Uso do Trator', Icons.agriculture),
     _linhaHoras(
+      'trator',
       _tratorInicio,
       _tratorTermino,
       (h) => _tratorInicio = h,
       (h) => _tratorTermino = h,
     ),
     const SizedBox(height: 12),
-    _selectMotivos(),
+    _daVezFechamento('trator_motivos', _selectMotivos()),
     // "Outros" marcado (sozinho ou com outros): descrever
     if (_motivosMarcados.contains('Outros')) ...[
       const SizedBox(height: 12),
-      CampoTextoTopo(
-        rotulo: 'Descreva outros motivos',
-        corRotulo: _corRotulo,
-        controller: _outrosMotivosController,
-        onTap: _fecharMotivos,
-        textCapitalization: TextCapitalization.sentences,
+      _daVezFechamento(
+        'trator_outros',
+        CampoTextoTopo(
+          rotulo: 'Descreva outros motivos',
+          corRotulo: _corRotulo,
+          controller: _outrosMotivosController,
+          onTap: _fecharMotivos,
+          // o campo da vez acompanha o que é digitado
+          onChanged: (_) => setState(() {}),
+          textCapitalization: TextCapitalization.sentences,
+        ),
       ),
     ],
     const SizedBox(height: 18),
     _tituloGrupo("Bomba d'água", Icons.water_drop_outlined),
     _linhaHoras(
+      'bomba',
       _bombaInicio,
       _bombaTermino,
       (h) => _bombaInicio = h,
@@ -3427,17 +3439,63 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
 
   /// Início e Término lado a lado.
   Widget _linhaHoras(
+    String grupo,
     TimeOfDay? inicio,
     TimeOfDay? termino,
     void Function(TimeOfDay?) aoMudarInicio,
     void Function(TimeOfDay?) aoMudarTermino,
   ) => Row(
     children: [
-      Expanded(child: _campoHora('Início', inicio, aoMudarInicio)),
+      Expanded(
+        child: _daVezFechamento(
+          '_inicio',
+          _campoHora('Início', inicio, aoMudarInicio),
+        ),
+      ),
       const SizedBox(width: 10),
-      Expanded(child: _campoHora('Término', termino, aoMudarTermino)),
+      Expanded(
+        child: _daVezFechamento(
+          '_termino',
+          _campoHora('Término', termino, aoMudarTermino),
+        ),
+      ),
     ],
   );
+
+  /// Fechamento — padrão "campo da vez" (CLAUDE.md do app), só no Uso do
+  /// Trator e na Bomba d'água e só depois que o usuário começou a preencher
+  /// o grupo: o primeiro campo vazio dele ganha a borda azul. null = nada.
+  String? get _campoDaVezFechamentoAgora {
+    final tratorIniciado =
+        _tratorInicio != null ||
+        _tratorTermino != null ||
+        _motivosMarcados.isNotEmpty;
+    final bombaIniciada = _bombaInicio != null || _bombaTermino != null;
+    final campos = <(String, bool)>[
+      if (tratorIniciado) ...[
+        ('trator_inicio', _tratorInicio != null),
+        ('trator_termino', _tratorTermino != null),
+        ('trator_motivos', _motivosMarcados.isNotEmpty),
+        if (_motivosMarcados.contains('Outros'))
+          ('trator_outros', _outrosMotivosController.text.trim().isNotEmpty),
+      ],
+      if (bombaIniciada) ...[
+        ('bomba_inicio', _bombaInicio != null),
+        ('bomba_termino', _bombaTermino != null),
+      ],
+    ];
+    for (final c in campos) {
+      if (!c.$2) return c.$1;
+    }
+    return null;
+  }
+
+  /// Campo da vez mostrado no Fechamento: com o teclado aberto fica parado;
+  /// ao fechar, vai para o próximo vazio.
+  String? _campoDaVezFechamento;
+
+  Widget _daVezFechamento(String campo, Widget filho) =>
+      CampoDaVez(ativo: _campoDaVezFechamento == campo, child: filho);
 
   /// Campo de hora: toque abre o relógio (24 horas); preenchido, o (x) limpa.
   Widget _campoHora(

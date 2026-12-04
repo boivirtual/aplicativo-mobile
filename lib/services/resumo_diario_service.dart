@@ -127,6 +127,42 @@ class ResumoDiarioService {
     return 'Não foi possível registrar a folga. Tente novamente.';
   }
 
+  /// Seção 6: serviços "Em andamento" e "Será feito" do último resumo da
+  /// [fazenda] antes do [dia] (ver rest/resumo-diario/servicos_pendentes.php)
+  /// e o dia desse resumo. Só online. null se não conseguiu buscar.
+  Future<({DateTime? de, List<Map<String, dynamic>> servicos})?>
+  servicosPendentes(String bd, String fazenda, DateTime dia) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse(
+              "${ApiConfig.baseUrl}/rest/resumo-diario/servicos_pendentes.php",
+            ),
+            headers: {"Content-Type": "application/json"},
+            body: json.encode({
+              'bd': bd,
+              'fazenda': fazenda,
+              'data': _diaApi(dia),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) return null;
+      final dados = json.decode(response.body);
+      if (dados is Map && dados['success'] == true) {
+        return (
+          de: DateTime.tryParse('${dados['data'] ?? ''}'),
+          servicos: [
+            for (final s in (dados['servicos'] as List? ?? const []))
+              if (s is Map) Map<String, dynamic>.from(s),
+          ],
+        );
+      }
+    } catch (e) {
+      debugPrint('[ResumoDiario] serviços pendentes: falhou -> $e');
+    }
+    return null;
+  }
+
   /// "Alterar Resumo": o Resumo gravado do [dia] da [fazenda], no mesmo
   /// formato da gravação (ver rest/resumo-diario/resumo.php). Só online.
   /// null se não conseguiu buscar.

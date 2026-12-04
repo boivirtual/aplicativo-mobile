@@ -735,6 +735,7 @@ class _RemedioModalState extends State<RemedioModal> {
                                     // o Id do Brinco aparece/some conforme a qtde
                                     onChanged: (_) => setState(() {}),
                                   ),
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 // só com 1 animal; ao lado da Qtde, não obrigatório

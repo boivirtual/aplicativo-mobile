@@ -1838,6 +1838,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       // hoje" marcado
       if (!_secao5Completa) return;
       setState(() => _secao = 6);
+      // serviços em andamento ou a fazer do último resumo entram na lista
+      unawaited(_trazerServicosPendentes());
       return;
     }
     if (_secao == 6) {

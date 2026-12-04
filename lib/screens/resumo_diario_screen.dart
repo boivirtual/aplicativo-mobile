@@ -3849,6 +3849,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     _misturas = [];
     _nenhumServico = false;
     _servicos = [];
+    _chavePendentes = null;
+    _pendentesDe = null;
+    _pendentesTrazidos = 0;
     _nenhumaSolicitacao = false;
     _pedidos = [];
     _nenhumaChegadaSaida = false;

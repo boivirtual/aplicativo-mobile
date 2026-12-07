@@ -165,6 +165,17 @@ class _PedidoModalState extends State<PedidoModal> {
   }
 
   bool get _comProduto => _produtosDaModalidade.isNotEmpty;
+
+  /// Última opção do select Produto: produto que não está no cadastro.
+  static const _produtoOutro = 'Outro';
+
+  /// Descrição na tela (e obrigatória): modalidade sem produto cadastrado
+  /// (e Serviço Externo e Outros) ou Produto "Outro".
+  bool get _comDescricao => !_comProduto || _produto == _produtoOutro;
+
+  /// O item da lista do select Produto está escolhido? (o "Outro" tem id 0)
+  bool _produtoEscolhido(int id) =>
+      id == 0 ? _produto == _produtoOutro : id == _produtoId;
   String? _urgencia;
 
   /// Urgência "Outro": descrição obrigatória.
@@ -263,7 +274,7 @@ class _PedidoModalState extends State<PedidoModal> {
         ? 'Selecione a Modalidade.'
         : _comProduto && _produto == null
         ? 'Selecione o Produto.'
-        : !_comProduto && _descricaoController.text.trim().isEmpty
+        : _comDescricao && _descricaoController.text.trim().isEmpty
         ? 'Informe a Descrição.'
         : _qtdeController.text.trim().isEmpty
         ? 'Informe a Quantidade.'
@@ -284,8 +295,8 @@ class _PedidoModalState extends State<PedidoModal> {
         // Produto (tbl_produto) quando a modalidade tem produto cadastrado
         if (_comProduto) 'produto': _produto,
         if (_comProduto) 'produto_id': _produtoId,
-        // com Produto não tem Descrição: a lista mostra o nome do produto
-        'descricao': _comProduto
+        // produto do cadastro não tem Descrição: a lista mostra o nome dele
+        'descricao': !_comDescricao
             ? (_produto ?? '')
             : _descricaoController.text.trim(),
         'quantidade': _qtdeController.text.trim(),
@@ -313,8 +324,9 @@ class _PedidoModalState extends State<PedidoModal> {
       _tipo = p['tipo']?.toString();
       _produto = p['produto']?.toString();
       _produtoId = (p['produto_id'] as num?)?.toInt();
-      // com Produto a descrição é o nome dele: o campo fica vazio
-      _descricaoController.text = p['produto'] != null
+      // produto do cadastro: a descrição é o nome dele (o campo fica vazio)
+      _descricaoController.text =
+          p['produto'] != null && p['produto'] != _produtoOutro
           ? ''
           : '${p['descricao'] ?? ''}';
       _qtdeController.text = '${p['quantidade'] ?? ''}';
@@ -499,11 +511,16 @@ class _PedidoModalState extends State<PedidoModal> {
           ),
           child: Column(
             children: [
-              for (final p in _produtosDaModalidade)
+              // no fim, "Outro": produto que não está no cadastro (abre
+              // a Descrição)
+              for (final p in [
+                ..._produtosDaModalidade,
+                (id: 0, descricao: _produtoOutro, modalidade: 0),
+              ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
                   child: Material(
-                    color: p.id == _produtoId
+                    color: _produtoEscolhido(p.id)
                         ? const Color(0xFFD6E8FA)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(6),
@@ -511,7 +528,7 @@ class _PedidoModalState extends State<PedidoModal> {
                       borderRadius: BorderRadius.circular(6),
                       onTap: () => setState(() {
                         _produto = p.descricao;
-                        _produtoId = p.id;
+                        _produtoId = p.id == 0 ? null : p.id;
                         _produtoAberto = false;
                       }),
                       child: Container(
@@ -524,13 +541,13 @@ class _PedidoModalState extends State<PedidoModal> {
                                 p.descricao,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: p.id == _produtoId
+                                  color: _produtoEscolhido(p.id)
                                       ? _azulTitulo
                                       : Colors.black87,
                                 ),
                               ),
                             ),
-                            if (p.id == _produtoId)
+                            if (_produtoEscolhido(p.id))
                               const Icon(
                                 Icons.check,
                                 size: 18,
@@ -776,7 +793,7 @@ class _PedidoModalState extends State<PedidoModal> {
     final campos = <(String, bool)>[
       ('tipo', _tipo != null),
       if (_comProduto) ('produto', _produto != null),
-      if (!_comProduto)
+      if (_comDescricao)
         ('descricao', _descricaoController.text.trim().isNotEmpty),
       ('quantidade', _qtdeController.text.trim().isNotEmpty),
       if (_urgencia == 'Outro')
@@ -864,7 +881,7 @@ class _PedidoModalState extends State<PedidoModal> {
                           // Descrição só sem Produto cadastrado na modalidade
                           // (e no Serviço Externo e Outros); exemplos de
                           // acordo com a modalidade
-                          if (!_comProduto) ...[
+                          if (_comDescricao) ...[
                             const SizedBox(height: 12),
                             _daVez(
                               'descricao',

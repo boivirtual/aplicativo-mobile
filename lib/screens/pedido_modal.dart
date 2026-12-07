@@ -263,7 +263,7 @@ class _PedidoModalState extends State<PedidoModal> {
         ? 'Selecione a Modalidade.'
         : _comProduto && _produto == null
         ? 'Selecione o Produto.'
-        : _descricaoController.text.trim().isEmpty
+        : !_comProduto && _descricaoController.text.trim().isEmpty
         ? 'Informe a Descrição.'
         : _qtdeController.text.trim().isEmpty
         ? 'Informe a Quantidade.'
@@ -284,7 +284,10 @@ class _PedidoModalState extends State<PedidoModal> {
         // Produto (tbl_produto) quando a modalidade tem produto cadastrado
         if (_comProduto) 'produto': _produto,
         if (_comProduto) 'produto_id': _produtoId,
-        'descricao': _descricaoController.text.trim(),
+        // com Produto não tem Descrição: a lista mostra o nome do produto
+        'descricao': _comProduto
+            ? (_produto ?? '')
+            : _descricaoController.text.trim(),
         'quantidade': _qtdeController.text.trim(),
         'urgencia': _urgencia,
         if (_urgencia == 'Outro')
@@ -310,7 +313,10 @@ class _PedidoModalState extends State<PedidoModal> {
       _tipo = p['tipo']?.toString();
       _produto = p['produto']?.toString();
       _produtoId = (p['produto_id'] as num?)?.toInt();
-      _descricaoController.text = '${p['descricao'] ?? ''}';
+      // com Produto a descrição é o nome dele: o campo fica vazio
+      _descricaoController.text = p['produto'] != null
+          ? ''
+          : '${p['descricao'] ?? ''}';
       _qtdeController.text = '${p['quantidade'] ?? ''}';
       _urgencia = p['urgencia']?.toString();
       _urgenciaOutroController.text = '${p['urgencia_descricao'] ?? ''}';
@@ -770,7 +776,8 @@ class _PedidoModalState extends State<PedidoModal> {
     final campos = <(String, bool)>[
       ('tipo', _tipo != null),
       if (_comProduto) ('produto', _produto != null),
-      ('descricao', _descricaoController.text.trim().isNotEmpty),
+      if (!_comProduto)
+        ('descricao', _descricaoController.text.trim().isNotEmpty),
       ('quantidade', _qtdeController.text.trim().isNotEmpty),
       if (_urgencia == 'Outro')
         ('urgencia_outro', _urgenciaOutroController.text.trim().isNotEmpty),
@@ -854,21 +861,26 @@ class _PedidoModalState extends State<PedidoModal> {
                             const SizedBox(height: 12),
                             _daVez('produto', _selectProduto()),
                           ],
-                          const SizedBox(height: 12),
-                          // exemplos de acordo com o tipo escolhido
-                          _daVez(
-                            'descricao',
-                            CampoTextoTopo(
-                              rotulo: 'Descrição',
-                              corRotulo: _corRotulo,
-                              controller: _descricaoController,
-                              focusNode: _descricaoFoco,
-                              dica: exemplos.$1.isEmpty ? null : exemplos.$1,
-                              altura: null,
-                              linhas: 2,
-                              textCapitalization: TextCapitalization.sentences,
+                          // Descrição só sem Produto cadastrado na modalidade
+                          // (e no Serviço Externo e Outros); exemplos de
+                          // acordo com a modalidade
+                          if (!_comProduto) ...[
+                            const SizedBox(height: 12),
+                            _daVez(
+                              'descricao',
+                              CampoTextoTopo(
+                                rotulo: 'Descrição',
+                                corRotulo: _corRotulo,
+                                controller: _descricaoController,
+                                focusNode: _descricaoFoco,
+                                dica: exemplos.$1.isEmpty ? null : exemplos.$1,
+                                altura: null,
+                                linhas: 2,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                              ),
                             ),
-                          ),
+                          ],
                           const SizedBox(height: 12),
                           _daVez(
                             'quantidade',

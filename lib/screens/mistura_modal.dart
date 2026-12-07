@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/daos/mapa_gado_dao.dart';
+import '../services/resumo_diario_service.dart';
 import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
 import '../widgets/campo_topo_widget.dart';
@@ -36,6 +36,7 @@ class _MisturaModalState extends State<MisturaModal> {
   /// Produtos do select Produto da Nutrição (id, descricao, unidade).
   List<Map<String, dynamic>> _produtos = [];
   bool _carregando = true;
+  bool _erroProdutos = false;
 
   /// Quantidade digitada de cada produto (pelo id).
   final Map<int, TextEditingController> _qtdes = {};
@@ -58,12 +59,16 @@ class _MisturaModalState extends State<MisturaModal> {
     _carregarProdutos();
   }
 
+  /// Produtos da mistura: só os da Modalidade 1 - Nutrição, direto do
+  /// servidor (o Resumo Diário só funciona online). Falhou: avisa no lugar
+  /// da lista ([_erroProdutos]).
   Future<void> _carregarProdutos() async {
-    final lista = await MapaGadoDao.instance.produtosNutricao(widget.bd);
+    final lista = await ResumoDiarioService.instance.produtosMistura(widget.bd);
     if (!mounted) return;
     setState(() {
-      _produtos = lista;
-      for (final p in lista) {
+      _erroProdutos = lista == null;
+      _produtos = lista ?? const [];
+      for (final p in _produtos) {
         _qtdes[p['id'] as int] = TextEditingController();
       }
       _carregando = false;
@@ -396,9 +401,12 @@ class _MisturaModalState extends State<MisturaModal> {
                             Padding(
                               padding: const EdgeInsets.all(8),
                               child: Text(
-                                'Os produtos da Nutrição ainda não foram '
-                                'baixados neste aparelho. Abra o Mapa de Gado '
-                                'com internet e tente de novo.',
+                                _erroProdutos
+                                    ? 'Não foi possível buscar os produtos da '
+                                          'Nutrição. Verifique a internet, feche '
+                                          'e abra o modal de novo.'
+                                    : 'Nenhum produto da Modalidade Nutrição '
+                                          'ativo no cadastro de produtos.',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: _corRotulo,

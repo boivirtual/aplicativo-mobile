@@ -130,9 +130,13 @@ class ResumoDiarioService {
   /// Seção 7 (modal Pedido): as modalidades de produto do cadastro, para o
   /// select Tipo (ver rest/resumo-diario/modalidades.php). Só online. null
   /// se não conseguiu buscar.
-  Future<List<({int id, String descricao})>?> modalidadesProduto(
-    String bd,
-  ) async {
+  Future<
+    ({
+      List<({int id, String descricao})> modalidades,
+      List<({int id, String descricao, int modalidade})> produtos,
+    })?
+  >
+  modalidadesProduto(String bd) async {
     try {
       final response = await http
           .post(
@@ -146,14 +150,26 @@ class ResumoDiarioService {
       if (response.statusCode != 200) return null;
       final dados = json.decode(response.body);
       if (dados is Map && dados['success'] == true) {
-        return [
-          for (final m in (dados['modalidades'] as List? ?? const []))
-            if (m is Map)
-              (
-                id: (m['id'] as num?)?.toInt() ?? 0,
-                descricao: '${m['descricao'] ?? ''}',
-              ),
-        ];
+        return (
+          modalidades: [
+            for (final m in (dados['modalidades'] as List? ?? const []))
+              if (m is Map)
+                (
+                  id: (m['id'] as num?)?.toInt() ?? 0,
+                  descricao: '${m['descricao'] ?? ''}',
+                ),
+          ],
+          // produtos ativos da tbl_produto, com a modalidade de cada um
+          produtos: [
+            for (final p in (dados['produtos'] as List? ?? const []))
+              if (p is Map)
+                (
+                  id: (p['id'] as num?)?.toInt() ?? 0,
+                  descricao: '${p['descricao'] ?? ''}',
+                  modalidade: (p['modalidade'] as num?)?.toInt() ?? 0,
+                ),
+          ],
+        );
       }
     } catch (e) {
       debugPrint('[ResumoDiario] modalidades: falhou -> $e');

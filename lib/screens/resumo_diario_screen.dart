@@ -139,7 +139,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     final dados = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => PedidoModal(pedidos: _pedidos),
+      builder: (_) => PedidoModal(pedidos: _pedidos, bd: _bd ?? ''),
     );
     if (dados == null || !mounted) return;
     setState(() {

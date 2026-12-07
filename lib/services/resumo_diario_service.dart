@@ -136,7 +136,9 @@ class ResumoDiarioService {
     try {
       final response = await http
           .post(
-            Uri.parse("${ApiConfig.baseUrl}/rest/resumo-diario/modalidades.php"),
+            Uri.parse(
+              "${ApiConfig.baseUrl}/rest/resumo-diario/modalidades.php",
+            ),
             headers: {"Content-Type": "application/json"},
             body: json.encode({'bd': bd}),
           )

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/resumo_diario_service.dart';
 import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
 import '../widgets/campo_da_vez_widget.dart';
@@ -10,13 +11,18 @@ import '../widgets/campo_topo_widget.dart';
 /// 5 e 6: fundo cinza, (x) no canto, conteúdo com rolagem, botão verde que
 /// guarda o pedido na lista de baixo (editar e excluir, o último no topo).
 ///
-/// Campos: Tipo (um só), Descrição e Quantidade, os dois com exemplos de
+/// Campos: Tipo (um só: as modalidades de produto do cadastro, mais
+/// "Serviço Externo" e "Outros"), Descrição e Quantidade, os dois com exemplos de
 /// acordo com o tipo. Devolve { pedidos } ao fechar pelo (x).
 class PedidoModal extends StatefulWidget {
   /// Pedidos já incluídos (editar); null = nenhum.
   final List<Map<String, dynamic>>? pedidos;
 
-  const PedidoModal({super.key, this.pedidos});
+  /// Banco da conta: as opções do Tipo (modalidades de produto) vêm do
+  /// servidor.
+  final String bd;
+
+  const PedidoModal({super.key, this.pedidos, required this.bd});
 
   @override
   State<PedidoModal> createState() => _PedidoModalState();
@@ -28,36 +34,97 @@ class _PedidoModalState extends State<PedidoModal> {
   static const _verde = Color(0xFF4CAF50);
   static final _corRotulo = Colors.blueGrey[800]!;
 
-  /// Tipos do pedido com os exemplos da Descrição e da Quantidade.
-  static const _tipos = <(String, String, String)>[
+  /// Opções do Tipo (nome, exemplo da Descrição, exemplo da Quantidade): as
+  /// modalidades de produto do cadastro (tbl_modalidade_produto, do
+  /// servidor) e, no fim, "Serviço Externo" e "Outros", que não ficam na
+  /// tabela — são só do Resumo.
+  List<(String, String, String)> _tipos = [];
+
+  /// Código da modalidade de cada opção do Tipo (os dois do fim não têm).
+  final Map<String, int> _modalidadeDe = {};
+  bool _carregandoTipos = true;
+  bool _erroTipos = false;
+
+  static const _tiposDoResumo = <(String, String, String)>[
     (
-      'Produto veterinário',
-      'Ex: Ivermectina, Antibiótico, Vermífugo',
-      'Ex: 5 frascos, 2 caixas',
-    ),
-    ('Nutrição', 'Ex: Sal mineral, Ureia, Fubá, Soja', 'Ex: 10 sacos de 30 kg'),
-    (
-      'Materiais',
-      'Ex: Arame, Mourão, Cimento, Pregos',
-      'Ex: 5 rolos, 20 unidades',
-    ),
-    (
-      'Equip / máquina / peça',
-      'Ex: Bomba, Roçadeira, Peça de reposição',
-      'Ex: 1 unidade',
-    ),
-    (
-      'Combustível / Óleo',
-      'Ex: Diesel S10, Óleo hidráulico, Graxa',
-      'Ex: 200 litros, 5 galões',
-    ),
-    (
-      'Serviço externo',
+      'Serviço Externo',
       'Ex: Conserto de..., Veterinário, Mecânico',
       'Ex: 1 visita',
     ),
-    ('Outro', 'Ex: Descreva o que precisa', 'Ex: 1 unidade'),
+    ('Outros', 'Ex: Descreva o que precisa', 'Ex: 1 unidade'),
   ];
+
+  /// Exemplos (Descrição, Quantidade) de cada modalidade, pelo nome.
+  static (String, String) _exemplosDaModalidade(String nome) {
+    final n = nome.toUpperCase();
+    if (n.contains('NUTRI')) {
+      return ('Ex: Sal mineral, Ureia, Fubá, Soja', 'Ex: 10 sacos de 30 kg');
+    }
+    if (n.contains('SANID')) {
+      return (
+        'Ex: Ivermectina, Antibiótico, Vermífugo',
+        'Ex: 5 frascos, 2 caixas',
+      );
+    }
+    if (n.contains('GENET') || n.contains('GENÉT')) {
+      return ('Ex: Sêmen, Embrião', 'Ex: 10 doses');
+    }
+    if (n.contains('REPROD')) {
+      return ('Ex: Implante, Hormônio, Luvas', 'Ex: 50 unidades');
+    }
+    if (n.contains('INSTAL')) {
+      return ('Ex: Arame, Mourão, Cimento, Pregos', 'Ex: 5 rolos, 20 unidades');
+    }
+    if (n.contains('AGRIC')) {
+      return ('Ex: Semente, Adubo, Defensivo', 'Ex: 10 sacos');
+    }
+    if (n.contains('MAQUIN') || n.contains('EQUIP')) {
+      return ('Ex: Bomba, Roçadeira, Peça de reposição', 'Ex: 1 unidade');
+    }
+    if (n.contains('PASTAG')) {
+      return ('Ex: Semente de capim, Calcário', 'Ex: 20 sacos');
+    }
+    return ('Ex: Descreva o produto', 'Ex: 1 unidade');
+  }
+
+  /// "MAQUINÁRIOS E EQUIPAMENTOS" -> "Maquinários e Equipamentos".
+  static String _nomeBonito(String nome) {
+    const minusculas = {'e', 'de', 'da', 'do', 'das', 'dos'};
+    final palavras = nome.trim().toLowerCase().split(RegExp(r'\s+'));
+    return [
+      for (var i = 0; i < palavras.length; i++)
+        if (i > 0 && minusculas.contains(palavras[i]))
+          palavras[i]
+        else if (palavras[i].isEmpty)
+          ''
+        else
+          palavras[i][0].toUpperCase() + palavras[i].substring(1),
+    ].join(' ');
+  }
+
+  /// Busca as modalidades no servidor (o Resumo só funciona online) e monta
+  /// as opções do Tipo.
+  Future<void> _carregarTipos() async {
+    final lista = await ResumoDiarioService.instance.modalidadesProduto(
+      widget.bd,
+    );
+    if (!mounted) return;
+    setState(() {
+      _carregandoTipos = false;
+      _erroTipos = lista == null;
+      _modalidadeDe.clear();
+      _tipos = [
+        for (final m in lista ?? const <({int id, String descricao})>[])
+          () {
+            final nome = _nomeBonito(m.descricao);
+            _modalidadeDe[nome] = m.id;
+            final ex = _exemplosDaModalidade(m.descricao);
+            return (nome, ex.$1, ex.$2);
+          }(),
+        ..._tiposDoResumo,
+      ];
+    });
+  }
 
   /// Urgência do pedido (uma, obrigatório) e a cor da bolinha.
   static const _urgencias = <(String, Color?)>[
@@ -119,6 +186,7 @@ class _PedidoModalState extends State<PedidoModal> {
     for (final p in widget.pedidos ?? const []) {
       _pedidos.add(Map<String, dynamic>.from(p));
     }
+    _carregarTipos();
     // foi para a Descrição ou a Quantidade: fecha a lista do Tipo
     void fecharTipo() {
       if (_tipoAberto && (_descricaoFoco.hasFocus || _qtdeFoco.hasFocus)) {
@@ -178,6 +246,8 @@ class _PedidoModalState extends State<PedidoModal> {
     setState(() {
       final pedido = <String, dynamic>{
         'tipo': _tipo,
+        // código da modalidade (Serviço Externo e Outros não têm)
+        if (_modalidadeDe[_tipo] != null) 'modalidade': _modalidadeDe[_tipo],
         'descricao': _descricaoController.text.trim(),
         'quantidade': _qtdeController.text.trim(),
         'urgencia': _urgencia,
@@ -286,6 +356,17 @@ class _PedidoModalState extends State<PedidoModal> {
           ),
           child: Column(
             children: [
+              if (_carregandoTipos || _erroTipos)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    _carregandoTipos
+                        ? 'Carregando os tipos...'
+                        : 'Não foi possível buscar os tipos. Verifique a '
+                              'internet, feche e abra o modal de novo.',
+                    style: TextStyle(fontSize: 13, color: _corRotulo),
+                  ),
+                ),
               for (final t in _tipos)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),

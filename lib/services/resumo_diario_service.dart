@@ -127,6 +127,34 @@ class ResumoDiarioService {
     return 'Não foi possível registrar a folga. Tente novamente.';
   }
 
+  /// Seção 5 (modal Mistura(s)): produtos da Modalidade 1 - Nutrição, ativos
+  /// (ver rest/resumo-diario/produtos_mistura.php): [{ id, descricao,
+  /// unidade }]. Só online. null se não conseguiu buscar.
+  Future<List<Map<String, dynamic>>?> produtosMistura(String bd) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse(
+              "${ApiConfig.baseUrl}/rest/resumo-diario/produtos_mistura.php",
+            ),
+            headers: {"Content-Type": "application/json"},
+            body: json.encode({'bd': bd}),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) return null;
+      final dados = json.decode(response.body);
+      if (dados is Map && dados['success'] == true) {
+        return [
+          for (final p in (dados['produtos'] as List? ?? const []))
+            if (p is Map) Map<String, dynamic>.from(p),
+        ];
+      }
+    } catch (e) {
+      debugPrint('[ResumoDiario] produtos da mistura: falhou -> $e');
+    }
+    return null;
+  }
+
   /// Seção 6: serviços "Em andamento" e "Será feito" do último resumo da
   /// [fazenda] antes do [dia] (ver rest/resumo-diario/servicos_pendentes.php)
   /// e o dia desse resumo. Só online. null se não conseguiu buscar.

@@ -105,16 +105,16 @@ class _PedidoModalState extends State<PedidoModal> {
   /// Busca as modalidades no servidor (o Resumo só funciona online) e monta
   /// as opções do Tipo.
   Future<void> _carregarTipos() async {
-    final lista = await ResumoDiarioService.instance.modalidadesProduto(
-      widget.bd,
-    );
+    final r = await ResumoDiarioService.instance.modalidadesProduto(widget.bd);
     if (!mounted) return;
     setState(() {
       _carregandoTipos = false;
-      _erroTipos = lista == null;
+      _erroTipos = r == null;
+      _produtosCadastro = r?.produtos ?? const [];
       _modalidadeDe.clear();
       _tipos = [
-        for (final m in lista ?? const <({int id, String descricao})>[])
+        for (final m
+            in r?.modalidades ?? const <({int id, String descricao})>[])
           () {
             final nome = _nomeBonito(m.descricao);
             _modalidadeDe[nome] = m.id;
@@ -144,6 +144,27 @@ class _PedidoModalState extends State<PedidoModal> {
 
   String? _tipo;
   bool _tipoAberto = false;
+
+  /// Produtos ativos da tbl_produto (com a modalidade de cada um) e o
+  /// Produto escolhido: o select Produto só aparece quando a Modalidade
+  /// escolhida tem produto cadastrado; sem produto, o próximo é a Descrição.
+  List<({int id, String descricao, int modalidade})> _produtosCadastro =
+      const [];
+  String? _produto;
+  int? _produtoId;
+  bool _produtoAberto = false;
+
+  /// Produtos da Modalidade escolhida (vazio = sem o select Produto).
+  List<({int id, String descricao, int modalidade})> get _produtosDaModalidade {
+    final id = _modalidadeDe[_tipo];
+    if (id == null) return const [];
+    return [
+      for (final p in _produtosCadastro)
+        if (p.modalidade == id) p,
+    ];
+  }
+
+  bool get _comProduto => _produtosDaModalidade.isNotEmpty;
   String? _urgencia;
 
   /// Urgência "Outro": descrição obrigatória.
@@ -189,16 +210,23 @@ class _PedidoModalState extends State<PedidoModal> {
     _carregarTipos();
     // foi para a Descrição ou a Quantidade: fecha a lista do Tipo
     void fecharTipo() {
-      if (_tipoAberto && (_descricaoFoco.hasFocus || _qtdeFoco.hasFocus)) {
-        setState(() => _tipoAberto = false);
+      if ((_tipoAberto || _produtoAberto) &&
+          (_descricaoFoco.hasFocus || _qtdeFoco.hasFocus)) {
+        setState(() {
+          _tipoAberto = false;
+          _produtoAberto = false;
+        });
       }
     }
 
     _descricaoFoco.addListener(fecharTipo);
     _qtdeFoco.addListener(fecharTipo);
     _urgenciaOutroFoco.addListener(() {
-      if (_tipoAberto && _urgenciaOutroFoco.hasFocus) {
-        setState(() => _tipoAberto = false);
+      if ((_tipoAberto || _produtoAberto) && _urgenciaOutroFoco.hasFocus) {
+        setState(() {
+          _tipoAberto = false;
+          _produtoAberto = false;
+        });
       }
     });
   }
@@ -218,6 +246,9 @@ class _PedidoModalState extends State<PedidoModal> {
   void _limpar() {
     _tipo = null;
     _tipoAberto = false;
+    _produto = null;
+    _produtoId = null;
+    _produtoAberto = false;
     _descricaoController.clear();
     _qtdeController.clear();
     _urgencia = null;
@@ -229,7 +260,9 @@ class _PedidoModalState extends State<PedidoModal> {
   Future<void> _confirmar() async {
     FocusManager.instance.primaryFocus?.unfocus();
     final erro = _tipo == null
-        ? 'Selecione o Tipo.'
+        ? 'Selecione a Modalidade.'
+        : _comProduto && _produto == null
+        ? 'Selecione o Produto.'
         : _descricaoController.text.trim().isEmpty
         ? 'Informe a Descrição.'
         : _qtdeController.text.trim().isEmpty
@@ -248,6 +281,9 @@ class _PedidoModalState extends State<PedidoModal> {
         'tipo': _tipo,
         // código da modalidade (Serviço Externo e Outros não têm)
         if (_modalidadeDe[_tipo] != null) 'modalidade': _modalidadeDe[_tipo],
+        // Produto (tbl_produto) quando a modalidade tem produto cadastrado
+        if (_comProduto) 'produto': _produto,
+        if (_comProduto) 'produto_id': _produtoId,
         'descricao': _descricaoController.text.trim(),
         'quantidade': _qtdeController.text.trim(),
         'urgencia': _urgencia,
@@ -272,6 +308,8 @@ class _PedidoModalState extends State<PedidoModal> {
       _editando = n;
       _limpar();
       _tipo = p['tipo']?.toString();
+      _produto = p['produto']?.toString();
+      _produtoId = (p['produto_id'] as num?)?.toInt();
       _descricaoController.text = '${p['descricao'] ?? ''}';
       _qtdeController.text = '${p['quantidade'] ?? ''}';
       _urgencia = p['urgencia']?.toString();
@@ -333,7 +371,7 @@ class _PedidoModalState extends State<PedidoModal> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       CampoValorTopo(
-        rotulo: 'Tipo',
+        rotulo: 'Modalidade',
         corRotulo: _corRotulo,
         valor: _tipo ?? '',
         icone: Icon(
@@ -342,7 +380,10 @@ class _PedidoModalState extends State<PedidoModal> {
         ),
         onTap: () {
           FocusManager.instance.primaryFocus?.unfocus();
-          setState(() => _tipoAberto = !_tipoAberto);
+          setState(() {
+            _tipoAberto = !_tipoAberto;
+            _produtoAberto = false;
+          });
         },
       ),
       if (_tipoAberto)
@@ -378,6 +419,11 @@ class _PedidoModalState extends State<PedidoModal> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(6),
                       onTap: () => setState(() {
+                        // trocou a modalidade: o produto escolhido sai
+                        if (t.$1 != _tipo) {
+                          _produto = null;
+                          _produtoId = null;
+                        }
                         _tipo = t.$1;
                         _tipoAberto = false;
                       }),
@@ -398,6 +444,87 @@ class _PedidoModalState extends State<PedidoModal> {
                               ),
                             ),
                             if (t.$1 == _tipo)
+                              const Icon(
+                                Icons.check,
+                                size: 18,
+                                color: _azulBotao,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  /// Select "Produto" (um só): os produtos da Modalidade escolhida, com a
+  /// lista aberta embaixo do próprio campo, como a Modalidade.
+  Widget _selectProduto() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      CampoValorTopo(
+        rotulo: 'Produto',
+        corRotulo: _corRotulo,
+        valor: _produto ?? '',
+        icone: Icon(
+          _produtoAberto ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+          color: _corRotulo,
+        ),
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          setState(() {
+            _produtoAberto = !_produtoAberto;
+            _tipoAberto = false;
+          });
+        },
+      ),
+      if (_produtoAberto)
+        Container(
+          margin: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFCFD8DC)),
+          ),
+          child: Column(
+            children: [
+              for (final p in _produtosDaModalidade)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Material(
+                    color: p.id == _produtoId
+                        ? const Color(0xFFD6E8FA)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(6),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(6),
+                      onTap: () => setState(() {
+                        _produto = p.descricao;
+                        _produtoId = p.id;
+                        _produtoAberto = false;
+                      }),
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                p.descricao,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: p.id == _produtoId
+                                      ? _azulTitulo
+                                      : Colors.black87,
+                                ),
+                              ),
+                            ),
+                            if (p.id == _produtoId)
                               const Icon(
                                 Icons.check,
                                 size: 18,
@@ -642,6 +769,7 @@ class _PedidoModalState extends State<PedidoModal> {
   String? get _campoDaVezAgora {
     final campos = <(String, bool)>[
       ('tipo', _tipo != null),
+      if (_comProduto) ('produto', _produto != null),
       ('descricao', _descricaoController.text.trim().isNotEmpty),
       ('quantidade', _qtdeController.text.trim().isNotEmpty),
       if (_urgencia == 'Outro')
@@ -720,6 +848,12 @@ class _PedidoModalState extends State<PedidoModal> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _daVez('tipo', _selectTipo()),
+                          // Produto: só quando a Modalidade tem produto
+                          // cadastrado (senão o próximo é a Descrição)
+                          if (_comProduto) ...[
+                            const SizedBox(height: 12),
+                            _daVez('produto', _selectProduto()),
+                          ],
                           const SizedBox(height: 12),
                           // exemplos de acordo com o tipo escolhido
                           _daVez(

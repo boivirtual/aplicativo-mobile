@@ -3225,28 +3225,37 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         children: [
           Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
           const SizedBox(height: 10),
-          Text(
-            'Quais os serviços foram necessários hoje?',
-            style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
-          ),
-          // vieram serviços pendentes do último resumo
-          if (_pendentesTrazidos > 0 && _pendentesDe != null) ...[
-            const SizedBox(height: 10),
+          // pendentes do último resumo: primeiro confirmar um a um
+          if (_pendentes.isNotEmpty)
             Text(
-              _pendentesTrazidos == 1
-                  ? 'Trouxemos 1 serviço em andamento ou a fazer do dia '
-                        '${_formatar(_pendentesDe!)}. Abra o Adicionar '
-                        'Serviço para atualizar o andamento ou excluir.'
-                  : 'Trouxemos $_pendentesTrazidos serviços em andamento ou '
-                        'a fazer do dia ${_formatar(_pendentesDe!)}. Abra o '
-                        'Adicionar Serviço para atualizar o andamento ou '
-                        'excluir.',
-              style: _textoMedio(14, _corRotulo).copyWith(height: 1.4),
+              _pendentes.length == 1
+                  ? 'Temos 1 serviço pendente'
+                        '${_pendentesDe == null ? '' : ' do dia ${_formatar(_pendentesDe!)}'}. '
+                        'Confirme se foi feito ou continua como está.'
+                  : 'Temos ${_pendentes.length} serviços pendentes'
+                        '${_pendentesDe == null ? '' : ' do dia ${_formatar(_pendentesDe!)}'}. '
+                        'Confirme cada um: se foi feito ou continua como está.',
+              style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
+            )
+          else
+            Text(
+              // já confirmou os pendentes: pergunta pelos outros
+              _pendentesTrazidos > 0
+                  ? 'Quais outros serviços foram necessários hoje?'
+                  : 'Quais os serviços foram necessários hoje?',
+              style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
             ),
-          ],
         ],
       ),
     ),
+    if (_pendentes.isNotEmpty)
+      for (var n = 0; n < _pendentes.length; n++) _cardPendente(n)
+    else ..._cardsServicos(),
+  ];
+
+  /// Cards da Seção 6 (depois dos pendentes confirmados): Adicionar Serviço
+  /// e Nenhum serviço necessário hoje.
+  List<Widget> _cardsServicos() => [
     // abre o modal "Serviço(s)"; marcado enquanto tiver algum serviço
     _cardSecao1(
       _servicos.isEmpty

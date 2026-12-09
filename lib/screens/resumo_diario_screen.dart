@@ -201,11 +201,137 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     }
     if (r.servicos.isEmpty) return;
     setState(() {
-      _servicos = [...r.servicos, ..._servicos];
-      _nenhumServico = false;
+      _pendentes = [
+        for (final s in r.servicos) Map<String, dynamic>.from(s),
+      ];
       _pendentesDe = r.de;
       _pendentesTrazidos = r.servicos.length;
     });
+  }
+
+  /// Abre o modal com o serviço pendente preenchido: no Confirmar ele entra
+  /// na lista do dia (feito, em andamento ou será feito) e sai dos
+  /// pendentes; fechando pelo (x) continua pendente.
+  Future<void> _confirmarPendente(int n) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final dados = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ServicoModal(
+        pendente: _pendentes[n],
+        bd: _bd ?? '',
+        fazenda: _fazenda ?? '',
+      ),
+    );
+    final servico = dados?['pendente'];
+    if (servico is! Map || !mounted) return;
+    setState(() {
+      _servicos = [..._servicos, Map<String, dynamic>.from(servico)];
+      _pendentes = [..._pendentes]..removeAt(n);
+      _nenhumServico = false;
+    });
+  }
+
+  /// Nome do serviço pendente: tipo e o que precisa ser feito (ou a
+  /// máquina / tipo de limpeza).
+  String _tituloServico(Map<String, dynamic> s) {
+    final partes = <String>[
+      ...List<String>.from(s['acoes'] ?? const []),
+      if ((s['tipo_limpeza'] ?? '').toString().isNotEmpty)
+        s['tipo_limpeza'].toString(),
+      if ((s['maquina'] ?? '').toString().isNotEmpty) s['maquina'].toString(),
+    ];
+    final tipo = (s['tipo'] ?? '').toString();
+    return partes.isEmpty ? tipo : '$tipo — ${partes.join(' / ')}';
+  }
+
+  /// Card de um serviço pendente: nome, descrição, pastos, o andamento e o
+  /// botão Confirmar (abre o modal).
+  Widget _cardPendente(int n) {
+    final s = _pendentes[n];
+    final andamento = (s['andamento'] ?? '').toString();
+    final aFazer = andamento.toLowerCase().startsWith('ser');
+    final pastos = [
+      for (final p in (s['pastos'] as List? ?? const []))
+        ((p as Map)['nome'] ?? '').toString(),
+    ].where((p) => p.isNotEmpty).join(', ');
+    final descricao = (s['descricao'] ?? '').toString().trim();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_tituloServico(s), style: _negrito(14, _corRotulo)),
+                if (descricao.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(descricao, style: _textoMedio(13, _corRotulo)),
+                ],
+                if (pastos.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    pastos,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.blue[300],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: aFazer
+                        ? const Color(0xFFE6F1FB)
+                        : const Color(0xFFFAEEDA),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    andamento,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: aFazer
+                          ? const Color(0xFF185FA5)
+                          : const Color(0xFF854F0B),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 38,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF007AFF),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () => _confirmarPendente(n),
+              icon: const Icon(Icons.edit_note, size: 20),
+              label: const Text('Confirmar', style: TextStyle(fontSize: 13)),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Card "Adicionar Serviço": abre o modal com os serviços já incluídos. Ao

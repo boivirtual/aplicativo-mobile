@@ -1055,7 +1055,9 @@ class _ServicoModalState extends State<ServicoModal> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
                     child: Text(
-                      _editando == null
+                      widget.pendente != null
+                          ? 'Serviço Pendente'
+                          : _editando == null
                           ? 'Serviço(s)'
                           : 'Serviço ${_editando! + 1} — editando',
                       textAlign: TextAlign.center,

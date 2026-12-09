@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/daos/mapa_gado_dao.dart';
+import '../utils/mapa_tabuleiro_calculo.dart';
 import '../services/connectivity_service.dart';
 import '../services/mapa_gado_sync_service.dart';
 import '../services/resumo_diario_service.dart';

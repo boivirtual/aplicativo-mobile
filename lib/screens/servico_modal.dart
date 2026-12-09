@@ -266,19 +266,9 @@ class _ServicoModalState extends State<ServicoModal> {
   /// Editar um serviço da lista: os dados dele voltam para os campos.
   void _editar(int n) {
     FocusManager.instance.primaryFocus?.unfocus();
-    final s = _servicos[n];
     setState(() {
       _editando = n;
-      _limpar();
-      _tipo = s['tipo']?.toString();
-      _maquina = s['maquina']?.toString();
-      _tipoLimpeza = s['tipo_limpeza']?.toString();
-      _acoesMarcadas.addAll(List<String>.from(s['acoes'] ?? const []));
-      for (final p in (s['pastos'] as List? ?? const [])) {
-        _pastosMarcados.add((p as Map)['id'] as int);
-      }
-      _descricaoController.text = '${s['descricao'] ?? ''}';
-      _andamento = s['andamento']?.toString();
+      _preencher(_servicos[n]);
     });
     _rolagem.animateTo(
       0,

@@ -2977,26 +2977,17 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             const SizedBox(height: 10),
             Text.rich(
               TextSpan(
-                style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
+                // mesmo peso do "Me conta mais clicando nas Atividades..."
+                style: _negrito(17, _corRotulo).copyWith(height: 1.5),
                 children: pesados > 0
                     ? [
                         TextSpan(text: '$quando pesamos '),
-                        // a quantidade em destaque, como nas outras seções
+                        TextSpan(text: '$pesados'),
                         TextSpan(
-                          text: '$pesados',
-                          style: _textoForte(17, _corRotulo),
-                        ),
-                        TextSpan(
-                          text:
-                              ' ${pesados == 1 ? 'animal' : 'animais'}. '
-                              'Me conta mais!',
+                          text: ' ${pesados == 1 ? 'animal' : 'animais'}.',
                         ),
                       ]
-                    : [
-                        TextSpan(
-                          text: '$quando não pesamos animais. Me conta mais!',
-                        ),
-                      ],
+                    : [TextSpan(text: '$quando não pesamos animais.')],
               ),
             ),
           ],

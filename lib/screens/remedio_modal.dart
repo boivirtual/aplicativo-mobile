@@ -93,6 +93,9 @@ class _RemedioModalState extends State<RemedioModal> {
   /// (Id do Brinco, Sintomas) nunca ficam destacados. null = tudo
   /// preenchido (o próximo passo são os botões Gravar).
   String? get _campoDaVezAgora {
+    // depois do "Gravar e Digitar Outro": a Categoria Animal fica em destaque
+    // (com o que já estava nela) até o usuário tocar em algum campo
+    if (_destacarCategoria && _editando == null) return 'Categoria Animal';
     final campos = <(String, bool)>[
       // na edição de um remédio da lista só o grupo Remédio(s) muda
       if (_editando == null) ('Categoria Animal', _categoria != null),

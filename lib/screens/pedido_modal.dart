@@ -669,9 +669,11 @@ class _PedidoModalState extends State<PedidoModal> {
             style: TextStyle(fontSize: 14, color: _corRotulo),
           ),
         ),
-        // opções lado a lado: sem a borda do campo da vez (a Urgência é
-        // conferida no Confirmar, que avisa se faltar)
-        Column(
+        // opções lado a lado: sem a borda do campo da vez; faltando no
+        // Confirmar, o grupo fica com a borda vermelha
+        _daVez(
+          'urgencia',
+          Column(
           children: [
             Row(
               children: [

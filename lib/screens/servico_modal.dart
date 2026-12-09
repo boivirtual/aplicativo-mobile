@@ -207,25 +207,15 @@ class _ServicoModalState extends State<ServicoModal> {
   /// (ou grava o editado) e limpa os campos.
   Future<void> _confirmar() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final erro = _tipo == null
-        ? 'Selecione o Tipo.'
-        : _acoes.isNotEmpty && _acoesMarcadas.isEmpty
-        ? 'Marque o que precisa ser feito '
-              '(${_acoes.map((a) => a.$1).join(' ou ')}).'
-        : _comTipoLimpeza && _tipoLimpeza == null
-        ? 'Selecione o Tipo de Limpeza.'
-        : _comMaquina && _maquina == null
-        ? 'Selecione qual máquina.'
-        : _comPastos && _pastosMarcados.isEmpty
-        ? 'Selecione o(s) Pasto(s).'
-        : (_tipo == 'Outro' || (_comTipoLimpeza && _tipoLimpeza == 'Outro')) &&
-              _descricaoController.text.trim().isEmpty
-        ? 'Descreva o que precisa ser feito.'
-        : _andamento == null
-        ? 'Marque se o serviço foi feito, está em andamento ou será feito.'
-        : null;
-    if (erro != null) {
-      await AppAlert.erro(context, erro);
+    // faltando campo: sem aviso, os vazios ficam com a borda vermelha
+    if (_faltando.isNotEmpty) {
+      setState(() {
+        _marcarFaltando = true;
+        _tipoAberto = false;
+        _pastosAberto = false;
+        _maquinaAberta = false;
+        _limpezaAberta = false;
+      });
       return;
     }
     setState(() {

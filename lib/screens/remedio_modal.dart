@@ -117,9 +117,45 @@ class _RemedioModalState extends State<RemedioModal> {
   /// hora.
   String? _campoDaVez;
 
-  /// Envolve um campo com a borda do "campo da vez" quando for ele.
-  Widget _daVez(String rotulo, Widget campo) =>
-      CampoDaVez(ativo: _campoDaVez == rotulo, child: campo);
+  /// Depois do "Gravar e Digitar Outro": destaca a Categoria Animal em vez do
+  /// Tipo, para o usuário decidir se troca de categoria. Sai ao tocar em
+  /// qualquer campo.
+  bool _destacarCategoria = false;
+
+  /// Tocou num botão Gravar com campo obrigatório vazio: os vazios ficam com
+  /// a borda vermelha (sem aviso um a um) até serem preenchidos.
+  bool _marcarFaltando = false;
+
+  /// Campos obrigatórios ainda vazios (na edição de um remédio da lista, só
+  /// os do grupo Remédio(s)).
+  Set<String> get _faltando => {
+    if (_editando == null && _categoria == null) 'Categoria Animal',
+    if (_editando == null && _qtde <= 0) 'Qtde Animais',
+    if (_tipo == null) 'Tipo',
+    if (_produtoController.text.trim().isEmpty) 'Nome do Produto',
+    if (_doseController.text.trim().isEmpty) 'Dose Aplicada',
+    if (_unidade == null) 'Unidade',
+  };
+
+  /// Vermelho do campo obrigatório vazio: mesma espessura do azul do campo
+  /// da vez.
+  static const _vermelho = Color(0xFFE53935);
+
+  /// Envolve um campo com a borda vermelha (obrigatório vazio depois de tocar
+  /// em Gravar) ou com a borda azul do "campo da vez".
+  Widget _daVez(String rotulo, Widget campo) {
+    if (_marcarFaltando && _faltando.contains(rotulo)) {
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: _vermelho, width: 2),
+        ),
+        child: campo,
+      );
+    }
+    return CampoDaVez(ativo: _campoDaVez == rotulo, child: campo);
+  }
 
   /// Remédio da lista em edição (índice em [_aplicacoes]); null = incluindo.
   /// Na edição só o grupo Remédio(s) muda; o que estava sendo digitado antes

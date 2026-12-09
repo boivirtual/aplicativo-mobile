@@ -526,8 +526,14 @@ class _RemedioModalState extends State<RemedioModal> {
 
   /// Foi para um campo digitado: fecha o select aberto (ex.: Sintomas, mesmo
   /// com várias opções marcadas).
+  /// Também tira o destaque da Categoria Animal (tocou num campo).
   void _fecharSelect() {
-    if (_selectAberto != null) setState(() => _selectAberto = null);
+    if (_selectAberto != null || _destacarCategoria) {
+      setState(() {
+        _selectAberto = null;
+        _destacarCategoria = false;
+      });
+    }
   }
 
   /// Select com a lista aberta embaixo do próprio campo (como o Responsável

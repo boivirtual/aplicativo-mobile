@@ -247,6 +247,12 @@ class _ServicoModalState extends State<ServicoModal> {
         'descricao': _descricaoController.text.trim(),
         'andamento': _andamento,
       };
+    // confirmando um pendente: devolve só ele
+    if (widget.pendente != null) {
+      Navigator.pop(context, <String, dynamic>{'pendente': servico});
+      return;
+    }
+    setState(() {
       if (_editando != null) {
         _servicos[_editando!] = servico;
         _editando = null;

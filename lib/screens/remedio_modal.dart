@@ -921,9 +921,8 @@ class _RemedioModalState extends State<RemedioModal> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          // ativo com todos os campos preenchidos, ou com
-                          // remédios já na lista e o grupo Remédio(s) vazio
-                          onPressed: _podeEncerrar ? _confirmar : null,
+                          // sempre ativo: faltando campo, marca em vermelho
+                          onPressed: _confirmar,
                           child: const Text(
                             'Gravar e Encerrar',
                             style: TextStyle(fontSize: 14, color: Colors.white),

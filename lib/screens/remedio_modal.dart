@@ -608,6 +608,13 @@ class _RemedioModalState extends State<RemedioModal> {
                   setState(() {
                     _selectAberto = aberto ? null : rotulo;
                     _destacarCategoria = false;
+                    // abriu os Sintomas: rola para mostrar a lista e o começo
+                    // da Dose Aplicada
+                    if (!aberto && rotulo == 'Sintomas') {
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => _mostrarDepoisDosSintomas(),
+                      );
+                    }
                     // abriu a Categoria depois de já ter remédio na lista: vai
                     // trocar de categoria — a Qtde Animais (e o Id do Brinco)
                     // começam de novo, e o destaque sai do Tipo para eles

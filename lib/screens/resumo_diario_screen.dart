@@ -2997,7 +2997,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(
-          'Clique nas Atividades para Confirmar!',
+          'Me conta mais clicando nas Atividades para Confirmar!',
           style: _negrito(14, _corRotulo),
         ),
       ),

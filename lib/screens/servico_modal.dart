@@ -277,6 +277,24 @@ class _ServicoModalState extends State<ServicoModal> {
     );
   }
 
+  /// Os dados de um serviço (da lista ou pendente) voltam para os campos.
+  void _preencher(Map<String, dynamic> s) {
+    _limpar();
+    _tipo = s['tipo']?.toString();
+    _maquina = s['maquina']?.toString();
+    _tipoLimpeza = s['tipo_limpeza']?.toString();
+    _acoesMarcadas.addAll(List<String>.from(s['acoes'] ?? const []));
+    for (final p in (s['pastos'] as List? ?? const [])) {
+      final id = (p as Map)['id'];
+      if (id is int) _pastosMarcados.add(id);
+      if (id is String && int.tryParse(id) != null) {
+        _pastosMarcados.add(int.parse(id));
+      }
+    }
+    _descricaoController.text = '${s['descricao'] ?? ''}';
+    _andamento = s['andamento']?.toString();
+  }
+
   void _cancelarEdicao() {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {

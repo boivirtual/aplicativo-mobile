@@ -1088,14 +1088,12 @@ class _ServicoModalState extends State<ServicoModal> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            _opcoesAndamento(),
+                            // nunca é o campo da vez; só fica vermelho
+                            _daVez('andamento', _opcoesAndamento()),
                             const SizedBox(height: 14),
                             if (_editando == null)
-                              // só ativo com todos os campos preenchidos
-                              _botao(
-                                'Confirmar Serviço',
-                                _completo ? _confirmar : null,
-                              )
+                              // sempre ativo: faltando campo, marca em vermelho
+                              _botao('Confirmar Serviço', _confirmar)
                             else
                               Row(
                                 children: [

@@ -156,7 +156,14 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   // modal "Serviço(s)" (card "Adicionar Serviço"). Um exclui o outro.
   bool _nenhumServico = false;
   List<Map<String, dynamic>> _servicos = [];
-  bool get _secao6Completa => _nenhumServico || _servicos.isNotEmpty;
+  /// Só segue com todos os pendentes do último resumo confirmados.
+  bool get _secao6Completa =>
+      _pendentes.isEmpty && (_nenhumServico || _servicos.isNotEmpty);
+
+  /// Serviços "Em andamento" / "Será feito" do último resumo ainda não
+  /// confirmados: aparecem na tela, um a um; confirmado, vai para a lista
+  /// dos serviços do dia e sai daqui.
+  List<Map<String, dynamic>> _pendentes = [];
 
   /// Serviços pendentes já trazidos para esta fazenda e data (busca uma vez
   /// só) e de que dia vieram / quantos (aviso na tela da Seção 6).

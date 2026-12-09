@@ -1051,7 +1051,8 @@ class _ServicoModalState extends State<ServicoModal> {
                           // e os pastos (ver [_tiposComPasto])
                           if (_acoes.isNotEmpty) ...[
                             const SizedBox(height: 12),
-                            _opcoesPasto(),
+                            // nunca é o campo da vez; só fica vermelho
+                            _daVez('acoes', _opcoesPasto()),
                           ],
                           // o resto da tela aparece por etapas: depois do Tipo
                           // e, no Pasto, Bebedouro e Cerca, depois de marcar o

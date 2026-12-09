@@ -581,6 +581,7 @@ class _RemedioModalState extends State<RemedioModal> {
                   FocusManager.instance.primaryFocus?.unfocus();
                   setState(() {
                     _selectAberto = aberto ? null : rotulo;
+                    _destacarCategoria = false;
                     // abriu a Categoria depois de já ter remédio na lista: vai
                     // trocar de categoria — a Qtde Animais (e o Id do Brinco)
                     // começam de novo, e o destaque sai do Tipo para eles

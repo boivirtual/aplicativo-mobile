@@ -155,8 +155,13 @@ class _ServicoModalState extends State<ServicoModal> {
       incluirForaTabuleiro: true,
     );
     if (!mounted) return;
+    // sem os pastos de Entrada e Saída (não são pastos de verdade)
     setState(
-      () => _pastos = [for (final p in pastos) MapEntry(p.id, p.descricao)],
+      () => _pastos = [
+        for (final p in pastos)
+          if (p.modulo != MapaTabuleiroCalculo.moduloEntradaSaida)
+            MapEntry(p.id, p.descricao),
+      ],
     );
   }
 

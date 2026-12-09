@@ -133,7 +133,8 @@ class ResumoDiarioService {
   Future<
     ({
       List<({int id, String descricao})> modalidades,
-      List<({int id, String descricao, int modalidade})> produtos,
+      List<({int id, String descricao, int modalidade, String apresentacao})>
+      produtos,
     })?
   >
   modalidadesProduto(String bd) async {
@@ -167,6 +168,8 @@ class ResumoDiarioService {
                   id: (p['id'] as num?)?.toInt() ?? 0,
                   descricao: '${p['descricao'] ?? ''}',
                   modalidade: (p['modalidade'] as num?)?.toInt() ?? 0,
+                  // "Saco 25 Kg" (vazio = sem apresentação no cadastro)
+                  apresentacao: '${p['apresentacao'] ?? ''}',
                 ),
           ],
         );

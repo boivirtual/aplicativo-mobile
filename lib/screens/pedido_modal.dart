@@ -148,14 +148,14 @@ class _PedidoModalState extends State<PedidoModal> {
   /// Produtos ativos da tbl_produto (com a modalidade de cada um) e o
   /// Produto escolhido: o select Produto só aparece quando a Modalidade
   /// escolhida tem produto cadastrado; sem produto, o próximo é a Descrição.
-  List<({int id, String descricao, int modalidade})> _produtosCadastro =
+  List<({int id, String descricao, int modalidade, String apresentacao})> _produtosCadastro =
       const [];
   String? _produto;
   int? _produtoId;
   bool _produtoAberto = false;
 
   /// Produtos da Modalidade escolhida (vazio = sem o select Produto).
-  List<({int id, String descricao, int modalidade})> get _produtosDaModalidade {
+  List<({int id, String descricao, int modalidade, String apresentacao})> get _produtosDaModalidade {
     final id = _modalidadeDe[_tipo];
     if (id == null) return const [];
     return [
@@ -176,6 +176,27 @@ class _PedidoModalState extends State<PedidoModal> {
   /// O item da lista do select Produto está escolhido? (o "Outro" tem id 0)
   bool _produtoEscolhido(int id) =>
       id == 0 ? _produto == _produtoOutro : id == _produtoId;
+
+  /// Escolheu um produto do cadastro (não o "Outro"): a Quantidade vira
+  /// número inteiro e a apresentação dele aparece ao lado.
+  bool get _produtoDoCadastro => _comProduto && _produtoId != null;
+
+  /// Apresentação do produto escolhido ("Saco 25 Kg"); vazio = sem.
+  String get _apresentacao {
+    for (final p in _produtosDaModalidade) {
+      if (p.id == _produtoId) return p.apresentacao;
+    }
+    return '';
+  }
+
+  /// Quantidade gravada: com produto do cadastro, o número e a apresentação
+  /// ("10 Saco 25 Kg"); sem, o texto digitado.
+  String get _quantidadeGravada {
+    final q = _qtdeController.text.trim();
+    if (!_produtoDoCadastro || _apresentacao.isEmpty) return q;
+    return '$q $_apresentacao';
+  }
+
   String? _urgencia;
 
   /// Urgência "Outro": descrição obrigatória.
@@ -515,7 +536,12 @@ class _PedidoModalState extends State<PedidoModal> {
               // a Descrição)
               for (final p in [
                 ..._produtosDaModalidade,
-                (id: 0, descricao: _produtoOutro, modalidade: 0),
+                (
+                  id: 0,
+                  descricao: _produtoOutro,
+                  modalidade: 0,
+                  apresentacao: '',
+                ),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),

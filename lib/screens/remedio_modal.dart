@@ -206,28 +206,6 @@ class _RemedioModalState extends State<RemedioModal> {
 
   int get _qtde => int.tryParse(_qtdeController.text.trim()) ?? 0;
 
-  /// O que falta para guardar o remédio da tela (null = pode guardar).
-  String? get _faltaNoRemedio => _categoria == null
-      ? 'Selecione a Categoria Animal.'
-      : _qtde <= 0
-      ? 'Informe a Qtde Animais.'
-      : _tipo == null
-      ? 'Selecione o Tipo.'
-      : _produtoController.text.trim().isEmpty
-      ? 'Informe o Nome do Produto.'
-      : _doseController.text.trim().isEmpty
-      ? 'Informe a Dose Aplicada.'
-      : _unidade == null
-      ? 'Selecione a Unidade.'
-      : null;
-
-  /// "Gravar e Encerrar" ativo: remédio da tela completo, ou nada começado
-  /// nele e algum remédio já na lista (fora da edição).
-  bool get _podeEncerrar =>
-      _editando == null &&
-      (_faltaNoRemedio == null ||
-          (!_remedioComecado && _aplicacoes.isNotEmpty));
-
   /// Algum campo do grupo Remédio(s) começado.
   bool get _remedioComecado =>
       _tipo != null ||

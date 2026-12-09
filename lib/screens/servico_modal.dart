@@ -144,6 +144,8 @@ class _ServicoModalState extends State<ServicoModal> {
     for (final s in widget.servicos ?? const []) {
       _servicos.add(Map<String, dynamic>.from(s));
     }
+    final pendente = widget.pendente;
+    if (pendente != null) _preencher(pendente);
     _carregarPastos();
     // foi para a descrição: fecha as listas abertas (Tipo, Pastos)
     _descricaoFoco.addListener(() {

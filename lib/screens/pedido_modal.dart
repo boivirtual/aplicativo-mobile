@@ -558,6 +558,13 @@ class _PedidoModalState extends State<PedidoModal> {
                         _produto = p.descricao;
                         _produtoId = p.id == 0 ? null : p.id;
                         _produtoAberto = false;
+                        // produto do cadastro: Quantidade só número inteiro
+                        // (o que não for número sai)
+                        if (_produtoId != null &&
+                            int.tryParse(_qtdeController.text.trim()) ==
+                                null) {
+                          _qtdeController.clear();
+                        }
                       }),
                       child: Container(
                         height: 40,

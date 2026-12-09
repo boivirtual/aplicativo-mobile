@@ -1019,11 +1019,8 @@ class _PedidoModalState extends State<PedidoModal> {
                           _opcoesUrgencia(),
                           const SizedBox(height: 14),
                           if (_editando == null)
-                            // só ativo com todos os campos preenchidos
-                            _botao(
-                              'Confirmar Pedido',
-                              _campoDaVezAgora == null ? _confirmar : null,
-                            )
+                            // sempre ativo: faltando campo, marca em vermelho
+                            _botao('Confirmar Pedido', _confirmar)
                           else
                             Row(
                               children: [

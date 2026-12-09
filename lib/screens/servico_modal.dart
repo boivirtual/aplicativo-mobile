@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/daos/mapa_gado_dao.dart';
+import '../utils/mapa_tabuleiro_calculo.dart';
 import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
 import '../widgets/campo_da_vez_widget.dart';

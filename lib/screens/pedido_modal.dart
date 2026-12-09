@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/resumo_diario_service.dart';
-import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
 import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
@@ -149,14 +148,15 @@ class _PedidoModalState extends State<PedidoModal> {
   /// Produtos ativos da tbl_produto (com a modalidade de cada um) e o
   /// Produto escolhido: o select Produto só aparece quando a Modalidade
   /// escolhida tem produto cadastrado; sem produto, o próximo é a Descrição.
-  List<({int id, String descricao, int modalidade, String apresentacao})> _produtosCadastro =
-      const [];
+  List<({int id, String descricao, int modalidade, String apresentacao})>
+  _produtosCadastro = const [];
   String? _produto;
   int? _produtoId;
   bool _produtoAberto = false;
 
   /// Produtos da Modalidade escolhida (vazio = sem o select Produto).
-  List<({int id, String descricao, int modalidade, String apresentacao})> get _produtosDaModalidade {
+  List<({int id, String descricao, int modalidade, String apresentacao})>
+  get _produtosDaModalidade {
     final id = _modalidadeDe[_tipo];
     if (id == null) return const [];
     return [
@@ -562,8 +562,7 @@ class _PedidoModalState extends State<PedidoModal> {
                         // produto do cadastro: Quantidade só número inteiro
                         // (o que não for número sai)
                         if (_produtoId != null &&
-                            int.tryParse(_qtdeController.text.trim()) ==
-                                null) {
+                            int.tryParse(_qtdeController.text.trim()) == null) {
                           _qtdeController.clear();
                         }
                       }),
@@ -675,23 +674,23 @@ class _PedidoModalState extends State<PedidoModal> {
         _daVez(
           'urgencia',
           Column(
-          children: [
-            Row(
-              children: [
-                opcao(_urgencias[0]),
-                const SizedBox(width: 8),
-                opcao(_urgencias[1]),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                opcao(_urgencias[2]),
-                const SizedBox(width: 8),
-                opcao(_urgencias[3]),
-              ],
-            ),
-          ],
+            children: [
+              Row(
+                children: [
+                  opcao(_urgencias[0]),
+                  const SizedBox(width: 8),
+                  opcao(_urgencias[1]),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  opcao(_urgencias[2]),
+                  const SizedBox(width: 8),
+                  opcao(_urgencias[3]),
+                ],
+              ),
+            ],
           ),
         ),
         // "Outro": descrever a urgência (obrigatório)

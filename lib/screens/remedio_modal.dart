@@ -893,10 +893,10 @@ class _RemedioModalState extends State<RemedioModal> {
                               ],
                             )
                           else
-                            // só ativo com todos os campos preenchidos
+                            // sempre ativo: faltando campo, marca em vermelho
                             _botaoGuardar(
                               'Gravar e Digitar Outro',
-                              _faltaNoRemedio == null ? _guardarEOutro : null,
+                              _guardarEOutro,
                             ),
                           if (_aplicacoes.isNotEmpty) _listaAplicacoes(),
                         ],

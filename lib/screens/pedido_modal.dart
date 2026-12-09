@@ -313,7 +313,13 @@ class _PedidoModalState extends State<PedidoModal> {
         'descricao': !_comDescricao
             ? (_produto ?? '')
             : _descricaoController.text.trim(),
-        'quantidade': _qtdeController.text.trim(),
+        // com produto do cadastro: "10 Saco 25 Kg" (o web mostra assim) e,
+        // separados, o número e a apresentação
+        'quantidade': _quantidadeGravada,
+        if (_produtoDoCadastro) ...{
+          'quantidade_numero': int.tryParse(_qtdeController.text.trim()),
+          'apresentacao': _apresentacao,
+        },
         'urgencia': _urgencia,
         if (_urgencia == 'Outro')
           'urgencia_descricao': _urgenciaOutroController.text.trim(),

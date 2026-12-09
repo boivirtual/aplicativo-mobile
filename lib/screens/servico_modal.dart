@@ -948,22 +948,45 @@ class _ServicoModalState extends State<ServicoModal> {
   bool get _mostrarResto =>
       _tipo != null && (_acoes.isEmpty || _acoesMarcadas.isNotEmpty);
 
-  /// Campos (não as opções lado a lado) preenchidos: o Confirmar fica
-  /// ativo. As opções (Limpeza/Plantio..., Feito/Em andamento/Será feito)
-  /// são conferidas no toque do Confirmar, que avisa o que falta marcar.
-  bool get _completo =>
-      _tipo != null &&
-      (!_comMaquina || _maquina != null) &&
-      (!_comTipoLimpeza || _tipoLimpeza != null) &&
-      (!_comPastos || _pastosMarcados.isNotEmpty) &&
-      (!_descricaoObrigatoria || _descricaoController.text.trim().isNotEmpty);
+  /// Tocou no Confirmar com campo obrigatório vazio: os vazios ficam com a
+  /// borda vermelha (sem aviso um a um) até serem preenchidos.
+  bool _marcarFaltando = false;
+
+  /// Obrigatórios ainda vazios (as opções lado a lado entram como grupo:
+  /// 'acoes' e 'andamento').
+  Set<String> get _faltando => {
+    if (_tipo == null) 'tipo',
+    if (_acoes.isNotEmpty && _acoesMarcadas.isEmpty) 'acoes',
+    if (_comMaquina && _maquina == null) 'maquina',
+    if (_comTipoLimpeza && _tipoLimpeza == null) 'limpeza',
+    if (_comPastos && _pastosMarcados.isEmpty) 'pastos',
+    if (_descricaoObrigatoria && _descricaoController.text.trim().isEmpty)
+      'descricao',
+    if (_andamento == null) 'andamento',
+  };
+
+  /// Vermelho do obrigatório vazio: mesma espessura do azul do campo da vez.
+  static const _vermelho = Color(0xFFE53935);
 
   /// Campo da vez mostrado: com o teclado aberto fica parado (não pula
   /// enquanto o usuário digita); ao fechar, vai para o próximo vazio.
   String? _campoDaVez;
 
-  Widget _daVez(String campo, Widget filho) =>
-      CampoDaVez(ativo: _campoDaVez == campo, child: filho);
+  /// Borda vermelha (obrigatório vazio depois do Confirmar) ou a azul do
+  /// campo da vez.
+  Widget _daVez(String campo, Widget filho) {
+    if (_marcarFaltando && _faltando.contains(campo)) {
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: _vermelho, width: 2),
+        ),
+        child: filho,
+      );
+    }
+    return CampoDaVez(ativo: _campoDaVez == campo, child: filho);
+  }
 
   bool _tecladoAntes = false;
 

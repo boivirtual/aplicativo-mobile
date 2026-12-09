@@ -349,7 +349,10 @@ class _PedidoModalState extends State<PedidoModal> {
           p['produto'] != null && p['produto'] != _produtoOutro
           ? ''
           : '${p['descricao'] ?? ''}';
-      _qtdeController.text = '${p['quantidade'] ?? ''}';
+      // produto do cadastro: volta só o número (a apresentação vem dele)
+      _qtdeController.text = p['quantidade_numero'] != null
+          ? '${p['quantidade_numero']}'
+          : '${p['quantidade'] ?? ''}';
       _urgencia = p['urgencia']?.toString();
       _urgenciaOutroController.text = '${p['urgencia_descricao'] ?? ''}';
     });

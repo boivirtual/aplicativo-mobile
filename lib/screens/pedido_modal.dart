@@ -691,6 +691,7 @@ class _PedidoModalState extends State<PedidoModal> {
               ],
             ),
           ],
+          ),
         ),
         // "Outro": descrever a urgência (obrigatório)
         if (_urgencia == 'Outro') ...[

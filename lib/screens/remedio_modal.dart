@@ -409,17 +409,12 @@ class _RemedioModalState extends State<RemedioModal> {
     FocusManager.instance.primaryFocus?.unfocus();
     final n = _editando;
     if (n == null) return;
-    final erro = _tipo == null
-        ? 'Selecione o Tipo.'
-        : _produtoController.text.trim().isEmpty
-        ? 'Informe o Nome do Produto.'
-        : _doseController.text.trim().isEmpty
-        ? 'Informe a Dose Aplicada.'
-        : _unidade == null
-        ? 'Selecione a Unidade.'
-        : null;
-    if (erro != null) {
-      await AppAlert.erro(context, erro);
+    // faltando campo do grupo Remédio(s): marca os vazios em vermelho
+    if (_faltando.isNotEmpty) {
+      setState(() {
+        _marcarFaltando = true;
+        _selectAberto = null;
+      });
       return;
     }
     setState(() {

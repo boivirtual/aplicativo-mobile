@@ -276,6 +276,7 @@ class _PedidoModalState extends State<PedidoModal> {
   }
 
   void _limpar() {
+    _marcarFaltando = false;
     _tipo = null;
     _tipoAberto = false;
     _produto = null;

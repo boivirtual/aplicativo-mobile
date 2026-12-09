@@ -241,20 +241,24 @@ class _RemedioModalState extends State<RemedioModal> {
     _unidade = null;
   }
 
-  /// "+ Medicamento": guarda o remédio, limpa só o grupo Remédio(s) (a
-  /// categoria fica, liberada para trocar) e destaca o Tipo para incluir o
-  /// próximo.
-  Future<void> _guardarEOutro() async {
+  /// "Gravar e Digitar Outro": guarda o remédio, limpa só o grupo Remédio(s)
+  /// (a categoria e a qtde ficam) e destaca a Categoria Animal. Faltando
+  /// campo, só marca os vazios em vermelho.
+  void _guardarEOutro() {
     FocusManager.instance.primaryFocus?.unfocus();
-    final erro = _faltaNoRemedio;
-    if (erro != null) {
-      await AppAlert.erro(context, erro);
+    if (_faltando.isNotEmpty) {
+      setState(() {
+        _marcarFaltando = true;
+        _selectAberto = null;
+      });
       return;
     }
     setState(() {
       _guardarRemedio();
       _limparRemedio();
       _selectAberto = null;
+      _marcarFaltando = false;
+      _destacarCategoria = true;
     });
   }
 
@@ -264,11 +268,14 @@ class _RemedioModalState extends State<RemedioModal> {
       await AppAlert.erro(context, 'Confirme ou cancele a edição do remédio.');
       return;
     }
-    // o remédio da tela entra junto (se começado, tem que estar completo)
+    // o remédio da tela entra junto (se começado, tem que estar completo);
+    // faltando campo, só marca os vazios em vermelho
     if (_remedioComecado || _aplicacoes.isEmpty) {
-      final erro = _faltaNoRemedio;
-      if (erro != null) {
-        await AppAlert.erro(context, erro);
+      if (_faltando.isNotEmpty) {
+        setState(() {
+          _marcarFaltando = true;
+          _selectAberto = null;
+        });
         return;
       }
       _guardarRemedio();

@@ -169,6 +169,32 @@ class _RemedioModalState extends State<RemedioModal> {
   Map<String, dynamic>? _rascunho;
   final _rolagem = ScrollController();
 
+  /// Linha da Dose Aplicada / Unidade: ao abrir os Sintomas, a tela rola até
+  /// aparecer a lista inteira e o começo dessa linha (o usuário vê que ainda
+  /// tem campos para preencher).
+  final _chaveDose = GlobalKey();
+
+  void _mostrarDepoisDosSintomas() {
+    final caixa = _chaveDose.currentContext?.findRenderObject();
+    if (caixa is! RenderBox || !_rolagem.hasClients) return;
+    final viewport = RenderAbstractViewport.maybeOf(caixa);
+    if (viewport == null) return;
+    // posição que deixaria a linha inteira no pé da área visível; volta o
+    // necessário para aparecer só o começo dela (uns 22 px)
+    final inteira = viewport.getOffsetToReveal(caixa, 1.0).offset;
+    final alvo = (inteira - caixa.size.height + 22).clamp(
+      _rolagem.position.minScrollExtent,
+      _rolagem.position.maxScrollExtent,
+    );
+    if (alvo > _rolagem.offset) {
+      _rolagem.animateTo(
+        alvo,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();

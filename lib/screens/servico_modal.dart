@@ -227,8 +227,7 @@ class _ServicoModalState extends State<ServicoModal> {
       });
       return;
     }
-    setState(() {
-      final servico = <String, dynamic>{
+    final servico = <String, dynamic>{
         'tipo': _tipo,
         // só nos tipos que têm; na ordem das opções
         if (_acoes.isNotEmpty)

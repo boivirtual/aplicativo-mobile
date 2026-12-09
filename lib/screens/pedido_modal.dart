@@ -968,17 +968,53 @@ class _PedidoModalState extends State<PedidoModal> {
                             ),
                           ],
                           const SizedBox(height: 12),
-                          _daVez(
-                            'quantidade',
-                            CampoTextoTopo(
-                              rotulo: 'Quantidade',
-                              corRotulo: _corRotulo,
-                              controller: _qtdeController,
-                              focusNode: _qtdeFoco,
-                              dica: exemplos.$2.isEmpty ? null : exemplos.$2,
-                              altura: 64,
+                          // produto do cadastro: Quantidade (número inteiro)
+                          // menor e, na mesma linha, a apresentação dele
+                          if (_produtoDoCadastro)
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: 120,
+                                  child: _daVez(
+                                    'quantidade',
+                                    CampoTextoTopo(
+                                      rotulo: 'Quantidade',
+                                      corRotulo: _corRotulo,
+                                      controller: _qtdeController,
+                                      focusNode: _qtdeFoco,
+                                      dica: 'Ex: 10',
+                                      altura: 64,
+                                      keyboardType: TextInputType.number,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    _apresentacao,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      color: _corRotulo,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            _daVez(
+                              'quantidade',
+                              CampoTextoTopo(
+                                rotulo: 'Quantidade',
+                                corRotulo: _corRotulo,
+                                controller: _qtdeController,
+                                focusNode: _qtdeFoco,
+                                dica: exemplos.$2.isEmpty ? null : exemplos.$2,
+                                altura: 64,
+                              ),
                             ),
-                          ),
                           const SizedBox(height: 12),
                           _opcoesUrgencia(),
                           const SizedBox(height: 14),

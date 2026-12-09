@@ -1165,9 +1165,13 @@ class _ServicoModalState extends State<ServicoModal> {
                 elevation: 3,
                 child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () => Navigator.pop(context, <String, dynamic>{
-                    'servicos': _servicos,
-                  }),
+                  // pendente: fechar não confirma (continua pendente)
+                  onTap: () => Navigator.pop(
+                    context,
+                    widget.pendente != null
+                        ? null
+                        : <String, dynamic>{'servicos': _servicos},
+                  ),
                   child: const Padding(
                     padding: EdgeInsets.all(6),
                     child: Icon(Icons.close, color: Colors.white, size: 22),

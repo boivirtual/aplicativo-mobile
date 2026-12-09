@@ -292,21 +292,13 @@ class _PedidoModalState extends State<PedidoModal> {
   /// (ou grava o editado) e limpa os campos.
   Future<void> _confirmar() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final erro = _tipo == null
-        ? 'Selecione a Modalidade.'
-        : _comProduto && _produto == null
-        ? 'Selecione o Produto.'
-        : _comDescricao && _descricaoController.text.trim().isEmpty
-        ? 'Informe a Descrição.'
-        : _qtdeController.text.trim().isEmpty
-        ? 'Informe a Quantidade.'
-        : _urgencia == null
-        ? 'Selecione a Urgência.'
-        : _urgencia == 'Outro' && _urgenciaOutroController.text.trim().isEmpty
-        ? 'Descreva a urgência.'
-        : null;
-    if (erro != null) {
-      await AppAlert.erro(context, erro);
+    // faltando campo: sem aviso, os vazios ficam com a borda vermelha
+    if (_faltando.isNotEmpty) {
+      setState(() {
+        _marcarFaltando = true;
+        _tipoAberto = false;
+        _produtoAberto = false;
+      });
       return;
     }
     setState(() {

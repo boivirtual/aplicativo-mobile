@@ -341,7 +341,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     if (!mounted) return;
     setState(() {
       _pastosDaFazenda = fazenda;
-      _pastosFazenda = [for (final p in pastos) MapEntry(p.id, p.descricao)];
+      // sem os pastos de Entrada e Saída (não são pastos de verdade)
+      _pastosFazenda = [
+        for (final p in pastos)
+          if (p.modulo != MapaTabuleiroCalculo.moduloEntradaSaida)
+            MapEntry(p.id, p.descricao),
+      ];
       bool fora(int id) => !_pastosFazenda.any((p) => p.key == id);
       _pastosDiferenca.removeWhere(fora);
       _pastosConferidos.removeWhere(fora);

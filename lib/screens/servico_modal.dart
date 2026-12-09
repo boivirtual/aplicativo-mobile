@@ -1025,7 +1025,13 @@ class _ServicoModalState extends State<ServicoModal> {
       canPop: false,
       onPopInvokedWithResult: (saiu, _) {
         if (!saiu) {
-          Navigator.pop(context, <String, dynamic>{'servicos': _servicos});
+          // pendente: fechar não confirma (continua pendente)
+          Navigator.pop(
+            context,
+            widget.pendente != null
+                ? null
+                : <String, dynamic>{'servicos': _servicos},
+          );
         }
       },
       child: Dialog(

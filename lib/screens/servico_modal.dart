@@ -228,25 +228,24 @@ class _ServicoModalState extends State<ServicoModal> {
       return;
     }
     final servico = <String, dynamic>{
-        'tipo': _tipo,
-        // só nos tipos que têm; na ordem das opções
-        if (_acoes.isNotEmpty)
-          'acoes': [
-            for (final o in _acoes)
-              if (_acoesMarcadas.contains(o.$1)) o.$1,
-          ],
-        if (_comTipoLimpeza) 'tipo_limpeza': _tipoLimpeza,
-        if (_comMaquina) 'maquina': _maquina,
-        if (_comPastos) ...{
-          'pastos': [
-            for (final p in _pastos)
-              if (_pastosMarcados.contains(p.key))
-                {'id': p.key, 'nome': p.value},
-          ],
-        },
-        'descricao': _descricaoController.text.trim(),
-        'andamento': _andamento,
-      };
+      'tipo': _tipo,
+      // só nos tipos que têm; na ordem das opções
+      if (_acoes.isNotEmpty)
+        'acoes': [
+          for (final o in _acoes)
+            if (_acoesMarcadas.contains(o.$1)) o.$1,
+        ],
+      if (_comTipoLimpeza) 'tipo_limpeza': _tipoLimpeza,
+      if (_comMaquina) 'maquina': _maquina,
+      if (_comPastos) ...{
+        'pastos': [
+          for (final p in _pastos)
+            if (_pastosMarcados.contains(p.key)) {'id': p.key, 'nome': p.value},
+        ],
+      },
+      'descricao': _descricaoController.text.trim(),
+      'andamento': _andamento,
+    };
     // confirmando um pendente: devolve só ele
     if (widget.pendente != null) {
       Navigator.pop(context, <String, dynamic>{'pendente': servico});

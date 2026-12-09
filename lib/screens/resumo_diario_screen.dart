@@ -156,6 +156,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   // modal "Serviço(s)" (card "Adicionar Serviço"). Um exclui o outro.
   bool _nenhumServico = false;
   List<Map<String, dynamic>> _servicos = [];
+
   /// Só segue com todos os pendentes do último resumo confirmados.
   bool get _secao6Completa =>
       _pendentes.isEmpty && (_nenhumServico || _servicos.isNotEmpty);
@@ -201,9 +202,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     }
     if (r.servicos.isEmpty) return;
     setState(() {
-      _pendentes = [
-        for (final s in r.servicos) Map<String, dynamic>.from(s),
-      ];
+      _pendentes = [for (final s in r.servicos) Map<String, dynamic>.from(s)];
       _pendentesDe = r.de;
       _pendentesTrazidos = r.servicos.length;
     });
@@ -3250,7 +3249,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     ),
     if (_pendentes.isNotEmpty)
       for (var n = 0; n < _pendentes.length; n++) _cardPendente(n)
-    else ..._cardsServicos(),
+    else
+      ..._cardsServicos(),
   ];
 
   /// Cards da Seção 6 (depois dos pendentes confirmados): Adicionar Serviço

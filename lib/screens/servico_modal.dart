@@ -25,9 +25,16 @@ class ServicoModal extends StatefulWidget {
   final String bd;
   final String fazenda;
 
+  /// Serviço pendente do último resumo ("Em andamento" / "Será feito") para
+  /// confirmar: o modal abre com ele preenchido e, no Confirmar, devolve
+  /// { pendente: serviço }. Fechar pelo (x) devolve null (continua
+  /// pendente).
+  final Map<String, dynamic>? pendente;
+
   const ServicoModal({
     super.key,
     this.servicos,
+    this.pendente,
     required this.bd,
     required this.fazenda,
   });

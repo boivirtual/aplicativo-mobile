@@ -2998,7 +2998,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(
           'Me conta mais clicando nas Atividades para Confirmar!',
-          style: _negrito(14, _corRotulo),
+          // sem o negrito (a frase de cima é que fica em destaque)
+          style: _textoMedio(14, _corRotulo),
         ),
       ),
       // "Nenhuma das Atividades" fica escondida enquanto tiver alguma atividade

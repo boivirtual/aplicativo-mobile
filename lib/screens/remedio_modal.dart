@@ -869,6 +869,7 @@ class _RemedioModalState extends State<RemedioModal> {
                           ],
                           const SizedBox(height: 12),
                           Row(
+                            key: _chaveDose,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(

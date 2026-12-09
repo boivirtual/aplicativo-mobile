@@ -847,8 +847,39 @@ class _PedidoModalState extends State<PedidoModal> {
   /// enquanto o usuário digita); ao fechar, vai para o próximo vazio.
   String? _campoDaVez;
 
-  Widget _daVez(String campo, Widget filho) =>
-      CampoDaVez(ativo: _campoDaVez == campo, child: filho);
+  /// Tocou no Confirmar com campo obrigatório vazio: os vazios ficam com a
+  /// borda vermelha (sem aviso um a um) até serem preenchidos.
+  bool _marcarFaltando = false;
+
+  /// Obrigatórios ainda vazios (a Urgência entra como grupo).
+  Set<String> get _faltando => {
+    if (_tipo == null) 'tipo',
+    if (_comProduto && _produto == null) 'produto',
+    if (_comDescricao && _descricaoController.text.trim().isEmpty) 'descricao',
+    if (_qtdeController.text.trim().isEmpty) 'quantidade',
+    if (_urgencia == null) 'urgencia',
+    if (_urgencia == 'Outro' && _urgenciaOutroController.text.trim().isEmpty)
+      'urgencia_outro',
+  };
+
+  /// Vermelho do obrigatório vazio: mesma espessura do azul do campo da vez.
+  static const _vermelho = Color(0xFFE53935);
+
+  /// Borda vermelha (obrigatório vazio depois do Confirmar) ou a azul do
+  /// campo da vez.
+  Widget _daVez(String campo, Widget filho) {
+    if (_marcarFaltando && _faltando.contains(campo)) {
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: _vermelho, width: 2),
+        ),
+        child: filho,
+      );
+    }
+    return CampoDaVez(ativo: _campoDaVez == campo, child: filho);
+  }
 
   bool _tecladoAntes = false;
 

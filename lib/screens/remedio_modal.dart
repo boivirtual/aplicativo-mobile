@@ -427,6 +427,7 @@ class _RemedioModalState extends State<RemedioModal> {
   /// digitado volta.
   void _sairDaEdicao() {
     _editando = null;
+    _marcarFaltando = false;
     _preencherRemedio(_rascunho ?? const {});
     _rascunho = null;
     _selectAberto = null;

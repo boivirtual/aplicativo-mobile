@@ -189,6 +189,7 @@ class _ServicoModalState extends State<ServicoModal> {
   }
 
   void _limpar() {
+    _marcarFaltando = false;
     _tipo = null;
     _descricaoController.clear();
     _andamento = null;

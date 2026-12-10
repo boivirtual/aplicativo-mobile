@@ -681,16 +681,22 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
                 _aviso('Animal em Estação de Monta.'),
               ],
               const SizedBox(height: 8),
-              SeletorCampoWidget<int>(
-                rotulo: '* Motivo da Morte',
-                corRotulo: _corRotulo,
-                destaque: true,
-                valor: _motivo,
-                opcoes: _motivos,
-                onChanged: (v) => setState(() => _motivo = v),
+              _vermelho(
+                'motivo',
+                SeletorCampoWidget<int>(
+                  rotulo: '* Motivo da Morte',
+                  corRotulo: _corRotulo,
+                  destaque: true,
+                  valor: _motivo,
+                  opcoes: _motivos,
+                  onChanged: (v) => setState(() {
+                    _motivo = v;
+                    _mexeu('motivo');
+                  }),
+                ),
               ),
               const SizedBox(height: 8),
-              _campoData(),
+              _vermelho('data', _campoData()),
               const SizedBox(height: 8),
               _campoObservacao(),
               const SizedBox(height: 10),

@@ -881,11 +881,8 @@ class _ServicoModalState extends State<ServicoModal> {
             ),
             Padding(
               padding: EdgeInsets.only(top: topo, right: 6),
-              child: Text('${s['descricao'] ?? ''}', style: estilo),
+              child: Text(_descricaoLista(s), style: estilo),
             ),
-            Padding(
-              padding: EdgeInsets.only(top: topo - 1, right: 4),
-
             Padding(
               padding: EdgeInsets.only(top: topo - 2),
               child: _iconeLista(Icons.edit_outlined, () => _editar(n)),

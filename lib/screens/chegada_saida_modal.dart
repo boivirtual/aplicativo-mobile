@@ -89,8 +89,8 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
 
   /// Depois de o teclado abrir e o campo rolar para a parte visível
   /// ([rolarAteCampoEmFoco]), leva também os botões para cima do teclado.
-  void _mostrarBotoes() {
-    Future.delayed(const Duration(milliseconds: 650), () {
+  void _mostrarBotoes({int espera = 650}) {
+    Future.delayed(Duration(milliseconds: espera), () {
       final ctx = _chaveBotoes.currentContext;
       if (!mounted || ctx == null || !ctx.mounted || !_produtosFoco.hasFocus) {
         return;

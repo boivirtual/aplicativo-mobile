@@ -154,7 +154,10 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
       helpText: 'Data',
     );
     if (d == null || !mounted) return;
-    setState(() => _data = d);
+    setState(() {
+      _data = d;
+      _mexeu('data');
+    });
     await _lerNutricao();
   }
 

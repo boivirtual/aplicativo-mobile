@@ -296,17 +296,24 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
                 children: [
                   Expanded(
                     flex: 5,
-                    child: SeletorCampoWidget<int>(
-                      rotulo: '* Mistura p/ Nutrição',
-                      altura: _alturaCampo,
-                      destaque: true,
-                      corRotulo: _corRotulo,
-                      valor: _produto,
-                      opcoes: [
-                        for (final p in _produtos)
-                          MapEntry(p['id'] as int, p['descricao'].toString()),
-                      ],
-                      onChanged: (v) => setState(() => _produto = v),
+                    child: _vermelho(
+                      'produto',
+                      SeletorCampoWidget<int>(
+                        rotulo: '* Mistura p/ Nutrição',
+                        altura: _alturaCampo,
+                        destaque: true,
+                        corRotulo: _corRotulo,
+                        valor: _produto,
+                        opcoes: [
+                          for (final p in _produtos)
+                            MapEntry(p['id'] as int, p['descricao'].toString()),
+                        ],
+                        onChanged: (v) => setState(() {
+                          _produto = v;
+                          _mexeu('produto');
+                          _mexeu('und');
+                        }),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

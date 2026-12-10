@@ -180,9 +180,17 @@ String textoResumoDiario({
       final urgencia = txt(p['urgencia']) == 'Outro'
           ? txt(p['urgencia_descricao'])
           : txt(p['urgencia']);
+      // bolinha da urgência com a cor do modal do Pedido
+      final bolinha = switch (txt(p['urgencia'])) {
+        'Até amanhã' => '🔴',
+        'Semana que vem' => '🟡',
+        'Manutenção de estoque' => '🟢',
+        _ => '⚪',
+      };
       final descricao = txt(p['descricao']);
       linha(
-        '• ${juntar([txt(p['tipo']) == descricao || descricao.isEmpty ? txt(p['tipo']) : '${txt(p['tipo'])}: $descricao', txt(p['quantidade']), urgencia])}',
+        '• ${juntar([txt(p['tipo']) == descricao || descricao.isEmpty ? txt(p['tipo']) : '${txt(p['tipo'])}: $descricao', txt(p['quantidade'])])}'
+        '${urgencia.isEmpty ? '' : ' $bolinha $urgencia'}',
       );
     }
   }

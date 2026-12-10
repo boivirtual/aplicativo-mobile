@@ -126,10 +126,16 @@ String textoResumoDiario({
   if (misturas.isEmpty) {
     linha('Nenhuma mistura feita hoje.');
   } else {
-    for (final m in misturas) {
-      linha(
-        '• ${txt(m['produto'])} ${txt(m['qtde'])} ${txt(m['unidade'])}'.trim(),
-      );
+    // cada mistura tem a lista dos produtos usados ('itens')
+    for (var n = 0; n < misturas.length; n++) {
+      final itens = lista(misturas[n]['itens'])
+          .whereType<Map>()
+          .map(
+            (i) => '${txt(i['produto'])} ${txt(i['qtde'])} ${txt(i['unidade'])}'
+                .trim(),
+          )
+          .join(' + ');
+      linha(misturas.length == 1 ? '• $itens' : '• Mistura ${n + 1}: $itens');
     }
   }
 

@@ -855,25 +855,9 @@ class _ServicoModalState extends State<ServicoModal> {
     ),
   );
 
-  /// Ícone do andamento na lista, o mesmo das opções (Feito, Em andamento,
-  /// Será feito), com a cor da bolinha do resumo no WhatsApp; o nome aparece
-  /// ao segurar o dedo.
-  Widget _iconeAndamento(String? andamento) {
-    final opcao = _andamentos.where((a) => a.$1 == andamento).firstOrNull;
-    if (opcao == null) return const SizedBox(width: 18);
-    final cor = switch (opcao.$1) {
-      'Feito' => const Color(0xFF43A047),
-      'Em andamento' => const Color(0xFFF9A825),
-      _ => const Color(0xFF1E88E5),
-    };
-    return Tooltip(
-      message: opcao.$1,
-      child: Icon(opcao.$2, size: 18, color: cor),
-    );
-  }
-
   /// Lista dos serviços, com rolagem, do último para o primeiro: o número,
-  /// o tipo, a descrição, o ícone do andamento e os de editar e excluir.
+  /// o tipo, a descrição (com as ações do Pasto, Bebedouro e Cerca na
+  /// frente) e os ícones de editar e excluir.
   Widget _listaServicos() {
     final estilo = TextStyle(fontSize: 11, color: _corRotulo);
     final linhas = <TableRow>[];
@@ -901,8 +885,7 @@ class _ServicoModalState extends State<ServicoModal> {
             ),
             Padding(
               padding: EdgeInsets.only(top: topo - 1, right: 4),
-              child: _iconeAndamento(s['andamento']?.toString()),
-            ),
+
             Padding(
               padding: EdgeInsets.only(top: topo - 2),
               child: _iconeLista(Icons.edit_outlined, () => _editar(n)),

@@ -270,18 +270,24 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
                 children: [
                   Expanded(
                     flex: 5,
-                    child: SeletorCampoWidget<int>(
-                      rotulo: '* Situação Cocho',
-                      altura: _alturaCampo,
-                      destaque: true,
-                      corRotulo: _corRotulo,
-                      valor: _cocho,
-                      opcoes: _cochos,
-                      onChanged: (v) => setState(() => _cocho = v),
+                    child: _vermelho(
+                      'cocho',
+                      SeletorCampoWidget<int>(
+                        rotulo: '* Situação Cocho',
+                        altura: _alturaCampo,
+                        destaque: true,
+                        corRotulo: _corRotulo,
+                        valor: _cocho,
+                        opcoes: _cochos,
+                        onChanged: (v) => setState(() {
+                          _cocho = v;
+                          _mexeu('cocho');
+                        }),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(flex: 4, child: _campoData()),
+                  Expanded(flex: 4, child: _vermelho('data', _campoData())),
                 ],
               ),
               const SizedBox(height: 8),

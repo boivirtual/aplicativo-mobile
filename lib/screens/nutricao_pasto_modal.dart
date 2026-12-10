@@ -409,6 +409,9 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
     corRotulo: _corRotulo,
     controller: _qtdController,
     altura: _alturaCampo,
+    onChanged: (_) {
+      if (_campoErro == 'qtde') setState(() => _campoErro = null);
+    },
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
   );

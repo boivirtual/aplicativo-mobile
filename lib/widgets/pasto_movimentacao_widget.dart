@@ -770,11 +770,17 @@ class _PastoMovimentacaoWidgetState extends State<PastoMovimentacaoWidget> {
           // Lote: o toque abre a Composição da Descrição do Lote.
           ListenableBuilder(
             listenable: _loteController,
-            builder: (context, _) => CampoValorTopo(
-              rotulo: 'Descrição do Lote',
-              corRotulo: _corRotulo,
-              valor: _loteController.text,
-              onTap: _editarDescricaoLote,
+            builder: (context, _) => _daVez(
+              'lote',
+              CampoValorTopo(
+                rotulo: 'Descrição do Lote',
+                corRotulo: _corRotulo,
+                valor: _loteController.text,
+                onTap: () {
+                  setState(() => _mexeu('lote'));
+                  _editarDescricaoLote();
+                },
+              ),
             ),
           ),
         ],

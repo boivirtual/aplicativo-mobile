@@ -855,6 +855,18 @@ class _ServicoModalState extends State<ServicoModal> {
     ),
   );
 
+  /// Descrição da lista: as ações marcadas (Pasto: Limpeza/Plantio;
+  /// Bebedouro: Limpeza/Manutenção; Cerca: Elétrica/Liso/Farpado) e, depois,
+  /// a descrição digitada. Ex.: "Limpeza, Plantio – Braquiara e milho".
+  static String _descricaoLista(Map<String, dynamic> s) {
+    final acoes = (s['acoes'] is List ? s['acoes'] as List : const [])
+        .map((a) => a.toString())
+        .where((a) => a.isNotEmpty)
+        .join(', ');
+    final descricao = (s['descricao'] ?? '').toString().trim();
+    return [acoes, descricao].where((p) => p.isNotEmpty).join(' – ');
+  }
+
   /// Lista dos serviços, com rolagem, do último para o primeiro: o número,
   /// o tipo, a descrição (com as ações do Pasto, Bebedouro e Cerca na
   /// frente) e os ícones de editar e excluir.

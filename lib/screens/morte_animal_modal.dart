@@ -10,6 +10,7 @@ import '../services/animal_cache_service.dart';
 import '../services/connectivity_service.dart';
 import '../services/mapa_gado_sync_service.dart';
 import '../utils/app_alert.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 import '../widgets/seletor_campo_widget.dart';
 

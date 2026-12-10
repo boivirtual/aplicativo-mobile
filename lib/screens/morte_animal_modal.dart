@@ -663,7 +663,7 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
                 ),
                 const SizedBox(height: 8),
               ],
-              _campoAnimal(),
+              _vermelho('animal', _campoAnimal()),
               if (_sugestoes.isNotEmpty) _listaSugestoes(),
               if (_animal != null) ...[
                 const SizedBox(height: 6),

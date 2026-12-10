@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/mapa_gado_sync_service.dart';
 import '../utils/app_alert.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 import '../widgets/indicador_conectividade_widget.dart';
 import '../widgets/puxar_para_atualizar_widget.dart';
@@ -181,7 +182,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     _carregarRegistrosHoje();
     // digitou o Peso: a borda vermelha dele sai
     _pesoController.addListener(() {
-      if (mounted && _campoErro == 'peso') setState(() => _campoErro = null);
+      if (mounted) setState(() => _mexeu('peso'));
     });
   }
 
@@ -1134,9 +1135,25 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
   /// borda vermelha até ser mexido.
   String? _campoErro;
 
+  /// "Campo da vez" (borda azul): o próximo campo obrigatório vazio, na
+  /// ordem da digitação (Nº Mãe / Nº Fêmea e, no Nascimento, Sexo, Raça e
+  /// Peso). Enquanto digita (teclado aberto) fica parado, salvo quando a mãe
+  /// acabou de ser validada (escolhida na lista).
+  String? _campoDaVez;
+
+  String? get _campoDaVezAgora {
+    if (_opcao == null) return null;
+    if (_maeId.isEmpty || _num(_maeId) == 0) return 'mae';
+    if (_opcao != 'N') return null;
+    if (_sexo == null) return 'sexo';
+    if (_raca == null) return 'raca';
+    if (_pesoController.text.trim().isEmpty) return 'peso';
+    return null;
+  }
+
   /// Borda vermelha (2 px, como no Resumo Diário) no campo da mensagem.
   Widget _vermelho(String campo, Widget filho) => _campoErro != campo
-      ? filho
+      ? CampoDaVez(ativo: _campoDaVez == campo, child: filho)
       : DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(

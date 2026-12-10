@@ -321,10 +321,16 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
                     flex: 4,
                     child: Row(
                       children: [
-                        Expanded(flex: 11, child: _campoQtde()),
+                        Expanded(
+                          flex: 11,
+                          child: _vermelho('qtde', _campoQtde()),
+                        ),
                         const SizedBox(width: 6),
                         // Und vem do produto — não é digitável.
-                        Expanded(flex: 8, child: _campoFixo('Und', _unidade)),
+                        Expanded(
+                          flex: 8,
+                          child: _vermelho('und', _campoFixo('Und', _unidade)),
+                        ),
                       ],
                     ),
                   ),

@@ -167,20 +167,26 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
     );
     final cocho = _cocho;
     final produto = _produtos.where((p) => p['id'] == _produto).firstOrNull;
-    if (cocho == null ||
-        produto == null ||
-        quantidade == null ||
-        _unidade.isEmpty) {
-      await AppAlert.erro(context, 'Preencha todos os campos da nutrição!');
+    // um campo por vez, na ordem da digitação: a mensagem fala do campo e
+    // ele fica com a borda vermelha
+    final falta = cocho == null
+        ? ('cocho', 'Selecione a Situação do Cocho!')
+        : _data.isAfter(_hoje())
+        ? ('data', 'A Data não pode ser maior que a data atual!')
+        : produto == null
+        ? ('produto', 'Selecione a Mistura p/ Nutrição!')
+        : quantidade == null || quantidade <= 0
+        ? ('qtde', 'Informe a Qtde!')
+        : _unidade.isEmpty
+        ? ('und', 'A Mistura escolhida não tem a Unidade no cadastro!')
+        : null;
+    if (falta != null) {
+      setState(() => _campoErro = falta.$1);
+      await AppAlert.erro(context, falta.$2);
       return;
     }
-    if (_data.isAfter(_hoje())) {
-      await AppAlert.erro(
-        context,
-        'A Data não pode ser maior que a data atual!',
-      );
-      return;
-    }
+    if (cocho == null || produto == null || quantidade == null) return;
+    setState(() => _campoErro = null);
 
     setState(() => _gravando = true);
     try {

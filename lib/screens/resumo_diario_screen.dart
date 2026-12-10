@@ -3934,13 +3934,89 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       await AppAlert.erro(context, erro);
       return;
     }
-    await AppAlert.sucesso(
-      context,
+    // texto montado antes de sair (a saída limpa a tela)
+    final texto = textoResumoDiario(
+      dados: dados,
+      data: _formatar(dia),
+      fazenda: _nomeFazenda,
+      responsavel: _nomeUsuario,
+      rotulosCurral: {for (final c in _atividadesCurralDia) c.$1: c.$2},
+      alterado: _alterando,
+    );
+    final enviar = await _perguntarEnviarWhatsApp(
       'Resumo Diário do dia ${_formatar(dia)} '
       '${_alterando ? 'alterado' : 'gravado'} com sucesso!',
     );
     if (!mounted) return;
+    if (enviar) await _compartilharResumo(texto);
+    if (!mounted) return;
     _sairDoResumo();
+  }
+
+  /// Gravou: avisa e pergunta se manda o resumo pelo WhatsApp.
+  Future<bool> _perguntarEnviarWhatsApp(String mensagem) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final r = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: const Row(
+          children: [
+            Icon(Icons.check_circle_outline, color: Colors.green),
+            SizedBox(width: 8),
+            Text('Sucesso', style: TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+        content: Text('$mensagem\n\nEnviar o resumo pelo WhatsApp?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Agora não',
+              style: TextStyle(color: Colors.black54),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.share, color: Color(0xFF25D366)),
+            label: const Text(
+              'Enviar',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF007AFF),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return r ?? false;
+  }
+
+  /// Abre o "Compartilhar" do celular (Android e iPhone) com o texto pronto:
+  /// o usuário escolhe o WhatsApp e o contato ou grupo.
+  Future<void> _compartilharResumo(String texto) async {
+    // iPad: o Compartilhar abre como balão preso a um ponto da tela
+    final caixa = context.findRenderObject() as RenderBox?;
+    final origem = caixa == null || !caixa.hasSize
+        ? null
+        : caixa.localToGlobal(Offset.zero) & caixa.size;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: texto,
+          subject: 'Resumo Diário da Fazenda',
+          sharePositionOrigin: origem,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      await AppAlert.erro(
+        context,
+        'Não foi possível abrir o Compartilhar. O resumo já está gravado.',
+      );
+    }
   }
 
   /// Dados das 9 seções para a gravação (ver rest/resumo-diario/gravar.php).

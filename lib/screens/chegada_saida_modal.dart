@@ -345,7 +345,9 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
     VoidCallback? aoTocar, {
     Color cor = _verde,
     Color corTexto = Colors.white,
+    Key? chave,
   }) => SizedBox(
+    key: chave,
     height: 46,
     child: ElevatedButton(
       style: ElevatedButton.styleFrom(

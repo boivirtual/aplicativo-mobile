@@ -736,15 +736,22 @@ class _PastoMovimentacaoWidgetState extends State<PastoMovimentacaoWidget> {
               // largura de Qual Categoria e Confirma com a de Quantidade.
               Expanded(
                 flex: 5,
-                child: SeletorCampoWidget<int>(
-                  rotulo: 'Novo Pasto',
-                  corRotulo: _corRotulo,
-                  destaque: true,
-                  valor: _novoPasto,
-                  opcoes: [
-                    for (final p in _pastosDestino) MapEntry(p.id, p.descricao),
-                  ],
-                  onChanged: (v) => setState(() => _novoPasto = v),
+                child: _daVez(
+                  'pasto',
+                  SeletorCampoWidget<int>(
+                    rotulo: 'Novo Pasto',
+                    corRotulo: _corRotulo,
+                    destaque: true,
+                    valor: _novoPasto,
+                    opcoes: [
+                      for (final p in _pastosDestino)
+                        MapEntry(p.id, p.descricao),
+                    ],
+                    onChanged: (v) => setState(() {
+                      _novoPasto = v;
+                      _mexeu('pasto');
+                    }),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

@@ -1470,6 +1470,12 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // teclado fechado, ou a mãe já validada: o campo da vez vai para o
+    // próximo vazio
+    if (MediaQuery.viewInsetsOf(context).bottom == 0 ||
+        (_campoDaVez == 'mae' && _maeId.isNotEmpty && _num(_maeId) != 0)) {
+      _campoDaVez = _campoDaVezAgora;
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(

@@ -10,6 +10,7 @@ import '../services/mapa_gado_sync_service.dart';
 import '../utils/app_alert.dart';
 import '../utils/mapa_tabuleiro_calculo.dart';
 import '../utils/pasto_movimentacao_calculo.dart';
+import 'campo_da_vez_widget.dart';
 import 'campo_topo_widget.dart';
 import 'seletor_campo_widget.dart';
 

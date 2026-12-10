@@ -107,6 +107,7 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
   }
 
   void _limpar() {
+    _marcarFaltando = false;
     _tipo = null;
     _localController.clear();
     _produtosController.clear();

@@ -1816,14 +1816,17 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     Row(
       children: [
         Expanded(
-          child: _seletor(
-            '* Raça',
-            _raca,
-            _racas,
-            (v) => setState(() {
-              _raca = v;
-              _mexeu('raca');
-            }),
+          child: _vermelho(
+            'raca',
+            _seletor(
+              '* Raça',
+              _raca,
+              _racas,
+              (v) => setState(() {
+                _raca = v;
+                _mexeu('raca');
+              }),
+            ),
           ),
         ),
         const SizedBox(width: 8),

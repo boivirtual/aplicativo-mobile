@@ -514,21 +514,26 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
     FocusManager.instance.primaryFocus?.unfocus();
     final animal = _animal;
 
+    // um campo por vez, na ordem da digitação: a mensagem fala do campo e
+    // ele fica com a borda vermelha
     if (animal == null) {
       setState(() {
         _animalInvalido = true;
         _animalController.clear();
         _sugestoes = [];
+        _campoErro = 'animal';
       });
       await AppAlert.erro(context, 'FALTA VALIDAR O CÓDIGO DO ANIMAL.');
       return;
     }
     final motivo = _motivo;
     if (motivo == null) {
+      setState(() => _campoErro = 'motivo');
       await AppAlert.erro(context, 'Informe o Motivo da Morte!');
       return;
     }
     if (_dataMorte.isAfter(_hoje())) {
+      setState(() => _campoErro = 'data');
       await AppAlert.erro(
         context,
         'A Data não pode ser maior que a data atual!',

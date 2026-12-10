@@ -179,6 +179,10 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     _carregarCadastro();
     _carregarParametros();
     _carregarRegistrosHoje();
+    // digitou o Peso: a borda vermelha dele sai
+    _pesoController.addListener(() {
+      if (mounted && _campoErro == 'peso') setState(() => _campoErro = null);
+    });
   }
 
   @override

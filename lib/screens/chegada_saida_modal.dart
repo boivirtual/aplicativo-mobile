@@ -117,15 +117,13 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
   /// grava o editado) e limpa os campos.
   Future<void> _confirmar() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final erro = _tipo == null
-        ? 'Marque se é Chegada ou Saída.'
-        : _localController.text.trim().isEmpty
-        ? 'Informe ${_tipo == 'Saída' ? 'para onde foi' : 'de onde veio'}.'
-        : _produtosController.text.trim().isEmpty
-        ? 'Informe os Produtos e Quantidades.'
-        : null;
-    if (erro != null) {
-      await AppAlert.erro(context, erro);
+    if (_tipo == null) {
+      await AppAlert.erro(context, 'Marque se é Chegada ou Saída.');
+      return;
+    }
+    // faltando campo: sem aviso, os vazios ficam com a borda vermelha
+    if (_faltando.isNotEmpty) {
+      setState(() => _marcarFaltando = true);
       return;
     }
     setState(() {

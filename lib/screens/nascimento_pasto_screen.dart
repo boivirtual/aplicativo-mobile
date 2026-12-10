@@ -1365,6 +1365,9 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     final mensagem = (resposta['message'] ?? '').toString();
     if (resposta['success'] != true) {
       if (nascimento) setState(() => _tipoGravacao = 0);
+      // falta de um campo: a borda vermelha vai para ele
+      final campo = _campoDaMensagem(mensagem);
+      if (campo != null) setState(() => _campoErro = campo);
       await AppAlert.erro(context, mensagem);
       if (!mounted) return;
       // fechar_erro_gravar(): sem a fêmea validada, limpa o campo e o pai

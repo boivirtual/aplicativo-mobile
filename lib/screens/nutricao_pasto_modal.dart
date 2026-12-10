@@ -246,6 +246,9 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.viewInsetsOf(context).bottom == 0) {
+      _campoDaVez = _campoDaVezAgora;
+    }
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),

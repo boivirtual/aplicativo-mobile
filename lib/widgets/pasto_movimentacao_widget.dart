@@ -673,6 +673,9 @@ class _PastoMovimentacaoWidgetState extends State<PastoMovimentacaoWidget> {
   );
 
   Widget _formulario() {
+    if (MediaQuery.viewInsetsOf(context).bottom == 0) {
+      _campoDaVez = _campoDaVezAgora;
+    }
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(

@@ -911,8 +911,11 @@ class _ServicoModalState extends State<ServicoModal> {
         child: SingleChildScrollView(
           child: Table(
             defaultColumnWidth: const IntrinsicColumnWidth(),
-            // os tipos ficam com o que sobrar (quebra se precisar)
-            columnWidths: const {1: FlexColumnWidth()},
+            // tipo e descrição dividem o que sobrar (quebram se precisar)
+            columnWidths: const {
+              1: FlexColumnWidth(2),
+              2: FlexColumnWidth(3),
+            },
             defaultVerticalAlignment: TableCellVerticalAlignment.top,
             children: linhas,
           ),

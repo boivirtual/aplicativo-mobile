@@ -83,7 +83,9 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
   void _mostrarBotoes() {
     Future.delayed(const Duration(milliseconds: 650), () {
       final ctx = _chaveBotoes.currentContext;
-      if (!mounted || ctx == null || !_produtosFoco.hasFocus) return;
+      if (!mounted || ctx == null || !ctx.mounted || !_produtosFoco.hasFocus) {
+        return;
+      }
       Scrollable.ensureVisible(
         ctx,
         alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,

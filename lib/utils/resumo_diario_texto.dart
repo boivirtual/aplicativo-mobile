@@ -16,9 +16,10 @@ String textoResumoDiario({
   String txt(Object? v) => (v ?? '').toString().trim();
   List<dynamic> lista(Object? v) => v is List ? v : const [];
   int? inteiro(Object? v) => v is num ? v.toInt() : int.tryParse(txt(v));
-  String nomes(Object? pastos) => lista(
-    pastos,
-  ).map((p) => p is Map ? txt(p['nome']) : txt(p)).where((n) => n.isNotEmpty).join(', ');
+  String nomes(Object? pastos) => lista(pastos)
+      .map((p) => p is Map ? txt(p['nome']) : txt(p))
+      .where((n) => n.isNotEmpty)
+      .join(', ');
   String juntar(Iterable<String> partes) =>
       partes.where((p) => p.trim().isNotEmpty).join(' – ');
 
@@ -106,7 +107,10 @@ String textoResumoDiario({
         txt(r['categoria']),
         if (qtde != null) '($qtde${brinco.isEmpty ? '' : ' – brinco $brinco'})',
       ]).replaceAll(' – (', ' (');
-      final dose = juntar([txt(r['dose']), txt(r['unidade'])]).replaceAll(' – ', ' ');
+      final dose = juntar([
+        txt(r['dose']),
+        txt(r['unidade']),
+      ]).replaceAll(' – ', ' ');
       final sintomas = lista(r['sintomas']).map(txt).join(', ');
       linha(
         '💉 ${juntar([animais, txt(r['tipo']), txt(r['produto']), dose, sintomas])}',
@@ -138,7 +142,8 @@ String textoResumoDiario({
   } else {
     for (final s in servicos) {
       final andamento = txt(s['andamento']);
-      final icone = andamento.toLowerCase().contains('feito') &&
+      final icone =
+          andamento.toLowerCase().contains('feito') &&
               !andamento.toLowerCase().contains('será')
           ? '✅'
           : '⏳';
@@ -149,12 +154,7 @@ String textoResumoDiario({
       ].where((d) => d.isNotEmpty).join(', ');
       final pastos = nomes(s['pastos']);
       linha(
-        '$icone ${juntar([
-          txt(s['tipo']) + (detalhes.isEmpty ? '' : ' ($detalhes)'),
-          pastos,
-          txt(s['descricao']),
-          andamento,
-        ])}',
+        '$icone ${juntar([txt(s['tipo']) + (detalhes.isEmpty ? '' : ' ($detalhes)'), pastos, txt(s['descricao']), andamento])}',
       );
     }
   }
@@ -172,13 +172,7 @@ String textoResumoDiario({
           : txt(p['urgencia']);
       final descricao = txt(p['descricao']);
       linha(
-        '🛒 ${juntar([
-          txt(p['tipo']) == descricao || descricao.isEmpty
-              ? txt(p['tipo'])
-              : '${txt(p['tipo'])}: $descricao',
-          txt(p['quantidade']),
-          urgencia,
-        ])}',
+        '• ${juntar([txt(p['tipo']) == descricao || descricao.isEmpty ? txt(p['tipo']) : '${txt(p['tipo'])}: $descricao', txt(p['quantidade']), urgencia])}',
       );
     }
   }

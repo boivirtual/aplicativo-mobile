@@ -506,7 +506,33 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
       lastDate: hoje, // a data não pode ser maior que a data atual
       helpText: 'Data da morte',
     );
-    if (d != null) setState(() => _dataMorte = d);
+    if (d != null) {
+      setState(() {
+        _dataMorte = d;
+        _mexeu('data');
+      });
+    }
+  }
+
+  /// Campo da mensagem de falta (animal, motivo, data): fica com a borda
+  /// vermelha até ser mexido.
+  String? _campoErro;
+
+  /// Borda vermelha (2 px, como no Resumo Diário) no campo da mensagem.
+  Widget _vermelho(String campo, Widget filho) => _campoErro != campo
+      ? filho
+      : DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE53935), width: 2),
+          ),
+          child: filho,
+        );
+
+  /// Mexeu no campo: a borda vermelha dele sai.
+  void _mexeu(String campo) {
+    if (_campoErro == campo) _campoErro = null;
   }
 
   Future<void> _confirmar() async {

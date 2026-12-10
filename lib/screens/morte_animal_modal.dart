@@ -546,12 +546,14 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
         _dataMorte.isBefore(
           DateTime(nascimento.year, nascimento.month, nascimento.day),
         )) {
+      setState(() => _campoErro = 'data');
       await AppAlert.erro(
         context,
         'A Data da Morte não pode ser menor que a Data do Nascimento.',
       );
       return;
     }
+    setState(() => _campoErro = null);
 
     final sexo = animal['sexo'] == 'M' ? 'M' : 'F';
     final nascimentoYmd = nascimento == null ? nascimentoIso : _iso(nascimento);

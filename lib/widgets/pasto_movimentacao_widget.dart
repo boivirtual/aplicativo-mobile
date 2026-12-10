@@ -331,24 +331,34 @@ class _PastoMovimentacaoWidgetState extends State<PastoMovimentacaoWidget> {
     final quantidade = int.tryParse(_qtdController.text.trim()) ?? 0;
     final destino = _pastosDestino.where((p) => p.id == _novoPasto).firstOrNull;
 
+    // um campo por vez, na ordem da digitação: a mensagem fala do campo e
+    // ele fica com a borda vermelha
     String? erro;
+    String? campo;
     if (opcao == null) {
       erro = 'Selecione a Qual Categoria.';
+      campo = 'categoria';
     } else if (quantidade <= 0) {
       erro = 'Informe a Quantidade para transferir.';
+      campo = 'qtde';
     } else if (destino == null) {
       erro = 'Selecione o Novo Pasto.';
+      campo = 'pasto';
     } else if (pasto.descricaoLote.trim().isEmpty) {
       erro = 'Informe a Descrição do Lote.';
+      campo = 'lote';
     } else if (quantidade > opcao.quantidade) {
       erro =
           'A quantidade de animais para transferir da categoria '
           '${opcao.rotulo} é insuficiente.';
+      campo = 'qtde';
     }
     if (erro != null || opcao == null || destino == null) {
+      setState(() => _campoErro = campo);
       await AppAlert.erro(context, erro ?? '');
       return;
     }
+    setState(() => _campoErro = null);
 
     final todos = quantidade == _total;
     final ok = await perguntarSimNao(

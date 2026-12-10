@@ -3915,6 +3915,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     final fazenda = _fazenda;
     if (bd == null || fazenda == null || _gravandoResumo) return;
     final dia = _data;
+    final dados = _dadosDoResumo();
     setState(() => _gravandoResumo = true);
     final nivel = await ConnectivityService.instance.verificarAgora();
     String? erro = _mensagemSemInternet(nivel);
@@ -3923,7 +3924,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       fazenda,
       _nomeUsuario,
       dia,
-      _dadosDoResumo(),
+      dados,
       // Alterar Resumo: grava por cima do resumo do dia
       alterar: _alterando,
     );

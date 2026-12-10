@@ -657,6 +657,11 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
 
   @override
   Widget build(BuildContext context) {
+    // teclado fechado, ou o animal já validado (escolhido na lista): o campo
+    // da vez vai para o próximo vazio
+    if (MediaQuery.viewInsetsOf(context).bottom == 0 || _animal != null) {
+      _campoDaVez = _campoDaVezAgora;
+    }
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),

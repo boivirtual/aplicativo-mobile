@@ -96,7 +96,50 @@ class _PastoMovimentacaoWidgetState extends State<PastoMovimentacaoWidget> {
     // servidor com a tela aberta).
     MapaGadoSyncService.instance.versaoFila.addListener(_carregar);
     _carregar();
+    // digitou a Quantidade: a borda vermelha sai e o campo da vez acompanha
+    _qtdController.addListener(() {
+      if (mounted) setState(() => _mexeu('qtde'));
+    });
   }
+
+  /// Campo da mensagem de falta (categoria, qtde, pasto, lote): fica com a
+  /// borda vermelha até ser mexido.
+  String? _campoErro;
+
+  void _mexeu(String campo) {
+    if (_campoErro == campo) _campoErro = null;
+  }
+
+  /// "Campo da vez" (borda azul): o próximo campo vazio, na ordem da
+  /// digitação — só depois de começar a preencher (a tela do pasto também
+  /// serve só para consultar). Com o teclado aberto fica parado.
+  String? _campoDaVez;
+
+  String? get _campoDaVezAgora {
+    final comecou =
+        _categoria != null ||
+        _qtdController.text.trim().isNotEmpty ||
+        _novoPasto != null;
+    if (!comecou) return null;
+    if (_categoria == null) return 'categoria';
+    if ((int.tryParse(_qtdController.text.trim()) ?? 0) <= 0) return 'qtde';
+    if (_novoPasto == null) return 'pasto';
+    if ((_pasto?.descricaoLote ?? '').trim().isEmpty) return 'lote';
+    return null;
+  }
+
+  /// Borda vermelha (2 px, como no Resumo Diário) no campo da mensagem; senão
+  /// a azul do campo da vez.
+  Widget _daVez(String campo, Widget filho) => _campoErro != campo
+      ? CampoDaVez(ativo: _campoDaVez == campo, child: filho)
+      : DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE53935), width: 2),
+          ),
+          child: filho,
+        );
 
   @override
   void dispose() {

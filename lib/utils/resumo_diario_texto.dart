@@ -23,19 +23,19 @@ String textoResumoDiario({
   String juntar(Iterable<String> partes) =>
       partes.where((p) => p.trim().isNotEmpty).join(' – ');
 
-  linha('🌱 RESUMO DIÁRIO DA FAZENDA${alterado ? ' (ALTERADO)' : ''}');
+  linha('🌱 *RESUMO DIÁRIO DA FAZENDA${alterado ? ' (ALTERADO)' : ''}*');
   linha('============================');
 
   // Identificação
   linha();
-  linha('🪪 IDENTIFICAÇÃO');
+  linha('🪪 *IDENTIFICAÇÃO*');
   linha('Data: $data');
   linha('Fazenda: $fazenda');
   linha('Responsável: $responsavel');
 
   // Seção 1 — atividades registradas no Boi Virtual
   linha();
-  linha('📋 ATIVIDADES REGISTRADAS');
+  linha('📋 *ATIVIDADES REGISTRADAS*');
   final chuva = dados['chuva_mm'];
   final registradas = <String>[
     if (chuva is num && chuva > 0)
@@ -58,7 +58,7 @@ String textoResumoDiario({
 
   // Seção 3 — conferência do rebanho
   linha();
-  linha('🐄 CONFERÊNCIA DO REBANHO');
+  linha('🐄 *CONFERÊNCIA DO REBANHO*');
   switch (dados['conferiu_gado']) {
     case 'T':
       linha('Conferiu o gado: Sim — todo o gado');
@@ -89,7 +89,7 @@ String textoResumoDiario({
 
   // Seção 4 — curral e remédios
   linha();
-  linha('🐂 ATIVIDADES NO CURRAL');
+  linha('🐂 *ATIVIDADES NO CURRAL*');
   final curral = [
     for (final c in lista(dados['curral_atividades']))
       if (c != 'nenhuma') rotulosCurral[c] ?? txt(c),
@@ -121,7 +121,7 @@ String textoResumoDiario({
 
   // Seção 5 — misturas
   linha();
-  linha('🌾 NUTRIÇÃO E MISTURAS');
+  linha('🌾 *NUTRIÇÃO E MISTURAS*');
   final misturas = lista(dados['misturas']).whereType<Map>().toList();
   if (misturas.isEmpty) {
     linha('Nenhuma mistura feita hoje.');
@@ -142,7 +142,7 @@ String textoResumoDiario({
 
   // Seção 6 — serviços
   linha();
-  linha('🔧 SERVIÇOS');
+  linha('🔧 *SERVIÇOS*');
   final servicos = lista(dados['servicos']).whereType<Map>().toList();
   if (servicos.isEmpty) {
     linha('Nenhum serviço hoje.');
@@ -171,7 +171,7 @@ String textoResumoDiario({
 
   // Seção 7 — pedidos
   linha();
-  linha('🛒 PEDIDOS');
+  linha('🛒 *PEDIDOS*');
   final pedidos = lista(dados['pedidos']).whereType<Map>().toList();
   if (pedidos.isEmpty) {
     linha('Nenhum pedido hoje.');
@@ -197,7 +197,7 @@ String textoResumoDiario({
 
   // Seção 8 — chegada e saída
   linha();
-  linha('🚚 CHEGADA E SAÍDA');
+  linha('🚚 *CHEGADA E SAÍDA*');
   final movimentos = lista(dados['chegadas_saidas']).whereType<Map>().toList();
   if (movimentos.isEmpty) {
     linha('Nenhuma chegada ou saída hoje.');
@@ -215,7 +215,7 @@ String textoResumoDiario({
 
   // Seção 9 — fechamento
   linha();
-  linha('🚜 FECHAMENTO');
+  linha('🚜 *FECHAMENTO*');
   final tratorInicio = txt(dados['trator_inicio']);
   if (tratorInicio.isNotEmpty) {
     final motivos = [
@@ -247,7 +247,7 @@ String textoResumoDiario({
   final obs = txt(dados['obs_gerais']);
   if (obs.isNotEmpty) {
     linha();
-    linha('📝 OBSERVAÇÕES');
+    linha('📝 *OBSERVAÇÕES*');
     linha(obs);
   }
 

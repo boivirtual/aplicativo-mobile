@@ -149,11 +149,13 @@ String textoResumoDiario({
   } else {
     for (final s in servicos) {
       final andamento = txt(s['andamento']);
-      final icone =
-          andamento.toLowerCase().contains('feito') &&
-              !andamento.toLowerCase().contains('será')
-          ? '✅'
-          : '⏳';
+      // bolinha da situação, separando-a da descrição
+      final bolinha = switch (andamento.toLowerCase()) {
+        'feito' => '🟢',
+        'em andamento' => '🟡',
+        'será feito' => '🔵',
+        _ => '⚪',
+      };
       final detalhes = [
         ...lista(s['acoes']).map(txt),
         txt(s['tipo_limpeza']),

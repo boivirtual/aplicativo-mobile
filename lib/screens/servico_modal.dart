@@ -929,10 +929,7 @@ class _ServicoModalState extends State<ServicoModal> {
           child: Table(
             defaultColumnWidth: const IntrinsicColumnWidth(),
             // tipo e descrição dividem o que sobrar (quebram se precisar)
-            columnWidths: const {
-              1: FlexColumnWidth(2),
-              2: FlexColumnWidth(3),
-            },
+            columnWidths: const {1: FlexColumnWidth(2), 2: FlexColumnWidth(3)},
             defaultVerticalAlignment: TableCellVerticalAlignment.top,
             children: linhas,
           ),

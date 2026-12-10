@@ -872,15 +872,19 @@ class _ServicoModalState extends State<ServicoModal> {
           children: [
             Padding(
               padding: EdgeInsets.only(top: topo, right: 8),
-              child: Text('Serviço ${n + 1}', style: estilo),
+              child: Text('${n + 1}', style: estilo),
             ),
             Padding(
               padding: EdgeInsets.only(top: topo, right: 6),
               child: Text('${s['tipo'] ?? ''}', style: estilo),
             ),
             Padding(
-              padding: EdgeInsets.only(top: topo, right: 4),
-              child: Text('${s['andamento'] ?? ''}', style: estilo),
+              padding: EdgeInsets.only(top: topo, right: 6),
+              child: Text('${s['descricao'] ?? ''}', style: estilo),
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: topo - 1, right: 4),
+              child: _iconeAndamento(s['andamento']?.toString()),
             ),
             Padding(
               padding: EdgeInsets.only(top: topo - 2),

@@ -163,7 +163,8 @@ String textoResumoDiario({
       ].where((d) => d.isNotEmpty).join(', ');
       final pastos = nomes(s['pastos']);
       linha(
-        '$icone ${juntar([txt(s['tipo']) + (detalhes.isEmpty ? '' : ' ($detalhes)'), pastos, txt(s['descricao']), andamento])}',
+        '• ${juntar([txt(s['tipo']) + (detalhes.isEmpty ? '' : ' ($detalhes)'), pastos, txt(s['descricao'])])}'
+        '${andamento.isEmpty ? '' : ' $bolinha $andamento'}',
       );
     }
   }

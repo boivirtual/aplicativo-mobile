@@ -1139,9 +1139,10 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
           child: filho,
         );
 
-  /// Mexeu no campo: a borda vermelha dele sai.
+  /// Mexeu no campo: a borda vermelha dele sai (chamar dentro de um
+  /// setState).
   void _mexeu(String campo) {
-    if (_campoErro == campo) setState(() => _campoErro = null);
+    if (_campoErro == campo) _campoErro = null;
   }
 
   /// Primeiro campo obrigatório que falta, na ordem da digitação, com a
@@ -1747,7 +1748,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
   List<Widget> _camposNascimento() => [
     Row(
       children: [
-        Expanded(child: _campoData('* Data Nascimento')),
+        Expanded(child: _vermelho('data', _campoData('* Data Nascimento'))),
         const SizedBox(width: 8),
         const Expanded(child: SizedBox()),
       ],
@@ -1755,7 +1756,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     const SizedBox(height: 8),
     Row(
       children: [
-        Expanded(child: _campoMae('* Nº Mãe')),
+        Expanded(child: _vermelho('mae', _campoMae('* Nº Mãe'))),
         const SizedBox(width: 8),
         Expanded(child: _campoPai()),
       ],
@@ -1806,7 +1807,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
       ],
     ),
     const SizedBox(height: 8),
-    _campoSexo(),
+    _vermelho('sexo', _campoSexo()),
     const SizedBox(height: 8),
     Row(
       children: [
@@ -1815,7 +1816,10 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
             '* Raça',
             _raca,
             _racas,
-            (v) => setState(() => _raca = v),
+            (v) => setState(() {
+              _raca = v;
+              _mexeu('raca');
+            }),
           ),
         ),
         const SizedBox(width: 8),
@@ -1832,7 +1836,12 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     const SizedBox(height: 8),
     Row(
       children: [
-        Expanded(child: _campoTexto('* Peso', _pesoController, numerico: true)),
+        Expanded(
+          child: _vermelho(
+            'peso',
+            _campoTexto('* Peso', _pesoController, numerico: true),
+          ),
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: _botao(
@@ -1850,14 +1859,14 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
   List<Widget> _camposOcorrencia() => [
     Row(
       children: [
-        Expanded(child: _campoData('* Data Ocorrência')),
+        Expanded(child: _vermelho('data', _campoData('* Data Ocorrência'))),
         const SizedBox(width: 8),
-        Expanded(child: _campoMae('* Nº Fêmea')),
+        Expanded(child: _vermelho('mae', _campoMae('* Nº Fêmea'))),
       ],
     ),
     ..._abaixoDaMae(),
     const SizedBox(height: 8),
-    _campoSexo(),
+    _vermelho('sexo', _campoSexo()),
   ];
 
   /// Tarja azul no mesmo padrão da tela do pasto, com a fazenda e o pasto
@@ -2036,14 +2045,20 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
             child: _radio(
               'Macho',
               marcado: _sexo == 'M',
-              aoTocar: () => setState(() => _sexo = 'M'),
+              aoTocar: () => setState(() {
+                _sexo = 'M';
+                _mexeu('sexo');
+              }),
             ),
           ),
           Expanded(
             child: _radio(
               'Fêmea',
               marcado: _sexo == 'F',
-              aoTocar: () => setState(() => _sexo = 'F'),
+              aoTocar: () => setState(() {
+                _sexo = 'F';
+                _mexeu('sexo');
+              }),
             ),
           ),
         ],

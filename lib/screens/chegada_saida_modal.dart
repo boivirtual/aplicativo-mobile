@@ -65,6 +65,35 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
     for (final m in widget.movimentos ?? const []) {
       _movimentos.add(Map<String, dynamic>.from(m));
     }
+    // tocou num campo que não é o da vez: a borda azul sai do outro (fica só
+    // a borda do campo em edição)
+    void focou(String campo, FocusNode foco) {
+      if (foco.hasFocus && _campoDaVez != null && _campoDaVez != campo) {
+        setState(() => _campoDaVez = null);
+      }
+    }
+
+    _localFoco.addListener(() => focou('local', _localFoco));
+    _produtosFoco.addListener(() => focou('produtos', _produtosFoco));
+  }
+
+  /// Área dos botões (Confirmar / Confirmar Edição): com o teclado aberto nos
+  /// Produtos e Quantidades, a tela rola até ela aparecer.
+  final _chaveBotoes = GlobalKey();
+
+  /// Depois de o teclado abrir e o campo rolar para a parte visível
+  /// ([rolarAteCampoEmFoco]), leva também os botões para cima do teclado.
+  void _mostrarBotoes() {
+    Future.delayed(const Duration(milliseconds: 650), () {
+      final ctx = _chaveBotoes.currentContext;
+      if (!mounted || ctx == null || !_produtosFoco.hasFocus) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   @override

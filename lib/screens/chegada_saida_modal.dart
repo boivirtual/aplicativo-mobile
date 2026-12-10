@@ -414,7 +414,11 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
   Widget build(BuildContext context) {
     final tecladoAberto = MediaQuery.viewInsetsOf(context).bottom > 0;
     // teclado acabou de abrir: leva o campo em edição para a parte visível
-    if (tecladoAberto && !_tecladoAntes) rolarAteCampoEmFoco();
+    // (nos Produtos e Quantidades, rola também até os botões)
+    if (tecladoAberto && !_tecladoAntes) {
+      rolarAteCampoEmFoco();
+      if (_produtosFoco.hasFocus) _mostrarBotoes();
+    }
     _tecladoAntes = tecladoAberto;
     if (!tecladoAberto) _campoDaVez = _campoDaVezAgora;
     // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está

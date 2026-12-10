@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../data/daos/mapa_gado_dao.dart';
 import '../services/mapa_gado_sync_service.dart';
 import '../utils/app_alert.dart';
+import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 import '../widgets/seletor_campo_widget.dart';
 import 'composicao_descricao_lote_screen.dart' show perguntarSimNao;

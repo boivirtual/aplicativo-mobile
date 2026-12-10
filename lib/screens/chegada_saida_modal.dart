@@ -418,6 +418,15 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
       rolarAteCampoEmFoco();
       if (_produtosFoco.hasFocus) _mostrarBotoes();
     }
+    // fechou o teclado (ex.: seta de voltar): o campo sai de edição, para a
+    // borda azul ir para o próximo vazio
+    if (!tecladoAberto && _tecladoAntes) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && MediaQuery.viewInsetsOf(context).bottom == 0) {
+          FocusManager.instance.primaryFocus?.unfocus();
+        }
+      });
+    }
     _tecladoAntes = tecladoAberto;
     if (!tecladoAberto) _campoDaVez = _campoDaVezAgora;
     // tocou num campo que não é o da vez: a borda azul sai do outro (fica só

@@ -72,6 +72,15 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
         if (mounted) setState(() {});
       });
     }
+    // foi para os Produtos com o teclado já aberto (vindo do "De onde
+    // veio"): o teclado não abre de novo, então rola aqui até o botão
+    _produtosFoco.addListener(() {
+      if (mounted &&
+          _produtosFoco.hasFocus &&
+          MediaQuery.viewInsetsOf(context).bottom > 0) {
+        _mostrarBotoes(espera: 150);
+      }
+    });
   }
 
   /// Área dos botões (Confirmar / Confirmar Edição): com o teclado aberto nos

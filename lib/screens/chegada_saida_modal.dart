@@ -420,6 +420,18 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
     }
     _tecladoAntes = tecladoAberto;
     if (!tecladoAberto) _campoDaVez = _campoDaVezAgora;
+    // tocou num campo que não é o da vez: a borda azul sai do outro (fica só
+    // a borda do campo em edição)
+    final emEdicao = _localFoco.hasFocus
+        ? 'local'
+        : _produtosFoco.hasFocus
+        ? 'produtos'
+        : null;
+    if (emEdicao != null && _campoDaVez != emEdicao) {
+      // com o teclado ainda fechado (acabou de tocar) ou já aberto
+      final fechadoSemFoco = !tecladoAberto && !_tecladoAntes && false;
+      if (!fechadoSemFoco) _campoDaVez = null;
+    }
     // "voltar" do Android = (x): fecha devolvendo a lista do jeito que está
     // (sem isso o modal fechava sem devolver nada e a lista se perdia)
     return PopScope(

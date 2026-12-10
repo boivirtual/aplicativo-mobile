@@ -1123,9 +1123,73 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
 
   bool _gravando = false;
 
+  /// Campo da mensagem de falta (mae, sexo, raca, peso, data): fica com a
+  /// borda vermelha até ser mexido.
+  String? _campoErro;
+
+  /// Borda vermelha (2 px, como no Resumo Diário) no campo da mensagem.
+  Widget _vermelho(String campo, Widget filho) => _campoErro != campo
+      ? filho
+      : DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE53935), width: 2),
+          ),
+          child: filho,
+        );
+
+  /// Mexeu no campo: a borda vermelha dele sai.
+  void _mexeu(String campo) {
+    if (_campoErro == campo) setState(() => _campoErro = null);
+  }
+
+  /// Primeiro campo obrigatório que falta, na ordem da digitação, com a
+  /// mesma mensagem do servidor (gravar_nascimento.php /
+  /// gravar_nascimento_aborto_natimorto.php). null = tudo preenchido.
+  (String, String)? get _faltaNoFormulario {
+    final semMae = _maeId.isEmpty || _num(_maeId) == 0;
+    if (_opcao != 'N') {
+      return semMae ? ('mae', 'Informe o Nº da Fêmea.') : null;
+    }
+    if (semMae) {
+      return (
+        'mae',
+        'FALTA VALIDAR O Nº DA MÃE: Após digitar número, selecione o código '
+            'na LISTA SUSPENSA.',
+      );
+    }
+    if (_sexo == null) return ('sexo', 'Informe o Sexo.');
+    if (_raca == null) return ('raca', 'Informe a Raça.');
+    if (_pesoController.text.trim().isEmpty) return ('peso', 'Informe o Peso.');
+    return null;
+  }
+
+  /// Mensagem de falta que veio do servidor: o campo a que ela se refere
+  /// (para a borda vermelha); null = não é de um campo.
+  static String? _campoDaMensagem(String mensagem) {
+    final m = mensagem.toUpperCase();
+    if (m.contains('MÃE') || m.contains('FÊMEA')) return 'mae';
+    if (m.contains('INFORME O SEXO')) return 'sexo';
+    if (m.contains('INFORME A RAÇA')) return 'raca';
+    if (m.contains('INFORME O PESO')) return 'peso';
+    if (m.contains('DATA')) return 'data';
+    return null;
+  }
+
   Future<void> _confirmar() async {
     if (_gravando) return;
     FocusManager.instance.primaryFocus?.unfocus();
+
+    // um campo por vez, na ordem da digitação: a mensagem fala do campo e
+    // ele fica com a borda vermelha
+    final falta = _faltaNoFormulario;
+    if (falta != null) {
+      setState(() => _campoErro = falta.$1);
+      await AppAlert.erro(context, falta.$2);
+      return;
+    }
+    setState(() => _campoErro = null);
 
     // O Nascimento só funciona online (a internet pode ter caído com a
     // tela aberta).

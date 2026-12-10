@@ -317,6 +317,7 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
       _animal = null;
       _emEstacaoMonta = false;
       _animalInvalido = false;
+      _mexeu('animal');
     });
     if (termo.trim().isEmpty) {
       setState(() => _sugestoes = []);
@@ -448,6 +449,7 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
       _animal = animal;
       _emEstacaoMonta = emEstacao;
       _animalInvalido = false;
+      _mexeu('animal');
       _sugestoes = [];
       _animalController.text = _exibicao(animal['codigo']?.toString() ?? '');
     });
@@ -624,6 +626,7 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
         _animal = null;
         _emEstacaoMonta = false;
         _animalInvalido = false;
+        _mexeu('animal');
         _animalController.clear();
         _obsController.clear();
         _sugestoes = [];

@@ -696,26 +696,35 @@ class _PastoMovimentacaoWidgetState extends State<PastoMovimentacaoWidget> {
             children: [
               Expanded(
                 flex: 5,
-                child: SeletorCampoWidget<String>(
-                  rotulo: 'Qual Categoria',
-                  corRotulo: _corRotulo,
-                  destaque: true,
-                  valor: _categoria,
-                  opcoes: [
-                    for (final c in _opcoesCategoria)
-                      MapEntry(c.rotulo, c.rotulo),
-                  ],
-                  onChanged: (v) => setState(() => _categoria = v),
+                child: _daVez(
+                  'categoria',
+                  SeletorCampoWidget<String>(
+                    rotulo: 'Qual Categoria',
+                    corRotulo: _corRotulo,
+                    destaque: true,
+                    valor: _categoria,
+                    opcoes: [
+                      for (final c in _opcoesCategoria)
+                        MapEntry(c.rotulo, c.rotulo),
+                    ],
+                    onChanged: (v) => setState(() {
+                      _categoria = v;
+                      _mexeu('categoria');
+                    }),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 flex: 3,
-                child: CampoTextoTopo(
-                  rotulo: 'Quantidade',
-                  corRotulo: _corRotulo,
-                  controller: _qtdController,
-                  keyboardType: TextInputType.number,
+                child: _daVez(
+                  'qtde',
+                  CampoTextoTopo(
+                    rotulo: 'Quantidade',
+                    corRotulo: _corRotulo,
+                    controller: _qtdController,
+                    keyboardType: TextInputType.number,
+                  ),
                 ),
               ),
             ],

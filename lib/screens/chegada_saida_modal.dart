@@ -65,16 +65,13 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
     for (final m in widget.movimentos ?? const []) {
       _movimentos.add(Map<String, dynamic>.from(m));
     }
-    // tocou num campo que não é o da vez: a borda azul sai do outro (fica só
-    // a borda do campo em edição)
-    void focou(String campo, FocusNode foco) {
-      if (foco.hasFocus && _campoDaVez != null && _campoDaVez != campo) {
-        setState(() => _campoDaVez = null);
-      }
+    // mudou o campo em edição: refaz a tela (a borda azul do campo da vez
+    // sai se ele não for o campo tocado — ver o build)
+    for (final f in [_localFoco, _produtosFoco]) {
+      f.addListener(() {
+        if (mounted) setState(() {});
+      });
     }
-
-    _localFoco.addListener(() => focou('local', _localFoco));
-    _produtosFoco.addListener(() => focou('produtos', _produtosFoco));
   }
 
   /// Área dos botões (Confirmar / Confirmar Edição): com o teclado aberto nos

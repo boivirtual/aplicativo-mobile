@@ -431,9 +431,8 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
     corRotulo: _corRotulo,
     controller: _qtdController,
     altura: _alturaCampo,
-    onChanged: (_) {
-      if (_campoErro == 'qtde') setState(() => _campoErro = null);
-    },
+    // digitou: a borda vermelha sai e o campo da vez acompanha
+    onChanged: (_) => setState(() => _mexeu('qtde')),
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
   );

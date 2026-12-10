@@ -520,9 +520,21 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
   /// vermelha até ser mexido.
   String? _campoErro;
 
-  /// Borda vermelha (2 px, como no Resumo Diário) no campo da mensagem.
+  /// "Campo da vez" (borda azul): o próximo campo obrigatório vazio, na
+  /// ordem da digitação — o Nº Animal e, depois de validado, o Motivo da
+  /// Morte. Enquanto digita o número (teclado aberto) fica parado.
+  String? _campoDaVez;
+
+  String? get _campoDaVezAgora => _animal == null
+      ? 'animal'
+      : _motivo == null
+      ? 'motivo'
+      : null;
+
+  /// Borda vermelha (2 px, como no Resumo Diário) no campo da mensagem; senão
+  /// a azul do campo da vez.
   Widget _vermelho(String campo, Widget filho) => _campoErro != campo
-      ? filho
+      ? CampoDaVez(ativo: _campoDaVez == campo, child: filho)
       : DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(

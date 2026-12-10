@@ -506,13 +506,11 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
                             ),
                             const SizedBox(height: 14),
                             if (_editando == null)
-                              // só ativo com todos os campos preenchidos
-                              _botao(
-                                'Confirmar',
-                                _campoDaVezAgora == null ? _confirmar : null,
-                              )
+                              // sempre ativo: faltando campo, marca em vermelho
+                              _botao('Confirmar', _confirmar, chave: _chaveBotoes)
                             else
                               Row(
+                                key: _chaveBotoes,
                                 children: [
                                   Expanded(
                                     child: _botao(

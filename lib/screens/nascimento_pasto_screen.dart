@@ -318,6 +318,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     setState(() {
       _mae = null;
       _maeInvalida = false;
+      _mexeu('mae');
     });
     if (termo.trim().isEmpty) {
       setState(() => _sugestoes = []);
@@ -355,6 +356,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     setState(() {
       _mae = null;
       _maeInvalida = false;
+      _mexeu('mae');
       _sugestoes = [];
       _maeController.text = _exibicao(codigo);
       _consultandoMae = true;
@@ -1089,6 +1091,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
     _buscaAtual++;
     setState(() {
       _data = d;
+      _mexeu('data');
       _mae = null;
       _maeId = '';
       _maeController.clear();

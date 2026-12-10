@@ -131,8 +131,9 @@ String textoResumoDiario({
       final itens = lista(misturas[n]['itens'])
           .whereType<Map>()
           .map(
-            (i) => '${txt(i['produto'])} ${txt(i['qtde'])} ${txt(i['unidade'])}'
-                .trim(),
+            (i) =>
+                '${txt(i['produto'])} - ${txt(i['qtde'])} ${txt(i['unidade'])}'
+                    .trim(),
           )
           .join(' + ');
       linha(misturas.length == 1 ? '• $itens' : '• Mistura ${n + 1}: $itens');

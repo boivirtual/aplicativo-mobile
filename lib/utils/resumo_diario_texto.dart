@@ -211,22 +211,41 @@ String textoResumoDiario({
   if (pedidos.isEmpty) {
     linha('Nenhum pedido hoje.');
   } else {
-    for (final p in pedidos) {
-      final urgencia = txt(p['urgencia']) == 'Outro'
-          ? txt(p['urgencia_descricao'])
-          : txt(p['urgencia']);
-      // bolinha da urgência com a cor do modal do Pedido
-      final bolinha = switch (txt(p['urgencia'])) {
-        'Até amanhã' => '🔴',
-        'Semana que vem' => '🟡',
-        'Manutenção de estoque' => '🟢',
-        _ => '⚪',
-      };
+    // agrupados pela urgência (só as que tiverem pedido), com a bolinha da
+    // cor do modal do Pedido no título do grupo; no "Outro", a urgência
+    // digitada vai no fim da linha
+    String linhaPedido(Map p) {
+      final tipo = txt(p['tipo']);
       final descricao = txt(p['descricao']);
-      linha(
-        '• ${juntar([txt(p['tipo']) == descricao || descricao.isEmpty ? txt(p['tipo']) : '${txt(p['tipo'])}: $descricao', txt(p['quantidade'])])}'
-        '${urgencia.isEmpty ? '' : ' $bolinha $urgencia'}',
-      );
+      final outro = txt(p['urgencia']) == 'Outro'
+          ? txt(p['urgencia_descricao'])
+          : '';
+      return '• ${juntar([tipo == descricao || descricao.isEmpty ? tipo : '$tipo: $descricao', txt(p['quantidade']), outro])}';
+    }
+
+    const grupos = [
+      ('Até amanhã', '🔴'),
+      ('Semana que vem', '🟡'),
+      ('Manutenção de estoque', '🟢'),
+      ('Outro', '⚪'),
+    ];
+    final usados = <Map>{};
+    var primeiro = true;
+    for (final (nome, bolinha) in grupos) {
+      final doGrupo = pedidos
+          .where((p) => txt(p['urgencia']) == nome)
+          .toList();
+      if (doGrupo.isEmpty) continue;
+      if (!primeiro) linha();
+      primeiro = false;
+      linha('$bolinha *$nome*');
+      for (final p in doGrupo) {
+        linha(linhaPedido(p));
+        usados.add(p);
+      }
+    }
+    for (final p in pedidos.where((p) => !usados.contains(p))) {
+      linha(linhaPedido(p));
     }
   }
 

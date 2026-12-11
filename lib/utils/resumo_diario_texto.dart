@@ -22,6 +22,14 @@ String textoResumoDiario({
       .join(', ');
   String juntar(Iterable<String> partes) =>
       partes.where((p) => p.trim().isNotEmpty).join(' – ');
+  // primeiro e segundo nome (com o "da/de/do..." do meio, como na tela)
+  String doisNomes(String nome) {
+    const ligacoes = {'da', 'de', 'do', 'das', 'dos', 'e'};
+    final partes = nome.split(RegExp(r'\s+'));
+    if (partes.length <= 2) return partes.join(' ');
+    final ate = ligacoes.contains(partes[1].toLowerCase()) ? 3 : 2;
+    return partes.take(ate).join(' ');
+  }
 
   linha('🌱 *RESUMO DIÁRIO DA FAZENDA${alterado ? ' (ALTERADO)' : ''}*');
   linha('============================');

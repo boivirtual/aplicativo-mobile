@@ -22,14 +22,8 @@ String textoResumoDiario({
       .join(', ');
   String juntar(Iterable<String> partes) =>
       partes.where((p) => p.trim().isNotEmpty).join(' – ');
-  // primeiro e segundo nome (com o "da/de/do..." do meio, como na tela)
-  String doisNomes(String nome) {
-    const ligacoes = {'da', 'de', 'do', 'das', 'dos', 'e'};
-    final partes = nome.split(RegExp(r'\s+'));
-    if (partes.length <= 2) return partes.join(' ');
-    final ate = ligacoes.contains(partes[1].toLowerCase()) ? 3 : 2;
-    return partes.take(ate).join(' ');
-  }
+  // só o primeiro nome do funcionário
+  String primeiroNome(String nome) => nome.split(RegExp(r'\s+')).first;
 
   linha('🌱 *RESUMO DIÁRIO DA FAZENDA${alterado ? ' (ALTERADO)' : ''}*');
   linha('============================');
@@ -240,9 +234,7 @@ String textoResumoDiario({
     final usados = <Map>{};
     var primeiro = true;
     for (final (nome, bolinha) in grupos) {
-      final doGrupo = pedidos
-          .where((p) => txt(p['urgencia']) == nome)
-          .toList();
+      final doGrupo = pedidos.where((p) => txt(p['urgencia']) == nome).toList();
       if (doGrupo.isEmpty) continue;
       if (!primeiro) linha();
       primeiro = false;
@@ -303,7 +295,7 @@ String textoResumoDiario({
   if (equipe.isNotEmpty) {
     linha('Equipe do dia:');
     for (final f in equipe) {
-      linha('• ${doisNomes(txt(f['nome']))} – ${txt(f['presenca'])}');
+      linha('• ${primeiroNome(txt(f['nome']))} – ${txt(f['presenca'])}');
     }
   }
   final obs = txt(dados['obs_gerais']);

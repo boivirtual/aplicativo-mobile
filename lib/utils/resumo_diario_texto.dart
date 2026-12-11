@@ -30,8 +30,8 @@ String textoResumoDiario({
   linha();
   linha('🪪 *IDENTIFICAÇÃO*');
   linha('Data: $data');
-  linha('Fazenda: $fazenda');
-  linha('Responsável: $responsavel');
+  linha(fazenda);
+  linha(responsavel);
 
   // Seção 1 — atividades registradas no Boi Virtual
   linha();
@@ -61,12 +61,12 @@ String textoResumoDiario({
   linha('🐄 *CONFERÊNCIA DO REBANHO*');
   switch (dados['conferiu_gado']) {
     case 'T':
-      linha('Conferiu o gado: Sim — todo o gado');
+      linha('Todo o Gado');
     case 'P':
       final p = nomes(dados['pastos_conferidos']);
-      linha('Conferiu o gado: Sim — parte do gado${p.isEmpty ? '' : ' ($p)'}');
+      linha('Parte do Gado${p.isEmpty ? '' : ' ($p)'}');
     case 'N':
-      linha('Conferiu o gado: Não');
+      linha('Não conferiu o gado');
   }
   if (dados['conferiu_gado'] == 'T' || dados['conferiu_gado'] == 'P') {
     if (dados['animais_esperados'] != null) {
@@ -80,9 +80,9 @@ String textoResumoDiario({
   }
   switch (dados['conferiu_prenhas']) {
     case 'S':
-      linha('Vacas prenhas: Sim, conferiu');
+      linha('Conferiu Vacas Prenhas');
     case 'N':
-      linha('Vacas prenhas: Não conferiu');
+      linha('Não conferiu Vacas Prenhas');
   }
   final obsRebanho = txt(dados['obs_rebanho']);
   if (obsRebanho.isNotEmpty) linha('Obs.: $obsRebanho');
@@ -90,16 +90,29 @@ String textoResumoDiario({
   // Seção 4 — curral e remédios
   linha();
   linha('🐂 *ATIVIDADES NO CURRAL*');
-  final curral = [
-    for (final c in lista(dados['curral_atividades']))
-      if (c != 'nenhuma') rotulosCurral[c] ?? txt(c),
-  ];
+  // em tópicos: Lotes; Remédio(s) com as aplicações embaixo; "Fizemos" com
+  // Tatuagem/Marcação, Desmama e Descorna (na ordem das opções); e as
+  // outras atividades digitadas
+  final marcadas = lista(dados['curral_atividades']).map(txt).toSet();
   final remedios = lista(dados['remedios']);
   final outras = txt(dados['curral_outras']);
-  if (curral.isEmpty && remedios.isEmpty && outras.isEmpty) {
+  final fizemos = [
+    for (final c in const ['marcacao', 'desmama', 'descorna'])
+      if (marcadas.contains(c)) rotulosCurral[c] ?? c,
+  ];
+  if (!marcadas.contains('lotes') &&
+      !marcadas.contains('remedio') &&
+      remedios.isEmpty &&
+      fizemos.isEmpty &&
+      outras.isEmpty) {
     linha('Nenhuma atividade no curral hoje.');
   } else {
-    if (curral.isNotEmpty) linha(curral.join(', '));
+    if (marcadas.contains('lotes')) {
+      linha('• ${rotulosCurral['lotes'] ?? 'Separamos os Lotes'}');
+    }
+    if (marcadas.contains('remedio') || remedios.isNotEmpty) {
+      linha('• ${rotulosCurral['remedio'] ?? 'Aplicamos Remédio(s)'}');
+    }
     for (final r in remedios.whereType<Map>()) {
       final qtde = inteiro(r['qtde']);
       final brinco = txt(r['brinco']);

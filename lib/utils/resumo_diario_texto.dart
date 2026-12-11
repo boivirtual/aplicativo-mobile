@@ -295,7 +295,7 @@ String textoResumoDiario({
   if (equipe.isNotEmpty) {
     linha('Equipe do dia:');
     for (final f in equipe) {
-      linha('• ${txt(f['nome'])} – ${txt(f['presenca'])}');
+      linha('• ${doisNomes(txt(f['nome']))} – ${txt(f['presenca'])}');
     }
   }
   final obs = txt(dados['obs_gerais']);

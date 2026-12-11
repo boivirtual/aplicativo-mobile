@@ -12,7 +12,11 @@ String textoResumoDiario({
   bool alterado = false,
 }) {
   final t = StringBuffer();
-  void linha([String s = '']) => t.writeln(s);
+  // conteúdo das seções recuado embaixo do título (linha vazia fica vazia)
+  void linha([String s = '']) =>
+      t.writeln(s.isEmpty ? '' : s.split('\n').map((l) => '    $l').join('\n'));
+  // títulos e cabeçalho: sem recuo
+  void titulo(String s) => t.writeln(s);
   String txt(Object? v) => (v ?? '').toString().trim();
   List<dynamic> lista(Object? v) => v is List ? v : const [];
   int? inteiro(Object? v) => v is num ? v.toInt() : int.tryParse(txt(v));
@@ -25,19 +29,19 @@ String textoResumoDiario({
   // só o primeiro nome do funcionário
   String primeiroNome(String nome) => nome.split(RegExp(r'\s+')).first;
 
-  linha('🌱 *RESUMO DIÁRIO DA FAZENDA${alterado ? ' (ALTERADO)' : ''}*');
-  linha('============================');
+  titulo('🌱 *RESUMO DIÁRIO DA FAZENDA${alterado ? ' (ALTERADO)' : ''}*');
+  titulo('============================');
 
   // Identificação
   linha();
-  linha('🪪 *IDENTIFICAÇÃO*');
+  titulo('🪪 *IDENTIFICAÇÃO*');
   linha('Data: $data');
   linha(fazenda);
   linha(responsavel);
 
   // Seção 1 — atividades registradas no Boi Virtual
   linha();
-  linha('📋 *ATIVIDADES REGISTRADAS*');
+  titulo('📋 *ATIVIDADES REGISTRADAS*');
   final chuva = dados['chuva_mm'];
   final registradas = <String>[
     if (chuva is num && chuva > 0)
@@ -60,7 +64,7 @@ String textoResumoDiario({
 
   // Seção 3 — conferência do rebanho
   linha();
-  linha('🐄 *CONFERÊNCIA DO REBANHO*');
+  titulo('🐄 *CONFERÊNCIA DO REBANHO*');
   switch (dados['conferiu_gado']) {
     case 'T':
       linha('Todo o Gado');
@@ -91,7 +95,7 @@ String textoResumoDiario({
 
   // Seção 4 — curral e remédios
   linha();
-  linha('🐂 *ATIVIDADES NO CURRAL*');
+  titulo('🐂 *ATIVIDADES NO CURRAL*');
   // em tópicos: Lotes; Remédio(s) com as aplicações embaixo; "Fizemos" com
   // Tatuagem/Marcação, Desmama e Descorna (na ordem das opções); e as
   // outras atividades digitadas
@@ -137,7 +141,7 @@ String textoResumoDiario({
 
   // Seção 5 — misturas
   linha();
-  linha('🌾 *NUTRIÇÃO E MISTURAS*');
+  titulo('🌾 *NUTRIÇÃO E MISTURAS*');
   final misturas = lista(dados['misturas']).whereType<Map>().toList();
   if (misturas.isEmpty) {
     linha('Nenhuma mistura feita hoje.');
@@ -158,7 +162,7 @@ String textoResumoDiario({
 
   // Seção 6 — serviços
   linha();
-  linha('🔧 *SERVIÇOS*');
+  titulo('🔧 *SERVIÇOS*');
   final servicos = lista(dados['servicos']).whereType<Map>().toList();
   if (servicos.isEmpty) {
     linha('Nenhum serviço hoje.');
@@ -196,7 +200,7 @@ String textoResumoDiario({
       primeiro = false;
       linha('*$nome*');
       for (final s in doGrupo) {
-        linha(linhaServico(s));
+        linha('    ${linhaServico(s)}');
         usados.add(s);
       }
     }
@@ -208,7 +212,7 @@ String textoResumoDiario({
 
   // Seção 7 — pedidos
   linha();
-  linha('🛒 *PEDIDOS*');
+  titulo('🛒 *PEDIDOS*');
   final pedidos = lista(dados['pedidos']).whereType<Map>().toList();
   if (pedidos.isEmpty) {
     linha('Nenhum pedido hoje.');
@@ -240,7 +244,7 @@ String textoResumoDiario({
       primeiro = false;
       linha('*$nome*');
       for (final p in doGrupo) {
-        linha(linhaPedido(p));
+        linha('    ${linhaPedido(p)}');
         usados.add(p);
       }
     }
@@ -251,7 +255,7 @@ String textoResumoDiario({
 
   // Seção 8 — chegada e saída
   linha();
-  linha('🚚 *CHEGADA E SAÍDA*');
+  titulo('🚚 *CHEGADA E SAÍDA*');
   final movimentos = lista(dados['chegadas_saidas']).whereType<Map>().toList();
   if (movimentos.isEmpty) {
     linha('Nenhuma chegada ou saída hoje.');
@@ -266,14 +270,14 @@ String textoResumoDiario({
       primeiro = false;
       linha('*$tipo*');
       for (final m in doTipo) {
-        linha('• ${juntar([txt(m['local']), txt(m['produtos'])])}');
+        linha('    • ${juntar([txt(m['local']), txt(m['produtos'])])}');
       }
     }
   }
 
   // Seção 9 — fechamento
   linha();
-  linha('🚜 *FECHAMENTO*');
+  titulo('🚜 *FECHAMENTO*');
   final tratorInicio = txt(dados['trator_inicio']);
   if (tratorInicio.isNotEmpty) {
     final motivos = [
@@ -299,13 +303,13 @@ String textoResumoDiario({
   if (equipe.isNotEmpty) {
     linha('Equipe do dia:');
     for (final f in equipe) {
-      linha('• ${primeiroNome(txt(f['nome']))} – ${txt(f['presenca'])}');
+      linha('    • ${primeiroNome(txt(f['nome']))} – ${txt(f['presenca'])}');
     }
   }
   final obs = txt(dados['obs_gerais']);
   if (obs.isNotEmpty) {
     linha();
-    linha('📝 *OBS GERAIS*');
+    titulo('📝 *OBS GERAIS*');
     linha(obs);
   }
 

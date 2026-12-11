@@ -59,7 +59,7 @@ String textoResumoDiario({
   linha(
     registradas.isEmpty
         ? 'Nenhuma atividade registrada hoje.'
-        : registradas.join('\n'),
+        : registradas.map((r) => '• $r').join('\n'),
   );
 
   // Seção 3 — conferência do rebanho
@@ -67,31 +67,31 @@ String textoResumoDiario({
   titulo('🐄 *CONFERÊNCIA DO REBANHO*');
   switch (dados['conferiu_gado']) {
     case 'T':
-      linha('Todo o Gado');
+      linha('• Todo o Gado');
     case 'P':
       final p = nomes(dados['pastos_conferidos']);
-      linha('Parte do Gado${p.isEmpty ? '' : ' ($p)'}');
+      linha('• Parte do Gado${p.isEmpty ? '' : ' ($p)'}');
     case 'N':
-      linha('Não conferiu o gado');
+      linha('• Não conferiu o gado');
   }
   if (dados['conferiu_gado'] == 'T' || dados['conferiu_gado'] == 'P') {
     if (dados['animais_esperados'] != null) {
-      linha('Total Esperado: ${dados['animais_esperados']}');
+      linha('    Total Esperado: ${dados['animais_esperados']}');
     }
     if (dados['animais_encontrados'] != null) {
-      linha('Total Encontrado: ${dados['animais_encontrados']}');
+      linha('    Total Encontrado: ${dados['animais_encontrados']}');
     }
     final dif = nomes(dados['pastos_diferenca']);
-    if (dif.isNotEmpty) linha('Diferença em: $dif');
+    if (dif.isNotEmpty) linha('    Diferença em: $dif');
   }
   switch (dados['conferiu_prenhas']) {
     case 'S':
-      linha('Conferiu Vacas Prenhas');
+      linha('• Conferiu Vacas Prenhas');
     case 'N':
-      linha('Não conferiu Vacas Prenhas');
+      linha('• Não conferiu Vacas Prenhas');
   }
   final obsRebanho = txt(dados['obs_rebanho']);
-  if (obsRebanho.isNotEmpty) linha('Obs.: $obsRebanho');
+  if (obsRebanho.isNotEmpty) linha('• Obs: $obsRebanho');
 
   // Seção 4 — curral e remédios
   linha();

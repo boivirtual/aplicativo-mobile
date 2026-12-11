@@ -126,10 +126,11 @@ String textoResumoDiario({
       ]).replaceAll(' – ', ' ');
       final sintomas = lista(r['sintomas']).map(txt).join(', ');
       linha(
-        '💉 ${juntar([animais, txt(r['tipo']), txt(r['produto']), dose, sintomas])}',
+        '    ${juntar([animais, txt(r['tipo']), txt(r['produto']), dose, sintomas])}',
       );
     }
-    if (outras.isNotEmpty) linha('Outras: $outras');
+    if (fizemos.isNotEmpty) linha('• Fizemos ${fizemos.join(', ')}');
+    if (outras.isNotEmpty) linha('• $outras');
   }
 
   // Seção 5 — misturas

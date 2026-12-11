@@ -161,25 +161,46 @@ String textoResumoDiario({
   if (servicos.isEmpty) {
     linha('Nenhum serviço hoje.');
   } else {
-    for (final s in servicos) {
-      final andamento = txt(s['andamento']);
-      // bolinha da situação, separando-a da descrição
-      final bolinha = switch (andamento.toLowerCase()) {
-        'feito' => '🟢',
-        'em andamento' => '🟡',
-        'será feito' => '🔵',
-        _ => '⚪',
-      };
+    // agrupados pela situação (só as que tiverem serviço), com a bolinha
+    // no título do grupo
+    String linhaServico(Map s) {
       final detalhes = [
         ...lista(s['acoes']).map(txt),
         txt(s['tipo_limpeza']),
         txt(s['maquina']),
       ].where((d) => d.isNotEmpty).join(', ');
-      final pastos = nomes(s['pastos']);
-      linha(
-        '• ${juntar([txt(s['tipo']) + (detalhes.isEmpty ? '' : ' ($detalhes)'), pastos, txt(s['descricao'])])}'
-        '${andamento.isEmpty ? '' : ' $bolinha $andamento'}',
-      );
+      final tipo = txt(s['tipo']);
+      final descricao = txt(s['descricao']);
+      // "Outro" com descrição: só a descrição
+      final inicio = tipo == 'Outro' && descricao.isNotEmpty && detalhes.isEmpty
+          ? ''
+          : tipo + (detalhes.isEmpty ? '' : ' ($detalhes)');
+      return '• ${juntar([inicio, nomes(s['pastos']), descricao])}';
+    }
+
+    const grupos = [
+      ('Feito', '🟢'),
+      ('Em andamento', '🟡'),
+      ('Será feito', '🔵'),
+    ];
+    final usados = <Map>{};
+    var primeiro = true;
+    for (final (nome, bolinha) in grupos) {
+      final doGrupo = servicos
+          .where((s) => txt(s['andamento']).toLowerCase() == nome.toLowerCase())
+          .toList();
+      if (doGrupo.isEmpty) continue;
+      if (!primeiro) linha();
+      primeiro = false;
+      linha('$bolinha *$nome*');
+      for (final s in doGrupo) {
+        linha(linhaServico(s));
+        usados.add(s);
+      }
+    }
+    // sem situação (não deveria acontecer): no fim, sem grupo
+    for (final s in servicos.where((s) => !usados.contains(s))) {
+      linha(linhaServico(s));
     }
   }
 

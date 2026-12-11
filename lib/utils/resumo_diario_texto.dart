@@ -132,7 +132,7 @@ String textoResumoDiario({
       );
     }
     if (fizemos.isNotEmpty) linha('• Fizemos ${fizemos.join(', ')}');
-    if (outras.isNotEmpty) linha('• $outras');
+    if (outras.isNotEmpty) linha('• Obs: $outras');
   }
 
   // Seção 5 — misturas
@@ -187,14 +187,14 @@ String textoResumoDiario({
     ];
     final usados = <Map>{};
     var primeiro = true;
-    for (final (nome, bolinha) in grupos) {
+    for (final (nome, _) in grupos) {
       final doGrupo = servicos
           .where((s) => txt(s['andamento']).toLowerCase() == nome.toLowerCase())
           .toList();
       if (doGrupo.isEmpty) continue;
       if (!primeiro) linha();
       primeiro = false;
-      linha('$bolinha *$nome*');
+      linha('*$nome*');
       for (final s in doGrupo) {
         linha(linhaServico(s));
         usados.add(s);
@@ -233,12 +233,12 @@ String textoResumoDiario({
     ];
     final usados = <Map>{};
     var primeiro = true;
-    for (final (nome, bolinha) in grupos) {
+    for (final (nome, _) in grupos) {
       final doGrupo = pedidos.where((p) => txt(p['urgencia']) == nome).toList();
       if (doGrupo.isEmpty) continue;
       if (!primeiro) linha();
       primeiro = false;
-      linha('$bolinha *$nome*');
+      linha('*$nome*');
       for (final p in doGrupo) {
         linha(linhaPedido(p));
         usados.add(p);
@@ -256,14 +256,18 @@ String textoResumoDiario({
   if (movimentos.isEmpty) {
     linha('Nenhuma chegada ou saída hoje.');
   } else {
-    for (final m in movimentos) {
-      final tipo = txt(m['tipo']);
-      final local = txt(m['local']);
-      linha(
-        '${tipo == 'Saída' ? '📤' : '📥'} $tipo'
-        '${local.isEmpty ? '' : (tipo == 'Saída' ? ' para $local' : ' de $local')}'
-        ': ${txt(m['produtos'])}',
-      );
+    // agrupados: Chegada e Saída (em negrito), cada uma com o local e os
+    // produtos
+    var primeiro = true;
+    for (final tipo in const ['Chegada', 'Saída']) {
+      final doTipo = movimentos.where((m) => txt(m['tipo']) == tipo).toList();
+      if (doTipo.isEmpty) continue;
+      if (!primeiro) linha();
+      primeiro = false;
+      linha('*$tipo*');
+      for (final m in doTipo) {
+        linha('• ${juntar([txt(m['local']), txt(m['produtos'])])}');
+      }
     }
   }
 
@@ -301,7 +305,7 @@ String textoResumoDiario({
   final obs = txt(dados['obs_gerais']);
   if (obs.isNotEmpty) {
     linha();
-    linha('📝 *OBSERVAÇÕES*');
+    linha('📝 *OBS GERAIS*');
     linha(obs);
   }
 

@@ -140,7 +140,7 @@ class _AtualizandoDadosScreenState extends State<AtualizandoDadosScreen> {
       // Chuva: sobe o que foi lançado offline e atualiza o cache local —
       // mesmo ponto onde o cadastro de animais é atualizado, isolado do
       // resto (ver ChuvaSyncService).
-      ChuvaSyncService.instance.sincronizarInicial(cnpj, idsFazendas),
+      _etapa(ChuvaSyncService.instance.sincronizarInicial(cnpj, idsFazendas)),
       // Mapa de Gado (Tabuleiro): cache para a tela funcionar offline.
       MapaGadoSyncService.instance.baixar(cnpj, idsFazendas),
     ]);

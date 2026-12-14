@@ -1063,6 +1063,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Só a última conferência vale (a data pode mudar no meio de uma).
   int _conferencia = 0;
 
+  /// Aviso da data escolhida no calendário (folga ou resumo já gravado)
+  /// aberto: segura o modal "Atenção!", que senão abriria por cima dele.
+  bool _avisoDataAberto = false;
+
   /// Confere a data da tela. Com [nova] (data escolhida no calendário),
   /// confere ela antes de aceitar: dia que já tem resumo ou folga avisa e
   /// não troca a data.

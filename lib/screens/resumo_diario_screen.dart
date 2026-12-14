@@ -2161,7 +2161,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         _conferirDiaAnterior();
         return;
       }
-      setState(() => _secao = 0);
+    } else if (_fazenda != null && _fazendas.length > 1) {
+      _sairParaFazendasOuMenu();
+    } else if (_secao == 1) {
+      _sairDoResumo();
     } else if (widget.onBack != null) {
       widget.onBack!();
     } else {

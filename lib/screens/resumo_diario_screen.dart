@@ -1992,19 +1992,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           _erroConferencia == null &&
           _tipoNoDiaTela == null)
         ..._perguntaAtualizacao(),
-      Expanded(
-        child: _fazenda == null
-            ? Center(
-                child: Text(
-                  'Selecione uma fazenda.',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              )
-            : const SizedBox.shrink(),
-      ),
+      const Spacer(),
     ],
   );
 

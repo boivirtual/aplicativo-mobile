@@ -912,6 +912,21 @@ class _RemedioModalState extends State<RemedioModal> {
                               _sintomas,
                               marcados: _sintomasMarcados,
                             ),
+                            // marcou "Outro": digita qual é o sintoma
+                            if (_pedeSintomaOutro) ...[
+                              const SizedBox(height: 12),
+                              _daVez(
+                                'Qual Sintoma?',
+                                CampoTextoTopo(
+                                  rotulo: 'Qual Sintoma?',
+                                  corRotulo: _corRotulo,
+                                  controller: _sintomaOutroController,
+                                  onTap: _fecharSelect,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                ),
+                              ),
+                            ],
                           ],
                           const SizedBox(height: 12),
                           Row(

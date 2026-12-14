@@ -424,11 +424,27 @@ class _RemedioModalState extends State<RemedioModal> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _rascunho ??= _camposRemedio();
+      // a Categoria, a Qtde e o Id do Brinco também mostram os do remédio
+      // (travados); os que estavam na tela voltam ao sair da edição
+      _rascunhoCategoria ??= {
+        'categoria': _categoria,
+        'qtde': _qtdeController.text,
+        'brinco': _brincoController.text,
+      };
+      final a = _aplicacoes[n];
+      _categoria = a['categoria']?.toString();
+      final qtde = a['qtde'];
+      _qtdeController.text = qtde == null || qtde == 0 ? '' : qtde.toString();
+      _brincoController.text = (a['brinco'] ?? '').toString();
       _editando = n;
-      _preencherRemedio(_aplicacoes[n]);
+      _preencherRemedio(a);
       _selectAberto = null;
     });
   }
+
+  /// Categoria, Qtde e Id do Brinco que estavam na tela antes de editar um
+  /// remédio da lista.
+  Map<String, String?>? _rascunhoCategoria;
 
   /// Confirmar a edição: grava os campos do grupo Remédio(s) no remédio da
   /// lista e volta o que estava sendo digitado antes.

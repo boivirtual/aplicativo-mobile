@@ -233,6 +233,7 @@ class _RemedioModalState extends State<RemedioModal> {
       _sintomasMarcados.addAll(List<String>.from(d['sintomas'] ?? []));
       _doseController.text = (d['dose'] ?? '').toString();
       _unidade = d['unidade']?.toString();
+      _sintomaOutroController.text = (d['sintoma_outro'] ?? '').toString();
     }
   }
 

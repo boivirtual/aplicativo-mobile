@@ -87,6 +87,9 @@ class _AtualizandoDadosScreenState extends State<AtualizandoDadosScreen> {
             AtualizandoDadosScreen.chaveUltimaAtualizacao,
             DateTime.now().toIso8601String(),
           );
+          // Deixa o 100% aparecer um instante antes de sair da tela.
+          if (mounted) setState(() => _etapasConcluidas = _totalEtapas);
+          await Future.delayed(const Duration(milliseconds: 350));
         }
       }
     } catch (_) {

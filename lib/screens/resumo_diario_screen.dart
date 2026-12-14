@@ -1222,9 +1222,16 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     if (escolha == 'alterar') {
       await _iniciarAlteracao();
     } else if (escolha == 'data') {
+      // fechou o calendário sem escolher: as opções voltam
+      final conferenciaAntes = _conferencia;
       await _escolherDataInicial();
+      if (mounted && _conferencia == conferenciaAntes) {
+        await _opcoesDiaRegistrado();
+      }
     } else {
-      _sairDoResumo();
+      // Sair (ou o voltar do Android): lista de fazendas (várias) ou menu
+      // (antes ia sempre para o menu)
+      _sairParaFazendasOuMenu();
     }
   }
 

@@ -1982,25 +1982,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         ),
       // saudação: "Olá <usuário>!", com o nome em negrito, à esquerda; só
       // depois de escolher a fazenda
-      if (_fazenda != null)
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
-          child: Text.rich(
-            TextSpan(
-              // mesmo peso das conversas das Seções 2 e 4
-              style: _textoMedio(20, EstiloApp.azulBarra),
-              children: [
-                const TextSpan(text: 'Olá '),
-                TextSpan(
-                  text: _nomeUsuario,
-                  style: _negrito(20, EstiloApp.azulBarra),
-                ),
-                const TextSpan(text: '!'),
-              ],
-            ),
-          ),
-        ),
+      if (_fazenda != null) _saudacao(),
       if (_fazenda != null) ..._dataDaTelaInicial(),
       // só com a data já conferida e válida para fazer o resumo
       if (_fazenda != null &&

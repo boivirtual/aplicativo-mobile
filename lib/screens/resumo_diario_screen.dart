@@ -712,7 +712,6 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   List<MapEntry<String, String>> _fazendas = [];
   String? _fazenda;
 
-
   /// Fazendas já lidas do aparelho (até lá, só o "carregando").
   bool _carregado = false;
 
@@ -1841,7 +1840,6 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         orElse: () => const MapEntry('', ''),
       )
       .value;
-
 
   /// Fazenda escolhida ou trocada: recomeça do zero para ela, com a data de
   /// hoje e a conferência dos resumos no servidor.

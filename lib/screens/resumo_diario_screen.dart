@@ -1518,11 +1518,31 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           ],
         ),
         // largura toda que o modal permite (senão ele encolhe no texto)
+        // calendário logo depois da data, para escolher outro dia
         content: SizedBox(
           width: double.maxFinite,
-          child: Text(
-            mensagem,
-            style: const TextStyle(fontSize: 16, color: texto),
+          child: Text.rich(
+            TextSpan(
+              style: const TextStyle(fontSize: 16, color: texto),
+              children: [
+                TextSpan(text: '$mensagem '),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: InkWell(
+                    onTap: () => Navigator.pop(ctx, 'data'),
+                    borderRadius: BorderRadius.circular(16),
+                    child: const Padding(
+                      padding: EdgeInsets.all(4),
+                      child: Icon(
+                        Icons.calendar_month,
+                        color: texto,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         // dois links lado a lado no lugar do OK: "Registrar" (faz o resumo

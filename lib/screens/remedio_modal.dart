@@ -424,6 +424,7 @@ class _RemedioModalState extends State<RemedioModal> {
       for (final s in _sintomas)
         if (_sintomasMarcados.contains(s)) s,
     ],
+    'sintoma_outro': _sintomaOutro,
     'dose': _doseController.text.trim(),
     'unidade': _unidade,
   };

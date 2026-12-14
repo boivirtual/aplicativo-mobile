@@ -1648,10 +1648,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         ),
       )
     else if (_tipoNoDiaTela == 'F')
-      _avisoTelaInicial(
-        '${_mensagemDiaRegistrado('F', _data)} Para fazer o resumo de outro '
-        'dia, toque no calendário.',
-      )
+      _avisoTelaInicial(_mensagemDiaRegistrado('F', _data))
     else if (_tipoNoDiaTela == 'R')
       // resumo já gravado: as opções (Alterar Resumo, Outra Data, Sair)
       // ficam a um toque, se o modal foi fechado

@@ -1505,7 +1505,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         // sem o tom que o Material 3 põe por cima: o vermelho fica igual
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        // modal mais largo que o padrão, para os dois links caberem numa
+        // modal mais largo que o padrão, para os três links caberem numa
         // linha só
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         title: Row(

@@ -1193,6 +1193,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         await _conferirDiaAnterior();
       } else if (escolha == 'folga') {
         await _registrarFolga(dia);
+      } else if (escolha == 'sair') {
+        _sairParaFazendasOuMenu();
       }
     }
   }

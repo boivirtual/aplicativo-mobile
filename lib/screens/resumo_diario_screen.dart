@@ -1728,6 +1728,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           content: Text.rich(
             TextSpan(
               children: [
+                const TextSpan(text: 'Todos os usuários já '),
+                TextSpan(
+                  text: 'Atualizaram',
+                  style: _textoForte(15, Colors.black87),
+                ),
+                const TextSpan(text: ' os dados On-Line?\n\n'),
                 const TextSpan(
                   text:
                       'Se algum usuário ainda não enviou os dados do '

@@ -1554,8 +1554,47 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     await _conferirDiaAnterior(nova: d);
   }
 
-  /// "Hoje é o dia ..." (ou "Resumo do dia ..." com uma data anterior
-  /// escolhida) + calendário e, embaixo, o erro da conferência (o aviso do
+  /// Maior seção já aberta neste resumo (para avisar, ao trocar a data na
+  /// Seção 1, que o que já foi preenchido nas outras será descartado).
+  int _secaoMaxima = 0;
+
+  /// Calendário da tarja na Seção 1: escolhido outro dia, volta para a tela
+  /// inicial com a nova data, que é conferida no servidor como antes (a data
+  /// só muda se o dia não tem resumo nem folga); válida, o modal "Atenção!"
+  /// abre sozinho e o Continuar recomeça o resumo no novo dia.
+  Future<void> _trocarDataNaSecao1() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _data,
+      firstDate: DateTime(2000),
+      lastDate: _hoje(),
+      helpText: 'Data do resumo',
+    );
+    if (d == null || !mounted || d == _data) return;
+    Future<void> trocar() async {
+      setState(() {
+        _secao = 0;
+        _secaoMaxima = 0;
+        _limparSecoes();
+      });
+      await _conferirDiaAnterior(nova: d);
+    }
+
+    if (_secaoMaxima > 1) {
+      await AppAlert.confirmacao(
+        context,
+        mensagem:
+            'Trocar a data descarta o que já foi preenchido neste resumo. '
+            'Deseja continuar?',
+        onConfirmar: trocar,
+      );
+    } else {
+      await trocar();
+    }
+  }
+
+  /// "Resumo do dia ..." e, embaixo, o erro da conferência (o aviso do
   /// dia anterior sem resumo é um modal, ver [_conferirDiaAnterior]).
   List<Widget> _dataDaTelaInicial() => [
     Padding(

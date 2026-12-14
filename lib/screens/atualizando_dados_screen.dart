@@ -142,7 +142,7 @@ class _AtualizandoDadosScreenState extends State<AtualizandoDadosScreen> {
       // resto (ver ChuvaSyncService).
       _etapa(ChuvaSyncService.instance.sincronizarInicial(cnpj, idsFazendas)),
       // Mapa de Gado (Tabuleiro): cache para a tela funcionar offline.
-      MapaGadoSyncService.instance.baixar(cnpj, idsFazendas),
+      _etapa(MapaGadoSyncService.instance.baixar(cnpj, idsFazendas)),
     ]);
   }
 

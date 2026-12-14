@@ -1543,6 +1543,17 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
                   ),
                 ),
               ),
+              // Sair: várias fazendas, lista de fazendas; uma só, menu
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, 'sair'),
+                child: Text(
+                  'Sair',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: texto.withValues(alpha: 0.85),
+                  ),
+                ),
+              ),
             ],
           ),
         ],

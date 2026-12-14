@@ -1137,15 +1137,19 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       if (escolha == 'alterar') {
         setState(() => _data = nova);
         await _iniciarAlteracao();
-      } else {
-        // a data da tela continua a de antes (conferida de novo, sem aviso)
-        await _conferirDiaAnterior(avisar: false);
-        if (!mounted) return;
-        if (escolha == 'data') {
-          await _escolherDataInicial(inicial: nova);
-        } else {
-          _sairParaFazendasOuMenu();
+      } else if (escolha == 'data') {
+        // Outra Data: abre o calendário na hora (antes conferia a data da
+        // tela primeiro, e o aviso dela — ex.: dia sem resumo — abria no
+        // lugar do calendário). Fechou sem escolher: a data da tela é
+        // conferida de novo e o aviso dela volta.
+        final conferenciaAntes = _conferencia;
+        await _escolherDataInicial(inicial: nova);
+        if (mounted && _conferencia == conferenciaAntes) {
+          await _conferirDiaAnterior();
         }
+      } else {
+        // Sair (ou o voltar do Android): lista de fazendas (várias) ou menu
+        _sairParaFazendasOuMenu();
       }
       // só agora (escolhas e calendário fechados) o "Atenção!" pode abrir
       if (mounted) setState(() => _avisoDataAberto = false);

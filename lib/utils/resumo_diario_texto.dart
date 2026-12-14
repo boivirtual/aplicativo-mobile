@@ -130,7 +130,12 @@ String textoResumoDiario({
         txt(r['dose']),
         txt(r['unidade']),
       ]).replaceAll(' – ', ' ');
-      final sintomas = lista(r['sintomas']).map(txt).join(', ');
+      // "Outro" com o texto digitado: entra o sintoma escrito
+      final outro = txt(r['sintoma_outro']);
+      final sintomas = lista(r['sintomas'])
+          .map(txt)
+          .map((s) => s == 'Outro' && outro.isNotEmpty ? outro : s)
+          .join(', ');
       linha(
         '    ${juntar([animais, txt(r['tipo']), txt(r['produto']), dose, sintomas])}',
       );

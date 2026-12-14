@@ -243,6 +243,7 @@ class _RemedioModalState extends State<RemedioModal> {
     _brincoController.dispose();
     _produtoController.dispose();
     _doseController.dispose();
+    _sintomaOutroController.dispose();
     _rolagem.dispose();
     super.dispose();
   }

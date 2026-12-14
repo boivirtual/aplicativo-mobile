@@ -1868,17 +1868,89 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Tela inicial do Resumo (antes das seções). Uma fazenda só: já vem na
   /// tarja azul. Mais de uma: primeiro o select (igual à Chuva); escolhida,
   /// a tarja azul com o ícone de edição para trocar.
-  Widget _telaInicial() => Column(
+  /// "Olá <usuário>!", com o nome em negrito, à esquerda.
+  Widget _saudacao() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
+    child: Text.rich(
+      TextSpan(
+        // mesmo peso das conversas das Seções 2 e 4
+        style: _textoMedio(20, EstiloApp.azulBarra),
+        children: [
+          const TextSpan(text: 'Olá '),
+          TextSpan(
+            text: _nomeUsuario,
+            style: _negrito(20, EstiloApp.azulBarra),
+          ),
+          const TextSpan(text: '!'),
+        ],
+      ),
+    ),
+  );
+
+  /// Mais de uma fazenda, nenhuma escolhida: saudação, "Selecione uma
+  /// Fazenda!" e as fazendas como botões grandes (um toque escolhe). Uma
+  /// fazenda só nunca chega aqui: ela já vem escolhida.
+  Widget _escolhaDaFazenda() => Expanded(
+    child: ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        _saudacao(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 6, 24, 18),
+          child: Text(
+            'Selecione uma Fazenda!',
+            style: _textoMedio(18, EstiloApp.azulBarra),
+          ),
+        ),
+        for (final f in _fazendas)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            child: Material(
+              color: Colors.white,
+              elevation: 1,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => _selecionarFazenda(f.key),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.home_work_outlined,
+                        color: EstiloApp.azulIcone,
+                        size: 26,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          f.value,
+                          style: _negrito(14, EstiloApp.azulBarra),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: EstiloApp.azulIcone,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _telaInicial() => _fazenda == null
+      ? Column(children: [_escolhaDaFazenda()])
+      : Column(
     children: [
-      if (_fazenda == null)
-        CabecalhoFazendaWidget(
-          fazendaSelecionada: _fazenda,
-          fazendasCarregadas: _fazendasLista,
-          onChanged: _selecionarFazenda,
-          mostrarIcone: false,
-          textoVazio: 'Selecione uma Fazenda',
-        )
-      else
+      if (_fazenda != null)
         // mesma tarja reta das seções (azul de ponta a ponta), com o ícone
         // para trocar de fazenda
         Container(

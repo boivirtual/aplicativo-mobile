@@ -2210,6 +2210,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     if (!_tecladoAberto) {
       _campoDaVezFechamento = _campoDaVezFechamentoAgora;
     }
+    if (_secao > _secaoMaxima) _secaoMaxima = _secao;
     if (_secao != _secaoDaRolagem) {
       _secaoDaRolagem = _secao;
       WidgetsBinding.instance.addPostFrameCallback((_) {

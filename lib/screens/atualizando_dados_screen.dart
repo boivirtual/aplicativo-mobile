@@ -128,15 +128,15 @@ class _AtualizandoDadosScreenState extends State<AtualizandoDadosScreen> {
       // plano (widget.aoConcluir != null) — o processo nunca reiniciou
       // nesse caso, então a trava normal de "já baixado nesta sessão"
       // impediria um novo download mesmo fazendo sentido atualizar de novo.
-      AnimalCacheService.instance.garantirCacheCompleto(
+      _etapa(AnimalCacheService.instance.garantirCacheCompleto(
         cnpj,
         forcar: widget.aoConcluir != null,
-      ),
-      PesagemRepository.instance.garantirItensDasPendentes(cnpj),
-      PesagemRepository.instance.listarFinalizadas(
+      )),
+      _etapa(PesagemRepository.instance.garantirItensDasPendentes(cnpj)),
+      _etapa(PesagemRepository.instance.listarFinalizadas(
         bd: cnpj,
         fazendas: idsFazendas,
-      ),
+      )),
       // Chuva: sobe o que foi lançado offline e atualiza o cache local —
       // mesmo ponto onde o cadastro de animais é atualizado, isolado do
       // resto (ver ChuvaSyncService).

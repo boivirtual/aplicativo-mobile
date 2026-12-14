@@ -17,7 +17,6 @@ import '../utils/estilo_app.dart';
 import '../utils/resumo_diario_texto.dart';
 import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
-import '../widgets/tarja_fazenda_widget.dart';
 import 'chuva_screen.dart';
 import 'mapa_screen.dart';
 import 'chegada_saida_modal.dart';
@@ -713,8 +712,6 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   List<MapEntry<String, String>> _fazendas = [];
   String? _fazenda;
 
-  /// Fazendas como vêm do login (o select e o modal de troca usam assim).
-  List<dynamic> _fazendasLista = const [];
 
   /// Fazendas já lidas do aparelho (até lá, só o "carregando").
   bool _carregado = false;
@@ -1822,7 +1819,6 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             f['nome'].toString().toUpperCase(),
           ),
       ];
-      _fazendasLista = lista;
       // uma fazenda só: já vem escolhida
       if (_fazendas.length == 1) _fazenda = _fazendas.first.key;
       _carregado = true;

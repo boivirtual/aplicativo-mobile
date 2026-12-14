@@ -1194,11 +1194,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       } else if (escolha == 'folga') {
         await _registrarFolga(dia);
       } else if (escolha == 'data') {
-        // calendário do aviso: outra data é conferida como sempre; sem
-        // escolher (ou data recusada), o aviso volta
-        final antes = _data;
+        // calendário do aviso: outra data é conferida como sempre (folga
+        // ou resumo gravado avisam e voltam para cá); fechou o calendário
+        // sem escolher, o aviso volta
+        final conferenciaAntes = _conferencia;
         await _escolherDataInicial(inicial: dia);
-        if (mounted && _data == antes && _diaPendente) {
+        if (mounted && _conferencia == conferenciaAntes) {
           await _conferirDiaAnterior();
         }
       } else {

@@ -473,6 +473,13 @@ class _RemedioModalState extends State<RemedioModal> {
     _marcarFaltando = false;
     _preencherRemedio(_rascunho ?? const {});
     _rascunho = null;
+    final c = _rascunhoCategoria;
+    if (c != null) {
+      _categoria = c['categoria'];
+      _qtdeController.text = c['qtde'] ?? '';
+      _brincoController.text = c['brinco'] ?? '';
+    }
+    _rascunhoCategoria = null;
     _selectAberto = null;
   }
 

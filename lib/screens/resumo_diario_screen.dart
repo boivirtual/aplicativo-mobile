@@ -721,6 +721,11 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
 
   /// Nome do usuário logado como veio do login (saudação da tela inicial).
   String _nomeUsuario = '';
+
+  /// Só o primeiro nome, para as saudações da tela ("Olá Rogério!"). O nome
+  /// completo continua indo para o servidor e para o WhatsApp.
+  String get _primeiroNome => _nomeUsuario.split(RegExp(r'\s+')).first;
+
   String? _bd;
 
   /// Atividades diárias da fazenda, ligadas aos programas do app (Chuva,
@@ -1878,7 +1883,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         children: [
           const TextSpan(text: 'Olá '),
           TextSpan(
-            text: _nomeUsuario,
+            text: _primeiroNome,
             style: _negrito(20, EstiloApp.azulBarra),
           ),
           const TextSpan(text: '!'),
@@ -3086,7 +3091,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
+            Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
             const SizedBox(height: 10),
             Text.rich(
               TextSpan(
@@ -3170,7 +3175,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
+            Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
             const SizedBox(height: 10),
             Text.rich(
               TextSpan(
@@ -3237,7 +3242,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
+          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
           const SizedBox(height: 10),
           Text(
             'Agora vamos para a Fábrica de Ração!',
@@ -3281,7 +3286,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
+          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
           const SizedBox(height: 10),
           // pendentes do último resumo: primeiro confirmar um a um
           if (_pendentes.isNotEmpty)
@@ -3349,7 +3354,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
+          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
           const SizedBox(height: 10),
           Text(
             'O que precisa ser comprado ou reposto?',
@@ -3391,7 +3396,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
+          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
           const SizedBox(height: 10),
           Text(
             'Quais produtos chegaram ou saíram da fazenda hoje?',
@@ -3435,7 +3440,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_nomeUsuario!', style: _negrito(19, _corRotulo)),
+          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
           const SizedBox(height: 10),
           Text(
             'Me conta mais sobre o uso de máquinas, sobre a equipe ou alguma '

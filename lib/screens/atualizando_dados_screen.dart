@@ -118,10 +118,10 @@ class _AtualizandoDadosScreenState extends State<AtualizandoDadosScreen> {
     // Precisa vir primeiro: popula o cache local de pesagens, que
     // garantirItensDasPendentes usa pra saber quais pesagens ainda
     // precisam ter os itens baixados.
-    await PesagemRepository.instance.listarPendentes(
+    await _etapa(PesagemRepository.instance.listarPendentes(
       bd: cnpj,
       fazendas: idsFazendas,
-    );
+    ));
 
     await Future.wait([
       // forcar: true quando isto roda por causa de um retorno de segundo

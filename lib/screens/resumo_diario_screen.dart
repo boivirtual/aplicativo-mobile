@@ -1193,7 +1193,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         await _conferirDiaAnterior();
       } else if (escolha == 'folga') {
         await _registrarFolga(dia);
-      } else if (escolha == 'sair') {
+      } else {
+        // Sair, ou o voltar do Android (fecha o modal sem escolha): lista
+        // de fazendas (várias) ou menu (uma)
         _sairParaFazendasOuMenu();
       }
     }

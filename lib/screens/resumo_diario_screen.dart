@@ -1193,6 +1193,14 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         await _conferirDiaAnterior();
       } else if (escolha == 'folga') {
         await _registrarFolga(dia);
+      } else if (escolha == 'data') {
+        // calendário do aviso: outra data é conferida como sempre; sem
+        // escolher (ou data recusada), o aviso volta
+        final antes = _data;
+        await _escolherDataInicial(inicial: dia);
+        if (mounted && _data == antes && _diaPendente) {
+          await _conferirDiaAnterior();
+        }
       } else {
         // Sair, ou o voltar do Android (fecha o modal sem escolha): lista
         // de fazendas (várias) ou menu (uma)

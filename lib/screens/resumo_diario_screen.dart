@@ -2474,7 +2474,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             Text(_formatar(_data), style: _negrito(13, Colors.blue)),
             // calendário só na Seção 1 (e fora da alteração de um resumo já
             // gravado): trocar a data recomeça o resumo no novo dia
-            if (_secao == 1 && !_alterando)
+            // depois de passar da Seção 1, a data fica travada
+            if (_secao == 1 && !_alterando && _secaoMaxima <= 1)
               InkWell(
                 onTap: _trocarDataNaSecao1,
                 borderRadius: BorderRadius.circular(16),

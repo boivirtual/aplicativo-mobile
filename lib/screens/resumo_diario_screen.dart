@@ -1108,12 +1108,16 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     // estava e confere ela de novo
     final tipo = r?.tipoNoDia;
     if (nova != null && tipo == 'F') {
-      setState(() => _conferindoDia = false);
+      setState(() {
+        _avisoDataAberto = true;
+        _conferindoDia = false;
+      });
       await AppAlert.erro(
         context,
         'O dia ${_formatar(nova)} já foi registrado como folga. '
         'Escolha outra data.',
       );
+      if (mounted) setState(() => _avisoDataAberto = false);
       if (!mounted || minha != _conferencia) return;
       await _conferirDiaAnterior();
       return;

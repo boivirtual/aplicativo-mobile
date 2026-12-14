@@ -1891,17 +1891,22 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Fazenda!" e as fazendas como botões grandes (um toque escolhe). Uma
   /// fazenda só nunca chega aqui: ela já vem escolhida.
   Widget _escolhaDaFazenda() => Expanded(
-    child: ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+    child: Column(
       children: [
+        // saudação e pergunta fixas no topo; só os botões rolam
         _saudacao(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 6, 24, 18),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
           child: Text(
             'Selecione uma Fazenda!',
             style: _textoMedio(18, EstiloApp.azulBarra),
           ),
         ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(top: 4, bottom: 24),
+            children: [
         for (final f in _fazendas)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),

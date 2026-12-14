@@ -143,6 +143,7 @@ class _RemedioModalState extends State<RemedioModal> {
     if (_editando == null && _qtde <= 0) 'Qtde Animais',
     if (_tipo == null) 'Tipo',
     if (_produtoController.text.trim().isEmpty) 'Nome do Produto',
+    if (_pedeSintomaOutro && _sintomaOutro.isEmpty) 'Qual Sintoma?',
     if (_doseController.text.trim().isEmpty) 'Dose Aplicada',
     if (_unidade == null) 'Unidade',
   };

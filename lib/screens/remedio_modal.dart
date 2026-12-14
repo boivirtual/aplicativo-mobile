@@ -83,6 +83,14 @@ class _RemedioModalState extends State<RemedioModal> {
   final _doseController = TextEditingController();
   String? _unidade;
 
+  /// Sintoma "Outro" marcado (só no Medicamento): o campo "Qual Sintoma?"
+  /// aparece embaixo e passa a ser obrigatório.
+  final _sintomaOutroController = TextEditingController();
+  bool get _pedeSintomaOutro =>
+      _tipo == 'Medicamento' && _sintomasMarcados.contains('Outro');
+  String get _sintomaOutro =>
+      _pedeSintomaOutro ? _sintomaOutroController.text.trim() : '';
+
   /// Remédios já guardados pelo "+ Medicamento" (cada um
   /// com a categoria e a qtde da hora), na ordem em que entraram.
   final List<Map<String, dynamic>> _aplicacoes = [];

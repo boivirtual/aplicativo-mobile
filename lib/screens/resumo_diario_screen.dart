@@ -1980,36 +1980,16 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
               Container(
                 width: double.infinity,
                 color: _azulTarja,
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  6,
-                  _fazendas.length > 1 ? 4 : 16,
-                  6,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                 constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _nomeFazenda,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.blue,
-                        ),
-                      ),
-                    ),
-                    if (_fazendas.length > 1)
-                      IconButton(
-                        onPressed: _escolherOutraFazenda,
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(
-                          Icons.edit_note,
-                          color: Colors.blue,
-                          size: 22,
-                        ),
-                        tooltip: 'Trocar de fazenda',
-                      ),
-                  ],
+                // sem ícone de troca (2026-12-14): para outra fazenda, o
+                // Sair do modal "Atenção!" volta para a lista de fazendas
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _nomeFazenda,
+                    style: const TextStyle(fontSize: 13, color: Colors.blue),
+                  ),
                 ),
               ),
             // saudação: "Olá <usuário>!", com o nome em negrito, à esquerda; só

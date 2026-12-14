@@ -1662,6 +1662,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// gravado, dia pendente ou erro): hora do modal "Atenção!".
   bool get _prontoParaPerguntar =>
       _fazenda != null &&
+      !_avisoDataAberto &&
       !_conferindoDia &&
       !_registrandoFolga &&
       !_diaPendente &&

@@ -2124,15 +2124,31 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       .map((a) => a.$1)
       .where((c) => !_atividadesRegistradas.containsKey(c));
 
-  /// Seta do título (e "voltar" do Android): volta para a seção anterior;
-  /// da Seção 1 volta para a tela inicial; só da tela inicial sai para a
-  /// Home.
+  /// Sai do resumo em andamento: com várias fazendas, volta para a lista
+  /// "Selecione uma Fazenda!"; com uma só, vai para o menu. O que foi
+  /// preenchido é descartado.
+  void _sairParaFazendasOuMenu() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (_fazendas.length > 1) {
+      setState(() {
+        _limparResumo();
+        _secaoMaxima = 0;
+        _fazenda = null;
+      });
+    } else {
+      _sairDoResumo();
+    }
+  }
+
+  /// Seta do título (e "voltar" do Android): da Seção 2 em diante volta para
+  /// a seção anterior; na Seção 1 (e na tela da data) sai para a lista de
+  /// fazendas (várias) ou para o menu (uma); na lista de fazendas, menu.
   void _voltar() {
     if (_secao > 1) {
       _anterior();
-    } else if (_secao == 1) {
+    } else if (_secao == 1 && _alterando) {
       FocusManager.instance.primaryFocus?.unfocus();
-      if (_alterando) {
+      {
         // desistiu de alterar: as seções voltam em branco e o dia (que já
         // tem resumo) mostra as opções de novo
         setState(() {

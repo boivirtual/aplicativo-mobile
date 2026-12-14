@@ -2447,6 +2447,21 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             ),
             const SizedBox(width: 10),
             Text(_formatar(_data), style: _negrito(13, Colors.blue)),
+            // calendário só na Seção 1 (e fora da alteração de um resumo já
+            // gravado): trocar a data recomeça o resumo no novo dia
+            if (_secao == 1 && !_alterando)
+              InkWell(
+                onTap: _trocarDataNaSecao1,
+                borderRadius: BorderRadius.circular(16),
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Icon(
+                    Icons.calendar_month,
+                    color: EstiloApp.azulIcone,
+                    size: 22,
+                  ),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 8),

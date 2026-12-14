@@ -1554,8 +1554,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     await _conferirDiaAnterior(nova: d);
   }
 
-  /// Maior seção já aberta neste resumo (para avisar, ao trocar a data na
-  /// Seção 1, que o que já foi preenchido nas outras será descartado).
+  /// Maior seção já aberta neste resumo: passou da Seção 1, o calendário
+  /// some (a data fica travada).
   int _secaoMaxima = 0;
 
   /// Calendário da tarja na Seção 1: escolhido outro dia, volta para a tela

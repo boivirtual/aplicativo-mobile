@@ -45,6 +45,23 @@ class AtualizandoDadosScreen extends StatefulWidget {
 class _AtualizandoDadosScreenState extends State<AtualizandoDadosScreen> {
   static const _tempoLimite = Duration(seconds: 18);
 
+  /// Etapas do download (1 sequencial + 5 em paralelo) — a barra avança
+  /// uma fração a cada etapa concluída.
+  static const _totalEtapas = 6;
+  int _etapasConcluidas = 0;
+
+  double get _progresso => _etapasConcluidas / _totalEtapas;
+
+  void _concluiuEtapa() {
+    if (!mounted) return;
+    setState(() {
+      if (_etapasConcluidas < _totalEtapas) _etapasConcluidas++;
+    });
+  }
+
+  /// Marca a etapa como concluída quando o Future terminar (com ou sem erro).
+  Future<T> _etapa<T>(Future<T> f) => f.whenComplete(_concluiuEtapa);
+
   @override
   void initState() {
     super.initState();

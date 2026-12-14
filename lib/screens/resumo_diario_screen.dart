@@ -15,7 +15,6 @@ import '../services/resumo_diario_service.dart';
 import '../utils/app_alert.dart';
 import '../utils/estilo_app.dart';
 import '../utils/resumo_diario_texto.dart';
-import '../widgets/cabecalho_fazenda_widget.dart';
 import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
 import '../widgets/tarja_fazenda_widget.dart';
@@ -1949,52 +1948,60 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   Widget _telaInicial() => _fazenda == null
       ? Column(children: [_escolhaDaFazenda()])
       : Column(
-    children: [
-      if (_fazenda != null)
-        // mesma tarja reta das seções (azul de ponta a ponta), com o ícone
-        // para trocar de fazenda
-        Container(
-          width: double.infinity,
-          color: _azulTarja,
-          padding: EdgeInsets.fromLTRB(16, 6, _fazendas.length > 1 ? 4 : 16, 6),
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _nomeFazenda,
-                  style: const TextStyle(fontSize: 13, color: Colors.blue),
+          children: [
+            if (_fazenda != null)
+              // mesma tarja reta das seções (azul de ponta a ponta), com o ícone
+              // para trocar de fazenda
+              Container(
+                width: double.infinity,
+                color: _azulTarja,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  6,
+                  _fazendas.length > 1 ? 4 : 16,
+                  6,
+                ),
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _nomeFazenda,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.blue,
+                        ),
+                      ),
+                    ),
+                    if (_fazendas.length > 1)
+                      IconButton(
+                        onPressed: _escolherOutraFazenda,
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(
+                          Icons.edit_note,
+                          color: Colors.blue,
+                          size: 22,
+                        ),
+                        tooltip: 'Trocar de fazenda',
+                      ),
+                  ],
                 ),
               ),
-              if (_fazendas.length > 1)
-                IconButton(
-                  onPressed: _escolherOutraFazenda,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(
-                    Icons.edit_note,
-                    color: Colors.blue,
-                    size: 22,
-                  ),
-                  tooltip: 'Trocar de fazenda',
-                ),
-            ],
-          ),
-        ),
-      // saudação: "Olá <usuário>!", com o nome em negrito, à esquerda; só
-      // depois de escolher a fazenda
-      if (_fazenda != null) _saudacao(),
-      if (_fazenda != null) ..._dataDaTelaInicial(),
-      // só com a data já conferida e válida para fazer o resumo
-      if (_fazenda != null &&
-          !_conferindoDia &&
-          !_registrandoFolga &&
-          !_diaPendente &&
-          _erroConferencia == null &&
-          _tipoNoDiaTela == null)
-        ..._perguntaAtualizacao(),
-      const Spacer(),
-    ],
-  );
+            // saudação: "Olá <usuário>!", com o nome em negrito, à esquerda; só
+            // depois de escolher a fazenda
+            if (_fazenda != null) _saudacao(),
+            if (_fazenda != null) ..._dataDaTelaInicial(),
+            // só com a data já conferida e válida para fazer o resumo
+            if (_fazenda != null &&
+                !_conferindoDia &&
+                !_registrandoFolga &&
+                !_diaPendente &&
+                _erroConferencia == null &&
+                _tipoNoDiaTela == null)
+              ..._perguntaAtualizacao(),
+            const Spacer(),
+          ],
+        );
 
   /// Só avança com a seção atual preenchida. Os dados de cada seção ficam
   /// guardados ao ir e voltar.

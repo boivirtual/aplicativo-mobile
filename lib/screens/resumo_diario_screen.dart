@@ -1615,7 +1615,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
               ),
             ),
           ),
-          // calendário tirado daqui (2026-12-14): vai para outro lugar
+          // calendário saiu daqui (2026-12-14): fica na tarja da Seção 1
         ],
       ),
     ),

@@ -1637,85 +1637,59 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       ),
   ];
 
-  /// Pergunta da tela inicial: Sim (btn-primary) vai para a Seção 1; Não
-  /// (btn-default) sai para a Home.
-  List<Widget> _perguntaAtualizacao() => [
-    Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-      child: Text.rich(
-        TextSpan(
-          style: _textoMedio(17, EstiloApp.azulBarra),
-          children: [
-            const TextSpan(text: 'Todos os usuários já '),
-            TextSpan(
-              text: 'Atualizaram',
-              style: _negrito(17, EstiloApp.azulBarra),
-            ),
-            const TextSpan(text: ' os dados On-Line?'),
-          ],
-        ),
-      ),
-    ),
-    Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: SizedBox(
-              height: 48,
-              child: ElevatedButton(
-                // Sim em btn-default; o Não fica em evidência
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE9ECEF),
-                  disabledBackgroundColor: const Color(0xFFE9ECEF),
-                  foregroundColor: const Color(0xFF333333),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: _carregandoAtividades ? null : _confirmarAtualizacao,
-                child: _carregandoAtividades
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Color(0xFF333333),
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Text('Sim', style: TextStyle(fontSize: 16)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: SizedBox(
-              height: 48,
-              child: ElevatedButton(
-                // Não em evidência (btn-primary)
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: EstiloApp.azulPrimario,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: _carregandoAtividades ? null : _voltar,
-                child: const Text('Não', style: TextStyle(fontSize: 16)),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  ];
+  /// Data já conferida e válida para fazer o resumo (sem folga, resumo
+  /// gravado, dia pendente ou erro): hora do modal "Atenção!".
+  bool get _prontoParaPerguntar =>
+      _fazenda != null &&
+      !_conferindoDia &&
+      !_registrandoFolga &&
+      !_diaPendente &&
+      _erroConferencia == null &&
+      _tipoNoDiaTela == null;
 
-  /// Sim do "Todos os usuários já Atualizaram os dados On-Line?": avisa que
-  /// o que não foi enviado não entra no resumo. Continuar segue para a
-  /// Seção 1; Sair (em evidência, também o voltar do Android) volta para a
-  /// tela inicial do aplicativo.
+  /// Modal "Atenção!" aberto agora (para não abrir dois).
+  bool _modalAtualizacaoAberto = false;
+
+  /// Abaixo da data: só o "Carregando..." enquanto, depois do Continuar, as
+  /// atividades do dia são buscadas; e, a cada build com a tela pronta, abre
+  /// o modal "Atenção!" sozinho (não há mais botões Sim/Não na tela).
+  List<Widget> _perguntaAtualizacao() {
+    if (!_carregandoAtividades &&
+        !_modalAtualizacaoAberto &&
+        TickerMode.of(context)) {
+      _modalAtualizacaoAberto = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || _secao != 0 || !_prontoParaPerguntar) {
+          _modalAtualizacaoAberto = false;
+          return;
+        }
+        await _confirmarAtualizacao();
+        _modalAtualizacaoAberto = false;
+      });
+    }
+    return [
+      if (_carregandoAtividades)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(24, 24, 24, 0),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              SizedBox(width: 10),
+              Text('Carregando...', style: TextStyle(color: Colors.grey)),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  /// Modal "Atenção!" da tela inicial, aberto sozinho: pergunta se todos já
+  /// Atualizaram os dados On-Line e avisa que o que não foi enviado não
+  /// entra no resumo. Continuar segue para a Seção 1; Sair (em evidência,
+  /// também o voltar do Android) volta para a tela inicial do aplicativo.
   Future<void> _confirmarAtualizacao() async {
     FocusManager.instance.primaryFocus?.unfocus();
     Widget botao(

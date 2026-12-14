@@ -1787,7 +1787,15 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     if (!mounted) return;
     if (escolha == 'continuar') {
       await _abrirSecao1();
+    } else if (_fazendas.length > 1) {
+      // várias fazendas: Sair volta para a lista, para escolher outra
+      setState(() {
+        _limparResumo();
+        _secaoMaxima = 0;
+        _fazenda = null;
+      });
     } else {
+      // uma fazenda só: Sair vai para o menu
       _sairDoResumo();
     }
   }

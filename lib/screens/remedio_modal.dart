@@ -272,6 +272,8 @@ class _RemedioModalState extends State<RemedioModal> {
         for (final s in _sintomas)
           if (_sintomasMarcados.contains(s)) s,
       ],
+      // texto do sintoma "Outro" (vazio sem o Outro marcado)
+      'sintoma_outro': _sintomaOutro,
       'dose': _doseController.text.trim(),
       'unidade': _unidade,
     });
@@ -281,6 +283,7 @@ class _RemedioModalState extends State<RemedioModal> {
     _tipo = null;
     _produtoController.clear();
     _sintomasMarcados.clear();
+    _sintomaOutroController.clear();
     _doseController.clear();
     _unidade = null;
   }

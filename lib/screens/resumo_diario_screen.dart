@@ -1576,17 +1576,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
               ),
             ),
           ),
-          IconButton(
-            icon: const Icon(
-              Icons.calendar_month,
-              color: EstiloApp.azulIcone,
-              size: 28,
-            ),
-            tooltip: 'Escolher a data',
-            onPressed: _conferindoDia || _registrandoFolga
-                ? null
-                : () => _escolherDataInicial(),
-          ),
+          // calendário tirado daqui (2026-12-14): vai para outro lugar
         ],
       ),
     ),

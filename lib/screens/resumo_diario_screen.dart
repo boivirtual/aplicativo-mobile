@@ -1125,8 +1125,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     // dia escolhido no calendário já com resumo: Alterar Resumo (a tela
     // passa para esse dia), Outra Data (calendário de novo) ou Sair
     if (nova != null && tipo == 'R') {
-      setState(() => _conferindoDia = false);
+      setState(() {
+        _avisoDataAberto = true;
+        _conferindoDia = false;
+      });
       final escolha = await _avisoDiaRegistrado(nova);
+      if (mounted) setState(() => _avisoDataAberto = false);
       if (!mounted || minha != _conferencia) return;
       if (escolha == 'alterar') {
         setState(() => _data = nova);

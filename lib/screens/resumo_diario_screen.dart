@@ -2005,13 +2005,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             if (_fazenda != null) _saudacao(),
             if (_fazenda != null) ..._dataDaTelaInicial(),
             // só com a data já conferida e válida para fazer o resumo
-            if (_fazenda != null &&
-                !_conferindoDia &&
-                !_registrandoFolga &&
-                !_diaPendente &&
-                _erroConferencia == null &&
-                _tipoNoDiaTela == null)
-              ..._perguntaAtualizacao(),
+            // data já conferida e válida: o modal "Atenção!" abre sozinho
+            if (_prontoParaPerguntar) ..._perguntaAtualizacao(),
             const Spacer(),
           ],
         );

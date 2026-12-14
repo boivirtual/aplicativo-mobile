@@ -1567,9 +1567,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
               TextSpan(
                 style: _textoMedio(17, EstiloApp.azulBarra),
                 children: [
-                  TextSpan(
-                    text: _data == _hoje() ? 'Hoje é o dia ' : 'Resumo do dia ',
-                  ),
+                  const TextSpan(text: 'Resumo do dia '),
                   TextSpan(
                     text: _formatar(_data),
                     style: _negrito(17, EstiloApp.azulBarra),

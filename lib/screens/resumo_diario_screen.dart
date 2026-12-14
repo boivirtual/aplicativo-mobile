@@ -1552,7 +1552,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   }
 
   /// Maior seção já aberta neste resumo: passou da Seção 1, o calendário
-  /// some (a data fica travada).
+  /// avisa que os dados preenchidos se perdem ao trocar a data.
   int _secaoMaxima = 0;
 
   /// Calendário da tarja na Seção 1: escolhido outro dia, volta para a tela

@@ -1572,26 +1572,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       helpText: 'Data do resumo',
     );
     if (d == null || !mounted || d == _data) return;
-    Future<void> trocar() async {
-      setState(() {
-        _secao = 0;
-        _secaoMaxima = 0;
-        _limparSecoes();
-      });
-      await _conferirDiaAnterior(nova: d);
-    }
-
-    if (_secaoMaxima > 1) {
-      await AppAlert.confirmacao(
-        context,
-        mensagem:
-            'Trocar a data descarta o que já foi preenchido neste resumo. '
-            'Deseja continuar?',
-        onConfirmar: trocar,
-      );
-    } else {
-      await trocar();
-    }
+    setState(() {
+      _secao = 0;
+      _secaoMaxima = 0;
+      _limparSecoes();
+    });
+    await _conferirDiaAnterior(nova: d);
   }
 
   /// "Resumo do dia ..." e, embaixo, o erro da conferência (o aviso do

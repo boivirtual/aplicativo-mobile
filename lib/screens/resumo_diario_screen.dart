@@ -1130,8 +1130,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         _conferindoDia = false;
       });
       final escolha = await _avisoDiaRegistrado(nova);
-      if (mounted) setState(() => _avisoDataAberto = false);
-      if (!mounted || minha != _conferencia) return;
+      if (!mounted || minha != _conferencia) {
+        if (mounted) setState(() => _avisoDataAberto = false);
+        return;
+      }
       if (escolha == 'alterar') {
         setState(() => _data = nova);
         await _iniciarAlteracao();
@@ -1142,9 +1144,11 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         if (escolha == 'data') {
           await _escolherDataInicial(inicial: nova);
         } else {
-          _sairDoResumo();
+          _sairParaFazendasOuMenu();
         }
       }
+      // só agora (escolhas e calendário fechados) o "Atenção!" pode abrir
+      if (mounted) setState(() => _avisoDataAberto = false);
       return;
     }
     setState(() {

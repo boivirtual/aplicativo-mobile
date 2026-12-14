@@ -1838,18 +1838,6 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       )
       .value;
 
-  /// Ícone de edição da tarja: modal para escolher outra fazenda (igual à
-  /// Chuva).
-  Future<void> _escolherOutraFazenda() async {
-    final escolhida = await escolherFazendaModal(
-      context,
-      fazendas: _fazendasLista,
-      fazendaSelecionada: _fazenda,
-    );
-    if (escolhida != null && escolhida != _fazenda && mounted) {
-      await _iniciarFazenda(escolhida);
-    }
-  }
 
   /// Fazenda escolhida ou trocada: recomeça do zero para ela, com a data de
   /// hoje e a conferência dos resumos no servidor.

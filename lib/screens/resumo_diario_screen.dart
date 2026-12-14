@@ -1941,6 +1941,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
               ),
             ),
           ),
+            ],
+          ),
+        ),
       ],
     ),
   );

@@ -1553,7 +1553,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
                     borderRadius: BorderRadius.circular(16),
                     child: const Padding(
                       padding: EdgeInsets.all(4),
-                      child: Icon(Icons.calendar_month, color: texto, size: 24),
+                      child: Icon(Icons.calendar_month, color: texto, size: 19),
                     ),
                   ),
                 ),

@@ -210,7 +210,12 @@ class _RemedioModalState extends State<RemedioModal> {
   void initState() {
     super.initState();
     // digitou: os botões Gravar ativam/desativam na hora
-    for (final c in [_qtdeController, _produtoController, _doseController]) {
+    for (final c in [
+      _qtdeController,
+      _produtoController,
+      _doseController,
+      _sintomaOutroController,
+    ]) {
       c.addListener(() {
         if (mounted) setState(() {});
       });

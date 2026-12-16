@@ -4287,6 +4287,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   void _limparResumo() {
     _secao = 0;
     _data = _hoje();
+    _folgaLiberada = null;
     _alterando = false;
     _resumoSalvo = null;
     _aplicarResumoSalvo = false;

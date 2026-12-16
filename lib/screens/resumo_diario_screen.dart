@@ -1858,6 +1858,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             backgroundColor: destaque ? _azulBotao : const Color(0xFFE9ECEF),
             foregroundColor: destaque ? Colors.white : const Color(0xFF333333),
             elevation: 0,
+            // mesmos botões do modal "já tem o resumo registrado"
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
@@ -1869,7 +1871,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             child: Text(
               texto,
               maxLines: 1,
-              style: const TextStyle(fontSize: 14),
+              style: const TextStyle(fontSize: 13),
             ),
           ),
         ),

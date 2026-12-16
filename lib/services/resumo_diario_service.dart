@@ -301,6 +301,8 @@ class ResumoDiarioService {
               'resumo': resumo,
               // "Alterar Resumo": grava por cima do resumo do dia
               if (alterar) 'alterar': true,
+              // "Registrar Resumo" no aviso de folga: a Folga vira Resumo
+              if (substituirFolga) 'substituir_folga': true,
             }),
           )
           .timeout(const Duration(seconds: 30));

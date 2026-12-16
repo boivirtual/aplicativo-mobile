@@ -186,9 +186,16 @@ class _PastoMovimentacaoWidgetState extends State<PastoMovimentacaoWidget> {
       }
       // "Novo Pasto": mesma lista/ordem do web (popular_select_pasto.php) —
       // pastos do Tabuleiro, sem o próprio pasto.
-      _pastosDestino = pastos
-          .where((p) => p.tabuleiro && p.id != widget.pastoId)
-          .toList();
+      _pastosDestino =
+          pastos
+              .where((p) => p.tabuleiro && p.id != widget.pastoId)
+              .toList()
+            // em ordem alfabética do nome (pedido do George, 2026-12-16)
+            ..sort(
+              (a, b) => a.descricao.toUpperCase().compareTo(
+                b.descricao.toUpperCase(),
+              ),
+            );
       _opcoesCategoria = PastoMovimentacaoCalculo.opcoesTransferencia(
         animaisDoPasto: doPasto,
         categorias: categorias,

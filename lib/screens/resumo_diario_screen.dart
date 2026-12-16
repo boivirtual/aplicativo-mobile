@@ -885,7 +885,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// falhar, avisa e fica na tela inicial.
   ///
   /// [naSecao2]: volta dos programas abertos pelos links da Seção 2 — relê
-  /// as atividades e fica na Seção 2, com o texto refeito.
+  /// as atividades e abre a Seção 1, para confirmar o que foi feito.
   Future<void> _abrirSecao1({bool naSecao2 = false}) async {
     final bd = _bd;
     final fazenda = _fazenda;

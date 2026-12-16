@@ -1331,7 +1331,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           actions: [
             Row(
               children: [
-                botao(ctx, 'Alterar Resumo', 'alterar'),
+                folga
+                    ? botao(ctx, 'Registrar Resumo', 'registrar')
+                    : botao(ctx, 'Alterar Resumo', 'alterar'),
                 const SizedBox(width: 6),
                 botao(ctx, 'Outra Data', 'data'),
                 const SizedBox(width: 6),

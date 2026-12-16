@@ -1105,20 +1105,45 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     if (!mounted || minha != _conferencia) return;
     // dia escolhido no calendário já registrado: avisa, fica na data que
     // estava e confere ela de novo
-    final tipo = r?.tipoNoDia;
+    var tipo = r?.tipoNoDia;
+    // folga que o usuário escolheu trocar por um Resumo: dia livre
+    final folgaLiberada = _folgaLiberada;
+    if (tipo == 'F' &&
+        folgaLiberada != null &&
+        DateUtils.isSameDay(folgaLiberada, data)) {
+      tipo = null;
+    }
+    // dia de folga escolhido no calendário: Registrar Resumo (a tela passa
+    // para esse dia, liberado para o resumo), Outra Data ou Sair
     if (nova != null && tipo == 'F') {
       setState(() {
         _avisoDataAberto = true;
         _conferindoDia = false;
       });
-      await AppAlert.erro(
-        context,
-        'O dia ${_formatar(nova)} já foi registrado como folga. '
-        'Escolha outra data.',
-      );
+      final escolha = await _avisoDiaRegistrado(nova, folga: true);
+      if (!mounted || minha != _conferencia) {
+        if (mounted) setState(() => _avisoDataAberto = false);
+        return;
+      }
+      if (escolha == 'registrar') {
+        setState(() {
+          _data = nova;
+          _folgaLiberada = nova;
+        });
+        await _conferirDiaAnterior();
+      } else if (escolha == 'data') {
+        // fechou o calendário sem escolher: a data da tela é conferida de
+        // novo e o aviso dela volta
+        final conferenciaAntes = _conferencia;
+        await _escolherDataInicial(inicial: nova);
+        if (mounted && _conferencia == conferenciaAntes) {
+          await _conferirDiaAnterior();
+        }
+      } else {
+        // Sair (ou o voltar do Android): lista de fazendas (várias) ou menu
+        _sairParaFazendasOuMenu();
+      }
       if (mounted) setState(() => _avisoDataAberto = false);
-      if (!mounted || minha != _conferencia) return;
-      await _conferirDiaAnterior();
       return;
     }
     // dia escolhido no calendário já com resumo: Alterar Resumo (a tela

@@ -1863,7 +1863,15 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             ),
           ),
           onPressed: () => Navigator.pop(ctx, valor),
-          child: Text(texto, style: const TextStyle(fontSize: 14)),
+          // sempre numa linha: se não couber, a fonte encolhe um pouco
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              texto,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
         ),
       ),
     );

@@ -1910,6 +1910,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
               ],
             ),
           ),
+          // mesma largura do modal "já tem o resumo registrado"
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20),
           actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           actions: [
             Row(

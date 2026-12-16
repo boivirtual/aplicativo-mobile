@@ -1317,7 +1317,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('O dia ${_formatar(dia)} já tem o resumo registrado.'),
+              Text(_mensagemDiaRegistrado(folga ? 'F' : 'R', dia)),
               const SizedBox(height: 16),
               Text(
                 'Selecione uma Opção!',

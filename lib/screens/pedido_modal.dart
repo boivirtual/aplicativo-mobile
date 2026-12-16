@@ -1024,32 +1024,31 @@ class _PedidoModalState extends State<PedidoModal> {
                               ),
                             ),
                           const SizedBox(height: 12),
+                          // tocar na urgência confirma o pedido (inclusão
+                          // ou edição)
                           _opcoesUrgencia(),
-                          const SizedBox(height: 14),
-                          if (_editando == null)
-                            // sempre ativo: faltando campo, marca em vermelho
-                            _botao('Confirmar Pedido', _confirmar)
-                          else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _botao(
-                                    'Confirmar Edição',
-                                    _confirmar,
-                                    cor: _azulBotao,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _botao(
-                                    'Cancelar',
-                                    _cancelarEdicao,
-                                    cor: const Color(0xFFE9ECEF),
-                                    corTexto: const Color(0xFF333333),
-                                  ),
-                                ),
-                              ],
+                          // "Outro": depois de descrever a urgência, confirma
+                          // aqui
+                          if (_urgencia == 'Outro') ...[
+                            const SizedBox(height: 14),
+                            _botao(
+                              _editando == null
+                                  ? 'Confirmar Pedido'
+                                  : 'Confirmar Edição',
+                              _confirmar,
                             ),
+                          ],
+                          // editando: o Cancelar
+                          if (_editando != null) ...[
+                            const SizedBox(height: 10),
+                            _botao(
+                              'Cancelar Edição',
+                              _cancelarEdicao,
+                              cor: const Color(0xFFE9ECEF),
+                              corTexto: const Color(0xFF333333),
+                            ),
+                          ],
+                          const SizedBox(height: 4),
                           if (_pedidos.isNotEmpty) _listaPedidos(),
                         ],
                       ),

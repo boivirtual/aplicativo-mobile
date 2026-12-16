@@ -1135,32 +1135,20 @@ class _ServicoModalState extends State<ServicoModal> {
                             ),
                             const SizedBox(height: 12),
                             // nunca é o campo da vez; só fica vermelho
+                            // tocar em Feito / Em andamento / Será feito
+                            // confirma o serviço (inclusão ou edição)
                             _daVez('andamento', _opcoesAndamento()),
-                            const SizedBox(height: 14),
-                            if (_editando == null)
-                              // sempre ativo: faltando campo, marca em vermelho
-                              _botao('Confirmar Serviço', _confirmar)
-                            else
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _botao(
-                                      'Confirmar Edição',
-                                      _confirmar,
-                                      cor: _azulBotao,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: _botao(
-                                      'Cancelar',
-                                      _cancelarEdicao,
-                                      cor: const Color(0xFFE9ECEF),
-                                      corTexto: const Color(0xFF333333),
-                                    ),
-                                  ),
-                                ],
+                            // editando: só o Cancelar (a confirmação é no
+                            // andamento)
+                            if (_editando != null) ...[
+                              const SizedBox(height: 14),
+                              _botao(
+                                'Cancelar Edição',
+                                _cancelarEdicao,
+                                cor: const Color(0xFFE9ECEF),
+                                corTexto: const Color(0xFF333333),
                               ),
+                            ],
                           ],
                           if (_servicos.isNotEmpty) _listaServicos(),
                         ],

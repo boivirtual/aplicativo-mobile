@@ -376,18 +376,10 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                // Antes de escolher: o select. Depois: tarja azul com a
-                // fazenda e o ícone de edição para trocar (igual ao Mapa
-                // de Gado).
-                if (fazendaSelecionada == null)
-                  CabecalhoFazendaWidget(
-                    fazendaSelecionada: fazendaSelecionada,
-                    fazendasCarregadas: fazendasCarregadas,
-                    onChanged: _selecionarFazenda,
-                    mostrarIcone: false,
-                    textoVazio: 'Selecione uma Fazenda',
-                  )
-                else
+                // Antes de escolher: "Olá ...! Selecione uma Fazenda!" e as
+                // fazendas em botões (igual ao Resumo Diário). Depois: tarja
+                // azul com a fazenda e o ícone de edição para trocar.
+                if (fazendaSelecionada != null)
                   TarjaFazendaWidget(
                     nomeFazenda: _nomeFazendaSelecionada,
                     temOutras: fazendasCarregadas.length > 1,
@@ -395,17 +387,11 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
                   ),
                 Expanded(
                   child: fazendaSelecionada == null
-                      ? _sincronizando
-                            ? _buildAguarde()
-                            : Center(
-                                child: Text(
-                                  'Selecione uma fazenda.',
-                                  style: TextStyle(
-                                    color: Colors.grey[600],
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                ),
-                              )
+                      ? EscolhaFazendaWidget(
+                          fazendas: fazendasCarregadas,
+                          nomeUsuario: _usuario,
+                          onEscolher: _selecionarFazenda,
+                        )
                       : RefreshIndicator(
                           onRefresh: _sincronizarEAtualizar,
                           child: ListView(

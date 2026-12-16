@@ -1152,15 +1152,29 @@ class _ServicoModalState extends State<ServicoModal> {
                             // tocar em Feito / Em andamento / Será feito
                             // confirma o serviço (inclusão ou edição)
                             _daVez('andamento', _opcoesAndamento()),
-                            // editando: só o Cancelar (a confirmação é no
-                            // andamento)
+                            // editando um da lista: Confirmar Edição e
+                            // Cancelar, como antes (o andamento só escolhe)
                             if (_editando != null) ...[
                               const SizedBox(height: 14),
-                              _botao(
-                                'Cancelar Edição',
-                                _cancelarEdicao,
-                                cor: const Color(0xFFE9ECEF),
-                                corTexto: const Color(0xFF333333),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _botao(
+                                      'Confirmar Edição',
+                                      _confirmar,
+                                      cor: _azulBotao,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: _botao(
+                                      'Cancelar',
+                                      _cancelarEdicao,
+                                      cor: const Color(0xFFE9ECEF),
+                                      corTexto: const Color(0xFF333333),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ],

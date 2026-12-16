@@ -968,11 +968,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           _secao2Confirmada = true;
         }
       }
-      // voltando dos links: fica na Seção 2, a não ser que ela tenha ficado
-      // sem nenhuma afirmativa e a Seção 1 ganhou atividade para marcar
-      _secao = naSecao2 && (_chavesNaoRegistradas.isNotEmpty || _secao1Completa)
-          ? 2
-          : 1;
+      // voltando dos links da Seção 2 (Chuva, Nascimento, Morte, ...): vai
+      // sempre para a Seção 1, para o usuário confirmar o que foi feito
+      // (pedido do George, 2026-12-16)
+      _secao = 1;
     });
   }
 

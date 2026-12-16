@@ -1150,7 +1150,7 @@ class _ServicoModalState extends State<ServicoModal> {
                             const SizedBox(height: 12),
                             // nunca é o campo da vez; só fica vermelho
                             // tocar em Feito / Em andamento / Será feito
-                            // confirma o serviço (inclusão ou edição)
+                            // confirma o serviço novo (na edição, só escolhe)
                             _daVez('andamento', _opcoesAndamento()),
                             // editando um da lista: Confirmar Edição e
                             // Cancelar, como antes (o andamento só escolhe)

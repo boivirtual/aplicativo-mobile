@@ -623,14 +623,18 @@ class _PedidoModalState extends State<PedidoModal> {
             _urgencia = u.$1;
             _tipoAberto = false;
           });
-          // tocar na urgência já confirma o pedido (não há mais o botão
-          // "Confirmar Pedido"); faltando campo, marca em vermelho. "Outro"
-          // ainda pede a descrição: confirma no botão que aparece embaixo
-          // dela (ou aqui mesmo, se ela já estiver preenchida)
-          if (u.$1 != 'Outro' ||
-              _urgenciaOutroController.text.trim().isNotEmpty) {
-            _confirmar();
-          }
+          // editando um da lista: só escolhe (confirma no "Confirmar
+          // Edição")
+          if (_editando != null) return;
+          // "Outro" ainda pede a descrição: fica marcado e confirma no
+          // botão que aparece embaixo dela
+          if (u.$1 == 'Outro') return;
+          // incluindo: tocar na urgência já confirma o pedido (não há mais
+          // o botão "Confirmar Pedido"). Faltando campo: os vazios ficam em
+          // vermelho e a urgência volta a ficar desmarcada (não foi gravado)
+          final faltou = _faltando.isNotEmpty;
+          _confirmar();
+          if (faltou) setState(() => _urgencia = null);
         },
         child: Container(
           height: 60,

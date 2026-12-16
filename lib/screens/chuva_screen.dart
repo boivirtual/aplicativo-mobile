@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../utils/calendario_pt_br.dart';
 import '../utils/estilo_app.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -236,6 +237,7 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
       firstDate: DateTime(DateTime.now().year - 10),
       lastDate: DateTime.now(),
       helpText: 'Data da chuva',
+      builder: calendarioPtBr,
       cancelText: 'Cancelar',
       confirmText: 'OK',
     );

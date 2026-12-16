@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/calendario_pt_br.dart';
 import '../utils/estilo_app.dart';
 import 'package:flutter/services.dart';
 
@@ -153,6 +154,7 @@ class _NutricaoPastoModalState extends State<NutricaoPastoModal> {
       firstDate: DateTime(2000),
       lastDate: _hoje(), // a data não pode ser maior que a data atual
       helpText: 'Data',
+      builder: calendarioPtBr,
     );
     if (d == null || !mounted) return;
     setState(() {

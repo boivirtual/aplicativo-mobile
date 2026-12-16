@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../utils/calendario_pt_br.dart';
 import '../utils/estilo_app.dart';
 import 'package:flutter/services.dart';
 
@@ -508,6 +509,7 @@ class _MorteAnimalModalState extends State<MorteAnimalModal> {
       firstDate: DateTime(2000),
       lastDate: hoje, // a data não pode ser maior que a data atual
       helpText: 'Data da morte',
+      builder: calendarioPtBr,
     );
     if (d != null) {
       setState(() {

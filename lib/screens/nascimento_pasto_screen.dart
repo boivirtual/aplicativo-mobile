@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../utils/calendario_pt_br.dart';
 import '../utils/estilo_app.dart';
 import 'package:flutter/services.dart';
 
@@ -1086,6 +1087,7 @@ class _NascimentoPastoScreenState extends State<NascimentoPastoScreen> {
       firstDate: DateTime(2000),
       lastDate: _hoje(),
       helpText: _opcao == 'N' ? 'Data do nascimento' : 'Data da ocorrência',
+      builder: calendarioPtBr,
     );
     if (d == null) return;
     // como no web: trocar a data limpa a fêmea e o pai

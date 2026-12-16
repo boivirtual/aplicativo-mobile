@@ -121,4 +121,19 @@ class ChuvaRepository {
       anoFinal: anoFinal,
     );
   }
+
+  /// Chuvas registradas num mês (modal "Chuvas Registradas"), do aparelho.
+  Future<List<Map<String, Object?>>> chuvasDoMes({
+    required String bd,
+    required String fazendaId,
+    required int ano,
+    required int mes,
+  }) {
+    return ChuvaDao.instance.listarDoMes(
+      bd: bd,
+      fazendaId: _normalizarFazendaId(fazendaId),
+      ano: ano,
+      mes: mes,
+    );
+  }
 }

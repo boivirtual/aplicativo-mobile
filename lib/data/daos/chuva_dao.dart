@@ -236,4 +236,25 @@ class ChuvaDao {
     }
     return porAno.values.toList();
   }
+
+  /// Chuvas de um mês (modal "Chuvas Registradas" da tela de Chuva): cada
+  /// dia registrado, em ordem de data, com o volume e se já foi confirmado
+  /// pelo servidor. Lê só do aparelho — funciona sem internet.
+  Future<List<Map<String, Object?>>> listarDoMes({
+    required String bd,
+    required String fazendaId,
+    required int ano,
+    required int mes,
+  }) async {
+    final db = await LocalDatabase.instance.database;
+    final prefixo =
+        '${ano.toString().padLeft(4, '0')}-${mes.toString().padLeft(2, '0')}';
+    return db.query(
+      'chuva_cache',
+      columns: ['data', 'volume', 'sincronizado'],
+      where: 'bd = ? AND fazenda_id = ? AND substr(data, 1, 7) = ?',
+      whereArgs: [bd, fazendaId, prefixo],
+      orderBy: 'data',
+    );
+  }
 }

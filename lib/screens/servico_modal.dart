@@ -1024,7 +1024,10 @@ class _ServicoModalState extends State<ServicoModal> {
   /// Borda vermelha (obrigatório vazio depois do Confirmar) ou a azul do
   /// campo da vez.
   Widget _daVez(String campo, Widget filho) {
-    if (_marcarFaltando && _faltando.contains(campo)) {
+    // incluindo, o andamento nunca fica vermelho: tocar nele é o que confirma
+    // (desmarcado porque faltou outro campo, não é ele que falta)
+    final semVermelho = campo == 'andamento' && _editando == null;
+    if (_marcarFaltando && !semVermelho && _faltando.contains(campo)) {
       return DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(

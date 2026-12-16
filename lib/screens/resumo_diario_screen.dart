@@ -1295,87 +1295,21 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// substituir a Folga. Limpo ao sair do resumo ou trocar de fazenda.
   DateTime? _folgaLiberada;
 
-  /// "O dia ... já tem o resumo registrado. Selecione uma opção.": Alterar
-  /// Resumo, Outra Data ou Sair (Sair em evidência, btn-primary). Devolve
-  /// 'alterar', 'data' ou 'sair'. Com [folga]: "O dia ... já foi registrado
-  /// como Folga." e o primeiro botão é "Registrar Resumo" ('registrar').
+  /// "O dia ... já tem o resumo registrado.": modal vermelho (mesmo do dia
+  /// sem resumo) com Alterar Resumo, Outra Data ou Sair. Devolve 'alterar',
+  /// 'data' ou 'sair' (também o voltar do Android). Com [folga]: "O dia ...
+  /// já foi registrado como Folga." e o primeiro é "Registrar Resumo"
+  /// ('registrar').
   Future<String> _avisoDiaRegistrado(DateTime dia, {bool folga = false}) async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    // os três lado a lado, do mesmo tamanho: Alterar Resumo e Outra Data em
-    // cinza (btn-default), Sair em azul (btn-primary, em evidência)
-    Widget botao(
-      BuildContext ctx,
-      String texto,
-      String valor, {
-      bool destaque = false,
-    }) => Expanded(
-      child: SizedBox(
-        height: 40,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: destaque ? _azulBotao : const Color(0xFFE9ECEF),
-            foregroundColor: destaque ? Colors.white : const Color(0xFF333333),
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          onPressed: () => Navigator.pop(ctx, valor),
-          // sempre numa linha: se não couber, a fonte encolhe um pouco
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              texto,
-              maxLines: 1,
-              style: const TextStyle(fontSize: 13),
-            ),
-          ),
-        ),
-      ),
-    );
-    final escolha = await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => PopScope(
-        // voltar do Android = Sair
-        canPop: false,
-        onPopInvokedWithResult: (saiu, _) {
-          if (!saiu) Navigator.pop(ctx, 'sair');
-        },
-        child: AlertDialog(
-          title: const Text('Atenção!'),
-          // a informação e, separado e com peso maior, o pedido
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(_mensagemDiaRegistrado(folga ? 'F' : 'R', dia)),
-              const SizedBox(height: 16),
-              Text(
-                'Selecione uma Opção!',
-                style: _textoForte(16, Colors.black87),
-              ),
-            ],
-          ),
-          // botões ocupando a largura toda do modal
-          insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          actions: [
-            Row(
-              children: [
-                folga
-                    ? botao(ctx, 'Registrar Resumo', 'registrar')
-                    : botao(ctx, 'Alterar Resumo', 'alterar'),
-                const SizedBox(width: 6),
-                botao(ctx, 'Outra Data', 'data'),
-                const SizedBox(width: 6),
-                botao(ctx, 'Sair', 'sair', destaque: true),
-              ],
-            ),
-          ],
-        ),
-      ),
+    final escolha = await _modalVermelho(
+      _mensagemDiaRegistrado(folga ? 'F' : 'R', dia),
+      [
+        folga
+            ? ('Registrar Resumo', 'registrar')
+            : ('Alterar Resumo', 'alterar'),
+        ('Outra Data', 'data'),
+        ('Sair', 'sair'),
+      ],
     );
     return escolha ?? 'sair';
   }
@@ -1574,11 +1508,18 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     _ => null,
   };
 
-  /// Modal do dia sem resumo: mesmo vermelho e branco do alerta de erro da
-  /// Pesagem (pesagem_itens_screen.dart) e ícone de atenção. Devolve
-  /// 'resumo' (Registrar) ou 'folga' (Dia de Folga). Feito aqui
-  /// para não mexer no AppAlert, que é usado pelos outros programas.
-  Future<String?> _avisoDiaSemResumo(String mensagem) {
+  /// Modal vermelho do início do Resumo: mesmo vermelho e branco do alerta
+  /// de erro da Pesagem (pesagem_itens_screen.dart), ícone de atenção, a
+  /// [mensagem] e os [links] lado a lado (texto, valor devolvido); o
+  /// primeiro em negrito, os outros mais claros. Com [calendario], o ícone
+  /// do calendário logo depois da mensagem devolve 'data'. Voltar do
+  /// Android devolve null. Feito aqui para não mexer no AppAlert, que é
+  /// usado pelos outros programas.
+  Future<String?> _modalVermelho(
+    String mensagem,
+    List<(String, String)> links, {
+    bool calendario = false,
+  }) {
     final fundo = Colors.red[900]!.withValues(alpha: 0.95);
     const texto = Colors.white;
     FocusManager.instance.primaryFocus?.unfocus();
@@ -1590,9 +1531,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         // sem o tom que o Material 3 põe por cima: o vermelho fica igual
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        // modal mais largo que o padrão, para os três links caberem numa
-        // linha só
-        // mesma largura dos outros modais do início do Resumo
+        // mais largo que o padrão, para os três links caberem numa linha só
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         title: Row(
           children: [
@@ -1602,68 +1541,73 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           ],
         ),
         // largura toda que o modal permite (senão ele encolhe no texto)
-        // calendário logo depois da data, para escolher outro dia
         content: SizedBox(
           width: double.maxFinite,
           child: Text.rich(
             TextSpan(
               style: const TextStyle(fontSize: 16, color: texto),
               children: [
-                TextSpan(text: '$mensagem '),
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: InkWell(
-                    onTap: () => Navigator.pop(ctx, 'data'),
-                    borderRadius: BorderRadius.circular(16),
-                    child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: Icon(Icons.calendar_month, color: texto, size: 19),
+                TextSpan(text: calendario ? '$mensagem ' : mensagem),
+                if (calendario)
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: InkWell(
+                      onTap: () => Navigator.pop(ctx, 'data'),
+                      borderRadius: BorderRadius.circular(16),
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Icon(
+                          Icons.calendar_month,
+                          color: texto,
+                          size: 19,
+                        ),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
         ),
-        // dois links lado a lado no lugar do OK: "Registrar" (faz o resumo
-        // do dia) com o destaque que o OK tinha; "Dia de Folga" mais claro,
-        // sem negrito
         actionsPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
         actions: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'resumo'),
-                child: Text('Registrar', style: _negrito(14, texto)),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'folga'),
-                child: Text(
-                  'Dia de Folga',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: texto.withValues(alpha: 0.85),
+              for (var i = 0; i < links.length; i++)
+                // tela estreita: o texto encolhe um pouco, sempre numa linha
+                Flexible(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, links[i].$2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        links[i].$1,
+                        maxLines: 1,
+                        style: i == 0
+                            ? _negrito(14, texto)
+                            : TextStyle(
+                                fontSize: 14,
+                                color: texto.withValues(alpha: 0.85),
+                              ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              // Sair: várias fazendas, lista de fazendas; uma só, menu
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'sair'),
-                child: Text(
-                  'Sair',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: texto.withValues(alpha: 0.85),
-                  ),
-                ),
-              ),
             ],
           ),
         ],
       ),
     );
   }
+
+  /// Modal do dia sem resumo (vermelho, com o calendário depois da data):
+  /// devolve 'resumo' (Registrar), 'folga' (Dia de Folga), 'data'
+  /// (calendário), 'sair' ou null (voltar do Android).
+  Future<String?> _avisoDiaSemResumo(String mensagem) => _modalVermelho(
+    mensagem,
+    const [('Registrar', 'resumo'), ('Dia de Folga', 'folga'), ('Sair', 'sair')],
+    calendario: true,
+  );
 
   /// Calendário da tela inicial: hoje ou uma data anterior (futura não
   /// pode); a cada data escolhida, confere o dia anterior a ela. [inicial]:

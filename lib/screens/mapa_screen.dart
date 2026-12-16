@@ -672,15 +672,12 @@ class _MapaScreenState extends State<MapaScreen> with WidgetsBindingObserver {
 
   Widget _buildConteudo() {
     if (fazendaSelecionada == null) {
-      if (_baixando) return _buildAguarde();
-      return Center(
-        child: Text(
-          "Selecione uma fazenda para visualizar o mapa.",
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontStyle: FontStyle.italic,
-          ),
-        ),
+      // igual ao Resumo Diário: saudação e as fazendas em botões (lê do
+      // aparelho; o que estiver baixando continua por trás)
+      return EscolhaFazendaWidget(
+        fazendas: fazendasCarregadas,
+        nomeUsuario: _usuario,
+        onEscolher: _selecionarFazenda,
       );
     }
 

@@ -171,7 +171,11 @@ class _ServicoModalState extends State<ServicoModal> {
         for (final p in pastos)
           if (p.modulo != MapaTabuleiroCalculo.moduloEntradaSaida)
             MapEntry(p.id, p.descricao),
-      ],
+      ]
+        // em ordem alfabética do nome (pedido do George, 2026-12-16)
+        ..sort(
+          (a, b) => a.value.toUpperCase().compareTo(b.value.toUpperCase()),
+        ),
     );
   }
 

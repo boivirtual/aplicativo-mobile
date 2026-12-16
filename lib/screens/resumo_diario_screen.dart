@@ -480,7 +480,11 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         for (final p in pastos)
           if (p.modulo != MapaTabuleiroCalculo.moduloEntradaSaida)
             MapEntry(p.id, p.descricao),
-      ];
+      ]
+        // em ordem alfabética do nome (pedido do George, 2026-12-16)
+        ..sort(
+          (a, b) => a.value.toUpperCase().compareTo(b.value.toUpperCase()),
+        );
       bool fora(int id) => !_pastosFazenda.any((p) => p.key == id);
       _pastosDiferenca.removeWhere(fora);
       _pastosConferidos.removeWhere(fora);

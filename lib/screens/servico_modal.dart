@@ -450,10 +450,16 @@ class _ServicoModalState extends State<ServicoModal> {
                 FocusManager.instance.primaryFocus?.unfocus();
                 _fecharListas();
                 setState(() => _andamento = _andamentos[i].$1);
-                // tocar no andamento já confirma o serviço (não há mais o
-                // botão "Confirmar Serviço"); faltando campo, marca em
-                // vermelho
+                // editando um da lista: só escolhe (confirma no "Confirmar
+                // Edição")
+                if (_editando != null) return;
+                // incluindo: tocar no andamento já confirma o serviço (não há
+                // mais o botão "Confirmar Serviço"). Faltando campo: os
+                // vazios ficam em vermelho e o andamento volta a ficar
+                // desmarcado (não foi gravado)
+                final faltou = _faltando.isNotEmpty;
                 _confirmar();
+                if (faltou) setState(() => _andamento = null);
               },
               child: Container(
                 height: 96,

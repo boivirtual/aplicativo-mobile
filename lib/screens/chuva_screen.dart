@@ -8,6 +8,7 @@ import '../repositories/chuva_repository.dart';
 import '../services/chuva_sync_service.dart';
 import '../utils/app_alert.dart';
 import '../widgets/cabecalho_fazenda_widget.dart';
+import 'chuvas_registradas_modal.dart';
 import '../widgets/grafico_chuva_widget.dart';
 import '../widgets/indicador_conectividade_widget.dart';
 import '../widgets/tarja_fazenda_widget.dart';
@@ -615,8 +616,63 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
           ),
           const SizedBox(height: 12),
           _buildLinhaResumo(),
+          // dias e volumes registrados, mês a mês (do aparelho, offline)
+          Center(
+            child: TextButton.icon(
+              onPressed: _abrirChuvasRegistradas,
+              icon: const Icon(
+                Icons.calendar_month,
+                size: 18,
+                color: EstiloApp.azulPrimario,
+              ),
+              label: const Text(
+                'Ver chuvas registradas',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: EstiloApp.azulPrimario,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  /// Modal "Chuvas Registradas": abre no mês da data da tela. Tocar num dia
+  /// traz a data e o volume para cá, para corrigir no Gravar de sempre
+  /// (grava no aparelho e sobe quando tiver internet; o aviso "Já existe
+  /// volume cadastrado..." confirma a troca). Vindo do Resumo Diário a data
+  /// é fixa: o modal só mostra.
+  Future<void> _abrirChuvasRegistradas() async {
+    final fazenda = fazendaSelecionada;
+    if (fazenda == null || _bd == null) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final escolhido = await showDialog<({DateTime data, double volume})>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ChuvasRegistradasModal(
+        bd: _bd!,
+        fazendaId: fazenda,
+        nomeFazenda: _nomeFazendaSelecionada,
+        mesInicial: _dataSelecionada,
+        podeCorrigir: widget.aoRegistrar == null,
+      ),
+    );
+    if (escolhido == null || !mounted) return;
+    final v = escolhido.volume;
+    setState(() {
+      _dataSelecionada = escolhido.data;
+      _volumeController.text = v == v.roundToDouble()
+          ? v.toStringAsFixed(0)
+          : v.toStringAsFixed(1).replaceAll('.', ',');
+    });
+    // volume selecionado e o teclado aberto: é só digitar o certo e Gravar
+    _volumeFocus.requestFocus();
+    _volumeController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _volumeController.text.length,
     );
   }
 

@@ -14,6 +14,7 @@ import '../services/mapa_gado_sync_service.dart';
 import '../services/resumo_diario_service.dart';
 import '../utils/app_alert.dart';
 import '../utils/estilo_app.dart';
+import '../utils/calendario_pt_br.dart';
 import '../utils/resumo_diario_texto.dart';
 import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
@@ -1138,12 +1139,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         });
         await _conferirDiaAnterior();
       } else if (escolha == 'data') {
-        // fechou o calendário sem escolher: a data da tela é conferida de
-        // novo e o aviso dela volta
+        // fechou o calendário sem escolher (Cancelar): volta este mesmo
+        // aviso de folga, com as opções
         final conferenciaAntes = _conferencia;
         await _escolherDataInicial(inicial: nova);
         if (mounted && _conferencia == conferenciaAntes) {
-          await _conferirDiaAnterior();
+          await _conferirDiaAnterior(nova: nova);
         }
       } else {
         // Sair (ou o voltar do Android): lista de fazendas (várias) ou menu
@@ -1674,6 +1675,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       firstDate: DateTime(2000),
       lastDate: _hoje(),
       helpText: 'Data do resumo',
+      // meses, dias e botões em português
+      builder: calendarioPtBr,
     );
     if (d == null || !mounted) return;
     // a data só muda se o dia escolhido ainda não tem resumo nem folga
@@ -1696,6 +1699,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       firstDate: DateTime(2000),
       lastDate: _hoje(),
       helpText: 'Data do resumo',
+      builder: calendarioPtBr,
     );
     if (d == null || !mounted || d == _data) return;
     Future<void> trocar() async {

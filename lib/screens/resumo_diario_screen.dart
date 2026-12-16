@@ -1172,8 +1172,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     // A data já tem resumo (ou folga) da fazenda: avisa ao entrar no Resumo
     // (uma fazenda só) ou ao escolher a fazenda; a pergunta para começar não
     // aparece — dá para escolher outra fazenda ou outro dia.
-    if (_tipoNoDiaTela == 'F' && avisar && TickerMode.of(context)) {
-      await AppAlert.erro(context, _mensagemDiaRegistrado('F', data));
+    // Folga: Registrar Resumo (errou a folga), Outra Data ou Sair
+    if (_tipoNoDiaTela == 'F') {
+      if (avisar && TickerMode.of(context)) await _opcoesDiaFolga();
       return;
     }
     // Resumo já gravado: Alterar Resumo, Outra Data ou Sair

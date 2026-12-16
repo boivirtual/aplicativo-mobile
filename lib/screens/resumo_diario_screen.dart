@@ -1093,6 +1093,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       _folgaLiberada = null;
     }
     setState(() {
+      // a data escolhida no calendário já aparece no "Resumo do dia ..." do
+      // fundo, enquanto confere e com o aviso (folga/resumo) aberto — antes
+      // ficava a data antiga lá, e confundia
+      if (nova != null) _data = nova;
       _conferindoDia = true;
       _diaPendente = false;
       _erroConferencia = null;

@@ -82,7 +82,7 @@ class EscolhaFazendaWidget extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.only(top: 4, bottom: 24),
               children: [
-                for (final f in fazendas)
+                for (final Map f in fazendas)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                     child: Material(
@@ -91,7 +91,7 @@ class EscolhaFazendaWidget extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(10),
-                        onTap: () => onEscolher((f as Map)['id'].toString()),
+                        onTap: () => onEscolher(f['id'].toString()),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -107,7 +107,7 @@ class EscolhaFazendaWidget extends StatelessWidget {
                               const SizedBox(width: 14),
                               Expanded(
                                 child: Text(
-                                  '${(f as Map)['nome']}'.toUpperCase(),
+                                  '${f['nome']}'.toUpperCase(),
                                   style: _negrito(14, EstiloApp.azulBarra),
                                 ),
                               ),

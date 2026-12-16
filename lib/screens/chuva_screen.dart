@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../repositories/chuva_repository.dart';
 import '../services/chuva_sync_service.dart';
 import '../utils/app_alert.dart';
-import '../widgets/cabecalho_fazenda_widget.dart';
+import '../widgets/escolha_fazenda_widget.dart';
 import 'chuvas_registradas_modal.dart';
 import '../widgets/grafico_chuva_widget.dart';
 import '../widgets/indicador_conectividade_widget.dart';
@@ -81,7 +81,6 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
   String? fazendaSelecionada;
   List<dynamic> fazendasCarregadas = [];
   bool carregando = true;
-  bool _sincronizando = false;
 
   String? _bd;
   String? _usuario;
@@ -90,6 +89,21 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
   final _volumeController = TextEditingController();
   final _volumeFocus = FocusNode();
   bool _salvando = false;
+
+  /// Corrigindo um dia escolhido nas "Chuvas Registradas": o Gravar vira
+  /// "Alterar" (sem o aviso de sobrescrever: o usuário já escolheu alterar),
+  /// com o Cancelar do lado, e a data fica travada.
+  bool _alterando = false;
+
+  /// Cancelar da correção: a tela volta como no início (hoje, sem volume).
+  void _cancelarAlteracao() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _volumeController.clear();
+    setState(() {
+      _alterando = false;
+      _dataSelecionada = DateTime.now();
+    });
+  }
 
   int _anoGrafico = DateTime.now().year;
   List<Map<String, num>>? _mensal;
@@ -137,6 +151,8 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
   }
 
   void _selecionarFazenda(String? id) {
+    // trocou de fazenda no meio de uma correção: ela é desfeita
+    if (_alterando) _cancelarAlteracao();
     setState(() {
       fazendaSelecionada = id;
       _mensal = null;
@@ -192,7 +208,6 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
   /// e no "puxar pra atualizar".
   Future<void> _sincronizarEAtualizar() async {
     if (_bd != null && _bd!.isNotEmpty && fazendasCarregadas.isNotEmpty) {
-      if (mounted) setState(() => _sincronizando = true);
       final idsFazendas = fazendasCarregadas
           .map((f) => int.tryParse((f as Map)['id'].toString()) ?? 0)
           .where((id) => id > 0)
@@ -200,7 +215,6 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
       if (idsFazendas.isNotEmpty) {
         await ChuvaSyncService.instance.sincronizarInicial(_bd, idsFazendas);
       }
-      if (mounted) setState(() => _sincronizando = false);
     }
     await _recarregarGraficos();
   }
@@ -276,7 +290,8 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
       data: _dataSelecionada,
     );
 
-    if (existente != null) {
+    // corrigindo (Alterar): já escolheu trocar o volume desse dia
+    if (existente != null && !_alterando) {
       if (!mounted) return;
       final sobrescrever = await _confirmarSobrescrita(
         mensagem:
@@ -345,10 +360,19 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
       // Volta pro dia de hoje — sem isso, o próximo lançamento (o mais
       // comum é registrar o dia atual, seguido) ficava preso na última
       // data escolhida.
-      setState(() => _dataSelecionada = DateTime.now());
+      final alterou = _alterando;
+      setState(() {
+        _dataSelecionada = DateTime.now();
+        _alterando = false;
+      });
       await _recarregarGraficos();
       if (!mounted) return;
-      await AppAlert.sucesso(context, 'Volume registrado com sucesso.');
+      await AppAlert.sucesso(
+        context,
+        alterou
+            ? 'Volume alterado com sucesso.'
+            : 'Volume registrado com sucesso.',
+      );
       // vinda do Resumo Diário: volta para ele
       if (mounted) widget.aoRegistrar?.call();
     } finally {
@@ -494,7 +518,9 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
                 child: GestureDetector(
                   // aberta pelo Resumo Diário: a data é a do resumo, sem
                   // trocar (a chuva é sempre do dia em que choveu)
-                  onTap: widget.aoRegistrar != null ? null : _escolherData,
+                  onTap: widget.aoRegistrar != null || _alterando
+                      ? null
+                      : _escolherData,
                   child: Container(
                     height: 80,
                     decoration: _decoracaoInputBranco,
@@ -569,36 +595,69 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4CAF50),
-                disabledBackgroundColor: const Color(0xFF4CAF50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              onPressed: _salvando ? null : _gravar,
-              child: _salvando
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text(
-                      'Gravar',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
+          // corrigindo um dia (vindo das Chuvas Registradas): Alterar e,
+          // do lado, Cancelar (volta a tela como no início)
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 54,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF4CAF50),
+                      disabledBackgroundColor: const Color(0xFF4CAF50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-            ),
+                    onPressed: _salvando ? null : _gravar,
+                    child: _salvando
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            _alterando ? 'Alterar' : 'Gravar',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              if (_alterando) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 54,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE9ECEF),
+                        foregroundColor: const Color(0xFF333333),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: _salvando ? null : _cancelarAlteracao,
+                      child: const Text(
+                        'Cancelar',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 12),
           _buildLinhaResumo(),
@@ -650,6 +709,7 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
     final v = escolhido.volume;
     setState(() {
       _dataSelecionada = escolhido.data;
+      _alterando = true;
       _volumeController.text = v == v.roundToDouble()
           ? v.toStringAsFixed(0)
           : v.toStringAsFixed(1).replaceAll('.', ',');

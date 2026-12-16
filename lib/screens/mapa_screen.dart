@@ -11,7 +11,7 @@ import '../services/connectivity_service.dart';
 import '../services/mapa_gado_sync_service.dart';
 import '../utils/mapa_satelite_geo.dart';
 import '../utils/mapa_tabuleiro_calculo.dart';
-import '../widgets/cabecalho_fazenda_widget.dart';
+import '../widgets/escolha_fazenda_widget.dart';
 import '../widgets/indicador_conectividade_widget.dart';
 import '../widgets/mapa_satelite_widget.dart';
 import '../widgets/pasto_movimentacao_widget.dart';
@@ -599,12 +599,10 @@ class _MapaScreenState extends State<MapaScreen> with WidgetsBindingObserver {
         ? const Center(child: CircularProgressIndicator())
         : Column(
             children: [
-              // Antes de escolher: o select. Depois: tarja azul com a
-              // fazenda e o total (mesmo visual da tarja da Pesagem) e o
-              // ícone de edição para trocar de fazenda.
-              // (antes de escolher: "Olá ...! Selecione uma Fazenda!" e as
+              // Escolhida a fazenda: tarja azul com ela e o total (ícone de
+              // edição para trocar). Antes: "Olá ...! Selecione uma Fazenda!" e as
               // fazendas em botões, igual ao Resumo Diário — ver
-              // _buildConteudo)
+              // _buildConteudo).
               if (fazendaSelecionada != null) _tarjaPuxavel(),
               // Atualizando por baixo de um mapa que já está na tela (cache):
               // aviso discreto, sem cobrir o mapa. Sem nada na tela, o

@@ -344,14 +344,27 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
             child: Row(
               children: [
                 SizedBox(
-                  width: 92,
+                  width: 104,
                   child: Text(
                     '${_doisDigitos(data.day)}/${_doisDigitos(data.month)}/'
                     '${data.year}',
+                    maxLines: 1,
+                    softWrap: false,
                     style: valor.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Expanded(child: Text(_semana[data.weekday - 1], style: valor)),
+                // dia da semana menor, para a data caber numa linha
+                Expanded(
+                  child: Text(
+                    _semana[data.weekday - 1],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: valor.copyWith(
+                      fontSize: 12,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ),
                 // feito sem internet, ainda não foi para o servidor
                 if (pendente)
                   const Padding(
@@ -400,7 +413,10 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
             padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
             child: Row(
               children: [
-                const SizedBox(width: 92, child: Text('Dia', style: cabecalho)),
+                const SizedBox(
+                  width: 104,
+                  child: Text('Dia', style: cabecalho),
+                ),
                 const Expanded(child: Text('Dia da semana', style: cabecalho)),
                 const SizedBox(
                   width: 52,
@@ -459,14 +475,6 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
                     ),
                   ),
                 ],
-              ),
-            ),
-          if (widget.podeCorrigir)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
-              child: Text(
-                'Toque num dia para corrigir o volume.',
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
               ),
             ),
         ],

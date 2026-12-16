@@ -309,28 +309,6 @@ class _RemedioModalState extends State<RemedioModal> {
     });
   }
 
-  Future<void> _confirmar() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    if (_editando != null) {
-      await AppAlert.erro(context, 'Confirme ou cancele a edição do remédio.');
-      return;
-    }
-    // o remédio da tela entra junto (se começado, tem que estar completo);
-    // faltando campo, só marca os vazios em vermelho
-    if (_remedioComecado || _aplicacoes.isEmpty) {
-      if (_faltando.isNotEmpty) {
-        setState(() {
-          _marcarFaltando = true;
-          _selectAberto = null;
-        });
-        return;
-      }
-      _guardarRemedio();
-    }
-    if (!mounted) return;
-    Navigator.pop(context, <String, dynamic>{'aplicacoes': _aplicacoes});
-  }
-
   /// Lista do que já foi guardado, com rolagem, do último para o primeiro: a
   /// categoria e a qtde só na primeira linha de cada uma; depois o tipo e o
   /// nome do produto.
@@ -988,43 +966,19 @@ class _RemedioModalState extends State<RemedioModal> {
                               ],
                             )
                           else
-                            // sempre ativo: faltando campo, marca em vermelho
+                            // Confirmar (verde, btn-success): guarda o remédio na lista e limpa
+                            // os campos para o próximo; sempre ativo — faltando campo, marca em
+                            // vermelho. Para encerrar, o (x) do canto.
                             _botaoGuardar(
-                              'Gravar e Digitar Outro',
+                              'Confirmar',
                               _guardarEOutro,
+                              cor: _verde,
                             ),
                           if (_aplicacoes.isNotEmpty) _listaAplicacoes(),
                         ],
                       ),
                     ),
                   ),
-                  // com o teclado aberto o Encerrar some (fica só lá embaixo)
-                  if (!tecladoAberto)
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: SizedBox(
-                        height: 46,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _verde,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: _verde.withValues(
-                              alpha: 0.35,
-                            ),
-                            disabledForegroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          // sempre ativo: faltando campo, marca em vermelho
-                          onPressed: _confirmar,
-                          child: const Text(
-                            'Gravar e Encerrar',
-                            style: TextStyle(fontSize: 14, color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),

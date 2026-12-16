@@ -1080,6 +1080,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     if (!mounted || bd == null || fazenda == null) return;
     final minha = ++_conferencia;
     final data = nova ?? _data;
+    // saiu do dia de folga liberado ("Registrar Resumo") sem finalizar: a
+    // liberação acaba — voltando a ele, o aviso de folga aparece de novo
+    final liberada = _folgaLiberada;
+    if (liberada != null && !DateUtils.isSameDay(liberada, data)) {
+      _folgaLiberada = null;
+    }
     setState(() {
       _conferindoDia = true;
       _diaPendente = false;

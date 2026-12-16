@@ -1913,7 +1913,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             Row(
               children: [
                 botao(ctx, 'Continuar', 'continuar'),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
+                botao(ctx, 'Outra Data', 'data'),
+                const SizedBox(width: 6),
                 botao(ctx, 'Sair', 'sair', destaque: true),
               ],
             ),

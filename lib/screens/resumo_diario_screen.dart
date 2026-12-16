@@ -1234,10 +1234,39 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     }
   }
 
+  /// Dia de folga da data da tela: o modal com as opções e o que cada uma
+  /// faz (mesmo jeito do resumo já gravado).
+  Future<void> _opcoesDiaFolga() async {
+    final escolha = await _avisoDiaRegistrado(_data, folga: true);
+    if (!mounted) return;
+    if (escolha == 'registrar') {
+      // errou a folga: libera o dia para o resumo (ao gravar, a Folga vira
+      // o Resumo no servidor)
+      setState(() => _folgaLiberada = _data);
+      await _conferirDiaAnterior();
+    } else if (escolha == 'data') {
+      // fechou o calendário sem escolher: as opções voltam
+      final conferenciaAntes = _conferencia;
+      await _escolherDataInicial();
+      if (mounted && _conferencia == conferenciaAntes) {
+        await _opcoesDiaFolga();
+      }
+    } else {
+      // Sair (ou o voltar do Android): lista de fazendas (várias) ou menu
+      _sairParaFazendasOuMenu();
+    }
+  }
+
+  /// Dia de folga que o usuário escolheu trocar por um Resumo ("Registrar
+  /// Resumo"): a conferência trata esse dia como livre e a gravação manda
+  /// substituir a Folga. Limpo ao sair do resumo ou trocar de fazenda.
+  DateTime? _folgaLiberada;
+
   /// "O dia ... já tem o resumo registrado. Selecione uma opção.": Alterar
   /// Resumo, Outra Data ou Sair (Sair em evidência, btn-primary). Devolve
-  /// 'alterar', 'data' ou 'sair'.
-  Future<String> _avisoDiaRegistrado(DateTime dia) async {
+  /// 'alterar', 'data' ou 'sair'. Com [folga]: "O dia ... já foi registrado
+  /// como Folga." e o primeiro botão é "Registrar Resumo" ('registrar').
+  Future<String> _avisoDiaRegistrado(DateTime dia, {bool folga = false}) async {
     FocusManager.instance.primaryFocus?.unfocus();
     // os três lado a lado, do mesmo tamanho: Alterar Resumo e Outra Data em
     // cinza (btn-default), Sair em azul (btn-primary, em evidência)

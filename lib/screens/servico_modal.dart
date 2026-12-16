@@ -445,6 +445,10 @@ class _ServicoModalState extends State<ServicoModal> {
                 FocusManager.instance.primaryFocus?.unfocus();
                 _fecharListas();
                 setState(() => _andamento = _andamentos[i].$1);
+                // tocar no andamento já confirma o serviço (não há mais o
+                // botão "Confirmar Serviço"); faltando campo, marca em
+                // vermelho
+                _confirmar();
               },
               child: Container(
                 height: 96,

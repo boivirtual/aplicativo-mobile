@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 
-import '../utils/app_alert.dart';
 import '../utils/rolar_ate_foco.dart';
 import '../widgets/campo_da_vez_widget.dart';
 import '../widgets/campo_topo_widget.dart';
@@ -249,14 +248,6 @@ class _RemedioModalState extends State<RemedioModal> {
   }
 
   int get _qtde => int.tryParse(_qtdeController.text.trim()) ?? 0;
-
-  /// Algum campo do grupo Remédio(s) começado.
-  bool get _remedioComecado =>
-      _tipo != null ||
-      _produtoController.text.trim().isNotEmpty ||
-      _sintomasMarcados.isNotEmpty ||
-      _doseController.text.trim().isNotEmpty ||
-      _unidade != null;
 
   /// Guarda na lista o remédio da tela, com a categoria e a qtde da hora.
   void _guardarRemedio() {

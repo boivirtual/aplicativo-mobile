@@ -1301,16 +1301,14 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// já foi registrado como Folga." e o primeiro é "Registrar Resumo"
   /// ('registrar').
   Future<String> _avisoDiaRegistrado(DateTime dia, {bool folga = false}) async {
-    final escolha = await _modalVermelho(
-      _mensagemDiaRegistrado(folga ? 'F' : 'R', dia),
-      [
-        folga
-            ? ('Registrar Resumo', 'registrar')
-            : ('Alterar Resumo', 'alterar'),
-        ('Outra Data', 'data'),
-        ('Sair', 'sair'),
-      ],
-    );
+    final escolha =
+        await _modalVermelho(_mensagemDiaRegistrado(folga ? 'F' : 'R', dia), [
+          folga
+              ? ('Registrar Resumo', 'registrar')
+              : ('Alterar Resumo', 'alterar'),
+          ('Outra Data', 'data'),
+          ('Sair', 'sair'),
+        ]);
     return escolha ?? 'sair';
   }
 
@@ -1603,11 +1601,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Modal do dia sem resumo (vermelho, com o calendário depois da data):
   /// devolve 'resumo' (Registrar), 'folga' (Dia de Folga), 'data'
   /// (calendário), 'sair' ou null (voltar do Android).
-  Future<String?> _avisoDiaSemResumo(String mensagem) => _modalVermelho(
-    mensagem,
-    const [('Registrar', 'resumo'), ('Dia de Folga', 'folga'), ('Sair', 'sair')],
-    calendario: true,
-  );
+  Future<String?> _avisoDiaSemResumo(String mensagem) =>
+      _modalVermelho(mensagem, const [
+        ('Registrar', 'resumo'),
+        ('Dia de Folga', 'folga'),
+        ('Sair', 'sair'),
+      ], calendario: true);
 
   /// Calendário da tela inicial: hoje ou uma data anterior (futura não
   /// pode); a cada data escolhida, confere o dia anterior a ela. [inicial]:

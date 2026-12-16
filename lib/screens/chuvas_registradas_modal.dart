@@ -258,8 +258,7 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
               for (var m = 1; m <= 12; m++)
                 Builder(
                   builder: (_) {
-                    final futuro =
-                        _anoEscolha == _hoje.year && m > _hoje.month;
+                    final futuro = _anoEscolha == _hoje.year && m > _hoje.month;
                     final escolhido = _anoEscolha == _ano && m == _mes;
                     return InkWell(
                       borderRadius: BorderRadius.circular(8),
@@ -352,9 +351,7 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
                     style: valor.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Expanded(
-                  child: Text(_semana[data.weekday - 1], style: valor),
-                ),
+                Expanded(child: Text(_semana[data.weekday - 1], style: valor)),
                 // feito sem internet, ainda não foi para o servidor
                 if (pendente)
                   const Padding(
@@ -374,8 +371,8 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
                   ),
                 ),
                 if (widget.podeCorrigir)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 6),
                     child: Icon(
                       Icons.edit,
                       size: 16,
@@ -403,10 +400,7 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
             padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
             child: Row(
               children: [
-                const SizedBox(
-                  width: 92,
-                  child: Text('Dia', style: cabecalho),
-                ),
+                const SizedBox(width: 92, child: Text('Dia', style: cabecalho)),
                 const Expanded(child: Text('Dia da semana', style: cabecalho)),
                 const SizedBox(
                   width: 52,

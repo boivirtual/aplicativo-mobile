@@ -1585,7 +1585,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         // modal mais largo que o padrão, para os três links caberem numa
         // linha só
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        // mesma largura dos outros modais do início do Resumo
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: texto, size: 30),

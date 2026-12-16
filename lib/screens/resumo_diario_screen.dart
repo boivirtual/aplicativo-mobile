@@ -1072,9 +1072,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// aberto: segura o modal "Atenção!", que senão abriria por cima dele.
   bool _avisoDataAberto = false;
 
-  /// Confere a data da tela. Com [nova] (data escolhida no calendário),
-  /// confere ela antes de aceitar: dia que já tem resumo ou folga avisa e
-  /// não troca a data.
+  /// Confere a data da tela. Com [nova] (data escolhida no calendário), ela
+  /// já vai para a tela e é conferida: dia que já tem resumo ou folga
+  /// avisa (Alterar/Registrar Resumo, Outra Data ou Sair).
   /// [avisar] false: confere sem abrir o modal do dia já registrado (ex.:
   /// voltando da escolha "Outra Data").
   Future<void> _conferirDiaAnterior({

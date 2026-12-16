@@ -623,6 +623,14 @@ class _PedidoModalState extends State<PedidoModal> {
             _urgencia = u.$1;
             _tipoAberto = false;
           });
+          // tocar na urgência já confirma o pedido (não há mais o botão
+          // "Confirmar Pedido"); faltando campo, marca em vermelho. "Outro"
+          // ainda pede a descrição: confirma no botão que aparece embaixo
+          // dela (ou aqui mesmo, se ela já estiver preenchida)
+          if (u.$1 != 'Outro' ||
+              _urgenciaOutroController.text.trim().isNotEmpty) {
+            _confirmar();
+          }
         },
         child: Container(
           height: 60,

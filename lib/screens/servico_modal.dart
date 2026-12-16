@@ -156,8 +156,8 @@ class _ServicoModalState extends State<ServicoModal> {
     });
   }
 
-  /// Pastos da fazenda (do Mapa de Gado guardado no aparelho), na ordem do
-  /// Tabuleiro.
+  /// Pastos da fazenda (do Mapa de Gado guardado no aparelho), em ordem
+  /// alfabética.
   Future<void> _carregarPastos() async {
     final pastos = await MapaGadoDao.instance.pastos(
       widget.bd,
@@ -167,15 +167,16 @@ class _ServicoModalState extends State<ServicoModal> {
     if (!mounted) return;
     // sem os pastos de Entrada e Saída (não são pastos de verdade)
     setState(
-      () => _pastos = [
-        for (final p in pastos)
-          if (p.modulo != MapaTabuleiroCalculo.moduloEntradaSaida)
-            MapEntry(p.id, p.descricao),
-      ]
-        // em ordem alfabética do nome (pedido do George, 2026-12-16)
-        ..sort(
-          (a, b) => a.value.toUpperCase().compareTo(b.value.toUpperCase()),
-        ),
+      () => _pastos =
+          [
+              for (final p in pastos)
+                if (p.modulo != MapaTabuleiroCalculo.moduloEntradaSaida)
+                  MapEntry(p.id, p.descricao),
+            ]
+            // em ordem alfabética do nome (pedido do George, 2026-12-16)
+            ..sort(
+              (a, b) => a.value.toUpperCase().compareTo(b.value.toUpperCase()),
+            ),
     );
   }
 

@@ -288,7 +288,7 @@ class _RemedioModalState extends State<RemedioModal> {
     _unidade = null;
   }
 
-  /// "Gravar e Digitar Outro": guarda o remédio, limpa só o grupo Remédio(s)
+  /// "Confirmar": guarda o remédio, limpa só o grupo Remédio(s)
   /// (a categoria e a qtde ficam) e destaca a Categoria Animal. Faltando
   /// campo, só marca os vazios em vermelho.
   void _guardarEOutro() {

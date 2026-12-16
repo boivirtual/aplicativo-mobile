@@ -96,13 +96,17 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
   bool _alterando = false;
 
   /// Cancelar da correção: a tela volta como no início (hoje, sem volume).
-  void _cancelarAlteracao() {
+  /// Com [voltarAoModal], as "Chuvas Registradas" abrem de novo no mês do
+  /// dia que estava sendo corrigido.
+  void _cancelarAlteracao({bool voltarAoModal = false}) {
+    final mes = _dataSelecionada;
     FocusManager.instance.primaryFocus?.unfocus();
     _volumeController.clear();
     setState(() {
       _alterando = false;
       _dataSelecionada = DateTime.now();
     });
+    if (voltarAoModal) _abrirChuvasRegistradas(mes: mes);
   }
 
   int _anoGrafico = DateTime.now().year;
@@ -361,6 +365,7 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
       // comum é registrar o dia atual, seguido) ficava preso na última
       // data escolhida.
       final alterou = _alterando;
+      final diaAlterado = _dataSelecionada;
       setState(() {
         _dataSelecionada = DateTime.now();
         _alterando = false;
@@ -373,6 +378,12 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
             ? 'Volume alterado com sucesso.'
             : 'Volume registrado com sucesso.',
       );
+      // alteração: volta para as "Chuvas Registradas", no mês do dia alterado
+      if (alterou) {
+        if (mounted) setState(() => _salvando = false);
+        if (mounted) await _abrirChuvasRegistradas(mes: diaAlterado);
+        return;
+      }
       // vinda do Resumo Diário: volta para ele
       if (mounted) widget.aoRegistrar?.call();
     } finally {
@@ -561,31 +572,47 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
               const SizedBox(width: 10),
               Expanded(
                 flex: 1,
-                child: MolduraFoco(
-                  child: Container(
-                    height: 80,
-                    decoration: _decoracaoInputBranco,
-                    child: TextField(
-                      controller: _volumeController,
-                      focusNode: _volumeFocus,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                      ],
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Volume (mm)',
-                        labelStyle: TextStyle(fontSize: 14, color: Colors.grey),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 15,
+                // corrigindo: borda vermelha por cima do campo (sempre a mesma
+                // moldura, só muda a cor — senão o campo é recriado e o cursor
+                // some)
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: _alterando ? Colors.red : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                  child: MolduraFoco(
+                    child: Container(
+                      height: 80,
+                      decoration: _decoracaoInputBranco,
+                      child: TextField(
+                        controller: _volumeController,
+                        focusNode: _volumeFocus,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                        ],
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Volume (mm)',
+                          labelStyle: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 15,
+                          ),
                         ),
                       ),
                     ),
@@ -596,7 +623,7 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
           ),
           const SizedBox(height: 14),
           // corrigindo um dia (vindo das Chuvas Registradas): Alterar e,
-          // do lado, Cancelar (volta a tela como no início)
+          // do lado, Cancelar (desfaz e volta às Chuvas Registradas)
           Row(
             children: [
               Expanded(
@@ -645,7 +672,9 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      onPressed: _salvando ? null : _cancelarAlteracao,
+                      onPressed: _salvando
+                          ? null
+                          : () => _cancelarAlteracao(voltarAoModal: true),
                       child: const Text(
                         'Cancelar',
                         style: TextStyle(
@@ -664,7 +693,7 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
           // dias e volumes registrados, mês a mês (do aparelho, offline)
           Center(
             child: TextButton.icon(
-              onPressed: _abrirChuvasRegistradas,
+              onPressed: () => _abrirChuvasRegistradas(),
               icon: const Icon(
                 Icons.calendar_month,
                 size: 18,
@@ -690,7 +719,7 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
   /// (grava no aparelho e sobe quando tiver internet; o aviso "Já existe
   /// volume cadastrado..." confirma a troca). Vindo do Resumo Diário a data
   /// é fixa: o modal só mostra.
-  Future<void> _abrirChuvasRegistradas() async {
+  Future<void> _abrirChuvasRegistradas({DateTime? mes}) async {
     final fazenda = fazendaSelecionada;
     if (fazenda == null || _bd == null) return;
     FocusManager.instance.primaryFocus?.unfocus();
@@ -701,7 +730,7 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
         bd: _bd!,
         fazendaId: fazenda,
         nomeFazenda: _nomeFazendaSelecionada,
-        mesInicial: _dataSelecionada,
+        mesInicial: mes ?? _dataSelecionada,
         podeCorrigir: widget.aoRegistrar == null,
       ),
     );
@@ -714,12 +743,8 @@ class _ChuvaScreenState extends State<ChuvaScreen> {
           ? v.toStringAsFixed(0)
           : v.toStringAsFixed(1).replaceAll('.', ',');
     });
-    // volume selecionado e o teclado aberto: é só digitar o certo e Gravar
-    _volumeFocus.requestFocus();
-    _volumeController.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: _volumeController.text.length,
-    );
+    // sem abrir o teclado nem selecionar o valor (ficava com o fundo
+    // cinza): a borda vermelha mostra o campo; tocou nele, digita
   }
 
   /// Resumo do mês/ano — parte do mesmo card cinza de "Registrar

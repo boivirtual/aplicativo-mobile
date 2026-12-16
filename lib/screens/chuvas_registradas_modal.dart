@@ -292,7 +292,8 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
     );
   }
 
-  /// Lista do mês: Dia | Dia da semana | mm, e o total embaixo.
+  /// Lista do mês: Data (com o dia da semana) | mm, e o total embaixo;
+  /// só os registros rolam.
   Widget _lista() {
     final linhas = _linhas;
     if (linhas == null) {
@@ -343,17 +344,15 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
             child: Row(
               children: [
-                SizedBox(
-                  width: 104,
-                  child: Text(
-                    '${_doisDigitos(data.day)}/${_doisDigitos(data.month)}/'
-                    '${data.year}',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: valor.copyWith(fontWeight: FontWeight.bold),
-                  ),
+                Text(
+                  '${_doisDigitos(data.day)}/${_doisDigitos(data.month)}/'
+                  '${data.year}',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: valor.copyWith(fontWeight: FontWeight.bold),
                 ),
-                // dia da semana menor, para a data caber numa linha
+                // dia da semana menor e afastado da data
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     _semana[data.weekday - 1],
@@ -413,11 +412,7 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
             padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
             child: Row(
               children: [
-                const SizedBox(
-                  width: 104,
-                  child: Text('Dia', style: cabecalho),
-                ),
-                const Expanded(child: Text('Dia da semana', style: cabecalho)),
+                const Expanded(child: Text('Data', style: cabecalho)),
                 const SizedBox(
                   width: 52,
                   child: Text(
@@ -431,7 +426,16 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
             ),
           ),
           Divider(height: 1, color: Colors.grey[300]),
-          ...itens,
+          // só os registros rolam: o cabeçalho (acima) e o total (abaixo)
+          // ficam parados
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: itens,
+              ),
+            ),
+          ),
           Container(
             padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
             decoration: const BoxDecoration(
@@ -495,7 +499,8 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
               color: Colors.grey[200],
               borderRadius: BorderRadius.circular(12),
             ),
-            child: SingleChildScrollView(
+            // título, fazenda e mês parados; só a lista rola (ver _lista)
+            child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -517,7 +522,11 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
                   const SizedBox(height: 6),
                   _navegacao(),
                   const SizedBox(height: 6),
-                  if (_escolhendo) _escolhaMesAno() else _lista(),
+                  Flexible(
+                    child: _escolhendo
+                        ? SingleChildScrollView(child: _escolhaMesAno())
+                        : _lista(),
+                  ),
                 ],
               ),
             ),

@@ -1943,8 +1943,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       await _abrirSecao1();
     } else if (escolha == 'data') {
       // Outra Data: calendário; o dia escolhido é conferido como sempre.
-      // Fechou sem escolher: o "Atenção!" abre de novo sozinho.
+      // Fechou sem escolher (Cancelar): o "Atenção!" abre de novo.
+      final conferenciaAntes = _conferencia;
       await _escolherDataInicial();
+      if (mounted && _conferencia == conferenciaAntes) {
+        await _confirmarAtualizacao();
+      }
     } else {
       // Sair: várias fazendas, volta para a lista; uma só, vai para o menu
       _sairParaFazendasOuMenu();

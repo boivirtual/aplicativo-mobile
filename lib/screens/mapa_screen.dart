@@ -602,16 +602,10 @@ class _MapaScreenState extends State<MapaScreen> with WidgetsBindingObserver {
               // Antes de escolher: o select. Depois: tarja azul com a
               // fazenda e o total (mesmo visual da tarja da Pesagem) e o
               // ícone de edição para trocar de fazenda.
-              if (fazendaSelecionada == null)
-                CabecalhoFazendaWidget(
-                  fazendaSelecionada: fazendaSelecionada,
-                  fazendasCarregadas: fazendasCarregadas,
-                  onChanged: _selecionarFazenda,
-                  mostrarIcone: false,
-                  textoVazio: 'Selecione uma Fazenda',
-                )
-              else
-                _tarjaPuxavel(),
+              // (antes de escolher: "Olá ...! Selecione uma Fazenda!" e as
+              // fazendas em botões, igual ao Resumo Diário — ver
+              // _buildConteudo)
+              if (fazendaSelecionada != null) _tarjaPuxavel(),
               // Atualizando por baixo de um mapa que já está na tela (cache):
               // aviso discreto, sem cobrir o mapa. Sem nada na tela, o
               // "Aguarde" grande aparece no centro (ver _buildConteudo).

@@ -1926,6 +1926,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     if (!mounted) return;
     if (escolha == 'continuar') {
       await _abrirSecao1();
+    } else if (escolha == 'data') {
+      // Outra Data: calendário; o dia escolhido é conferido como sempre.
+      // Fechou sem escolher: o "Atenção!" abre de novo sozinho.
+      await _escolherDataInicial();
     } else {
       // Sair: várias fazendas, volta para a lista; uma só, vai para o menu
       _sairParaFazendasOuMenu();

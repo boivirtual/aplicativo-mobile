@@ -880,7 +880,10 @@ class _PedidoModalState extends State<PedidoModal> {
   /// Borda vermelha (obrigatório vazio depois do Confirmar) ou a azul do
   /// campo da vez.
   Widget _daVez(String campo, Widget filho) {
-    if (_marcarFaltando && _faltando.contains(campo)) {
+    // incluindo, a urgência nunca fica vermelha: tocar nela é o que confirma
+    // (desmarcada porque faltou outro campo, não é ela que falta)
+    final semVermelho = campo == 'urgencia' && _editando == null;
+    if (_marcarFaltando && !semVermelho && _faltando.contains(campo)) {
       return DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(

@@ -1768,7 +1768,15 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         ),
       )
     else if (_tipoNoDiaTela == 'F')
-      _avisoTelaInicial(_mensagemDiaRegistrado('F', _data))
+      // folga: as opções (Registrar Resumo, Outra Data, Sair) ficam a um
+      // toque, se o modal foi fechado
+      _avisoTelaInicial(
+        _mensagemDiaRegistrado('F', _data),
+        acao: TextButton(
+          onPressed: _opcoesDiaFolga,
+          child: const Text('Selecione uma opção'),
+        ),
+      )
     else if (_tipoNoDiaTela == 'R')
       // resumo já gravado: as opções (Alterar Resumo, Outra Data, Sair)
       // ficam a um toque, se o modal foi fechado

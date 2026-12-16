@@ -4057,6 +4057,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       dados,
       // Alterar Resumo: grava por cima do resumo do dia
       alterar: _alterando,
+      // "Registrar Resumo" num dia de folga: a Folga vira este Resumo
+      substituirFolga: _folgaLiberada != null && _folgaLiberada == dia,
     );
     if (!mounted) return;
     setState(() => _gravandoResumo = false);

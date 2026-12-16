@@ -1171,12 +1171,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       } else if (escolha == 'data') {
         // Outra Data: abre o calendário na hora (antes conferia a data da
         // tela primeiro, e o aviso dela — ex.: dia sem resumo — abria no
-        // lugar do calendário). Fechou sem escolher: a data da tela é
-        // conferida de novo e o aviso dela volta.
+        // lugar do calendário). Fechou sem escolher (Cancelar): volta este
+        // mesmo aviso de resumo registrado, com as opções.
         final conferenciaAntes = _conferencia;
         await _escolherDataInicial(inicial: nova);
         if (mounted && _conferencia == conferenciaAntes) {
-          await _conferirDiaAnterior();
+          await _conferirDiaAnterior(nova: nova);
         }
       } else {
         // Sair (ou o voltar do Android): lista de fazendas (várias) ou menu

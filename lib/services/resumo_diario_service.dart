@@ -286,6 +286,7 @@ class ResumoDiarioService {
     DateTime dia,
     Map<String, dynamic> resumo, {
     bool alterar = false,
+    bool substituirFolga = false,
   }) async {
     try {
       final response = await http

@@ -1971,6 +1971,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     setState(() {
       _fazenda = id;
       _data = _hoje();
+      _folgaLiberada = null;
     });
     await _conferirDiaAnterior();
   }

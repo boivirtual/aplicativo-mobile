@@ -381,9 +381,31 @@ class _PedidoModalState extends State<PedidoModal> {
     });
   }
 
-  /// Excluir um pedido da lista (pergunta antes).
+  /// Excluir um pedido da lista (pergunta antes). Pedido que já foi enviado
+  /// para o Trello (tem link gravado na web) não pode ser excluído.
   Future<void> _excluir(int n) async {
     FocusManager.instance.primaryFocus?.unfocus();
+    if (_pedidos[n]['trello'] == true) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text(
+            'Excluir Pedido',
+            style: TextStyle(fontSize: 17, color: _azulTitulo),
+          ),
+          content: Text(
+            'O Pedido ${n + 1} já foi enviado para o Trello e não pode ser excluído.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

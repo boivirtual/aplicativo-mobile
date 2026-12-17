@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:uuid/uuid.dart';
 
 import '../services/resumo_diario_service.dart';
 import '../utils/rolar_ate_foco.dart';

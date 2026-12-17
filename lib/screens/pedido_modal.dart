@@ -327,9 +327,17 @@ class _PedidoModalState extends State<PedidoModal> {
           'urgencia_descricao': _urgenciaOutroController.text.trim(),
       };
       if (_editando != null) {
+        // edição: mantém o código único do pedido e a marca de "já está no
+        // Trello" (o link gravado na web aponta para esse código)
+        final original = _pedidos[_editando!];
+        pedido['uuid'] = original['uuid'] ?? const Uuid().v4();
+        if (original['trello'] == true) pedido['trello'] = true;
         _pedidos[_editando!] = pedido;
         _editando = null;
       } else {
+        // código único do pedido: liga o pedido ao link do Trello gravado na
+        // tela web Solicitações (tbl_solicitacao_trello)
+        pedido['uuid'] = const Uuid().v4();
         _pedidos.add(pedido);
       }
       _limpar();

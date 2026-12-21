@@ -361,98 +361,108 @@ class _MisturaModalState extends State<MisturaModal> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                    child: Text(
-                      _editando == null
-                          ? 'Mistura(s)'
-                          : 'Mistura ${_editando! + 1} — editando',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                    ),
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      controller: _rolagem,
-                      padding: EdgeInsets.fromLTRB(
-                        12,
-                        4,
-                        12,
-                        tecladoAberto ? 160 : 12,
+            // folga em cima e à direita: o (x) fica inteiro dentro da área
+            // que aceita toque (antes só um quarto dele respondia)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, right: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                      child: Text(
+                        _editando == null
+                            ? 'Mistura(s)'
+                            : 'Mistura ${_editando! + 1} — editando',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          color: _azulTitulo,
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_carregando)
-                            const Padding(
-                              padding: EdgeInsets.all(16),
-                              child: Center(child: CircularProgressIndicator()),
-                            )
-                          else if (_produtos.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: Text(
-                                _erroProdutos
-                                    ? 'Não foi possível buscar os produtos da '
-                                          'Nutrição. Verifique a internet, feche '
-                                          'e abra o modal de novo.'
-                                    : 'Nenhum produto da Modalidade Nutrição '
-                                          'ativo no cadastro de produtos.',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: _corRotulo,
+                    ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        controller: _rolagem,
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          4,
+                          12,
+                          tecladoAberto ? 160 : 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (_carregando)
+                              const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
                                 ),
-                              ),
-                            )
-                          else ...[
-                            for (final p in _produtos) _linhaProduto(p),
-                            const SizedBox(height: 6),
-                            if (_editando == null)
-                              _botao('Confirmar Mistura', _concluir)
-                            else
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _botao(
-                                      'Confirmar Edição',
-                                      _concluir,
-                                      cor: _azulBotao,
-                                    ),
+                              )
+                            else if (_produtos.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Text(
+                                  _erroProdutos
+                                      ? 'Não foi possível buscar os produtos da '
+                                            'Nutrição. Verifique a internet, feche '
+                                            'e abra o modal de novo.'
+                                      : 'Nenhum produto da Modalidade Nutrição '
+                                            'ativo no cadastro de produtos.',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: _corRotulo,
                                   ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: _botao(
-                                      'Cancelar',
-                                      _cancelarEdicao,
-                                      cor: const Color(0xFFE9ECEF),
-                                      corTexto: const Color(0xFF333333),
+                                ),
+                              )
+                            else ...[
+                              for (final p in _produtos) _linhaProduto(p),
+                              const SizedBox(height: 6),
+                              if (_editando == null)
+                                _botao('Confirmar Mistura', _concluir)
+                              else
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _botao(
+                                        'Confirmar Edição',
+                                        _concluir,
+                                        cor: _azulBotao,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            if (_misturas.isNotEmpty) _listaMisturas(),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _botao(
+                                        'Cancelar',
+                                        _cancelarEdicao,
+                                        cor: const Color(0xFFE9ECEF),
+                                        corTexto: const Color(0xFF333333),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              if (_misturas.isNotEmpty) _listaMisturas(),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             // (x) no canto: fecha; as misturas da lista valem do jeito que
             // estão (só as quantidades ainda não concluídas se perdem)
             Positioned(
-              top: -10,
-              right: -10,
+              top: 0,
+              right: 0,
               child: Material(
                 color: _azulTitulo,
                 shape: const CircleBorder(

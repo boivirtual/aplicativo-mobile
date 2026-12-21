@@ -1073,124 +1073,132 @@ class _ServicoModalState extends State<ServicoModal> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                    child: Text(
-                      widget.pendente != null
-                          ? 'Serviço Pendente'
-                          : _editando == null
-                          ? 'Serviço(s)'
-                          : 'Serviço ${_editando! + 1} — editando',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                    ),
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      controller: _rolagem,
-                      padding: EdgeInsets.fromLTRB(
-                        12,
-                        4,
-                        12,
-                        tecladoAberto ? 160 : 12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _daVez('tipo', _selectTipo()),
-                          // o que precisa ser feito (Pasto, Bebedouro, Cerca)
-                          // e os pastos (ver [_tiposComPasto])
-                          if (_acoes.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            // nunca é o campo da vez; só fica vermelho
-                            _daVez('acoes', _opcoesPasto()),
-                          ],
-                          // o resto da tela aparece por etapas: depois do Tipo
-                          // e, no Pasto, Bebedouro e Cerca, depois de marcar o
-                          // que precisa ser feito
-                          if (_mostrarResto) ...[
-                            // Máquina (manutenção): qual máquina
-                            if (_comMaquina) ...[
-                              const SizedBox(height: 12),
-                              _daVez('maquina', _selectMaquina()),
-                            ],
-                            // Pasto + Limpeza: tipo de limpeza, antes dos pastos
-                            if (_comTipoLimpeza) ...[
-                              const SizedBox(height: 12),
-                              _daVez('limpeza', _selectTipoLimpeza()),
-                            ],
-                            if (_comPastos) ...[
-                              const SizedBox(height: 12),
-                              _daVez('pastos', _selectPastos()),
-                            ],
-                            const SizedBox(height: 12),
-                            _daVez(
-                              'descricao',
-                              CampoTextoTopo(
-                                rotulo:
-                                    'Descreva o que precisa ser feito e a urgência',
-                                corRotulo: _corRotulo,
-                                controller: _descricaoController,
-                                focusNode: _descricaoFoco,
-                                altura: null,
-                                linhas: 3,
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            // nunca é o campo da vez; só fica vermelho
-                            // tocar em Feito / Em andamento / Será feito
-                            // confirma o serviço novo (na edição, só escolhe)
-                            _daVez('andamento', _opcoesAndamento()),
-                            // editando um da lista: Confirmar Edição e
-                            // Cancelar, como antes (o andamento só escolhe)
-                            if (_editando != null) ...[
-                              const SizedBox(height: 14),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _botao(
-                                      'Confirmar Edição',
-                                      _confirmar,
-                                      cor: _azulBotao,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: _botao(
-                                      'Cancelar',
-                                      _cancelarEdicao,
-                                      cor: const Color(0xFFE9ECEF),
-                                      corTexto: const Color(0xFF333333),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                          if (_servicos.isNotEmpty) _listaServicos(),
-                        ],
+            // folga em cima e à direita: o (x) fica inteiro dentro da área
+            // que aceita toque (antes só um quarto dele respondia)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, right: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                      child: Text(
+                        widget.pendente != null
+                            ? 'Serviço Pendente'
+                            : _editando == null
+                            ? 'Serviço(s)'
+                            : 'Serviço ${_editando! + 1} — editando',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          color: _azulTitulo,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    Flexible(
+                      child: SingleChildScrollView(
+                        controller: _rolagem,
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          4,
+                          12,
+                          tecladoAberto ? 160 : 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _daVez('tipo', _selectTipo()),
+                            // o que precisa ser feito (Pasto, Bebedouro, Cerca)
+                            // e os pastos (ver [_tiposComPasto])
+                            if (_acoes.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              // nunca é o campo da vez; só fica vermelho
+                              _daVez('acoes', _opcoesPasto()),
+                            ],
+                            // o resto da tela aparece por etapas: depois do Tipo
+                            // e, no Pasto, Bebedouro e Cerca, depois de marcar o
+                            // que precisa ser feito
+                            if (_mostrarResto) ...[
+                              // Máquina (manutenção): qual máquina
+                              if (_comMaquina) ...[
+                                const SizedBox(height: 12),
+                                _daVez('maquina', _selectMaquina()),
+                              ],
+                              // Pasto + Limpeza: tipo de limpeza, antes dos pastos
+                              if (_comTipoLimpeza) ...[
+                                const SizedBox(height: 12),
+                                _daVez('limpeza', _selectTipoLimpeza()),
+                              ],
+                              if (_comPastos) ...[
+                                const SizedBox(height: 12),
+                                _daVez('pastos', _selectPastos()),
+                              ],
+                              const SizedBox(height: 12),
+                              _daVez(
+                                'descricao',
+                                CampoTextoTopo(
+                                  rotulo:
+                                      'Descreva o que precisa ser feito e a urgência',
+                                  corRotulo: _corRotulo,
+                                  controller: _descricaoController,
+                                  focusNode: _descricaoFoco,
+                                  altura: null,
+                                  linhas: 3,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              // nunca é o campo da vez; só fica vermelho
+                              // tocar em Feito / Em andamento / Será feito
+                              // confirma o serviço novo (na edição, só escolhe)
+                              _daVez('andamento', _opcoesAndamento()),
+                              // editando um da lista: Confirmar Edição e
+                              // Cancelar, como antes (o andamento só escolhe)
+                              if (_editando != null) ...[
+                                const SizedBox(height: 14),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _botao(
+                                        'Confirmar Edição',
+                                        _confirmar,
+                                        cor: _azulBotao,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _botao(
+                                        'Cancelar',
+                                        _cancelarEdicao,
+                                        cor: const Color(0xFFE9ECEF),
+                                        corTexto: const Color(0xFF333333),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                            if (_servicos.isNotEmpty) _listaServicos(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             // (x) no canto: fecha; os serviços da lista valem do jeito que
             // estão (só o que está nos campos e não foi confirmado se perde)
             Positioned(
-              top: -10,
-              right: -10,
+              top: 0,
+              right: 0,
               child: Material(
                 color: _azulTitulo,
                 shape: const CircleBorder(

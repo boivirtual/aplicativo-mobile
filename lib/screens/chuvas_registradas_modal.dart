@@ -494,47 +494,52 @@ class _ChuvasRegistradasModalState extends State<ChuvasRegistradasModal> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            // título, fazenda e mês parados; só a lista rola (ver _lista)
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Chuvas Registradas',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: _azul,
+          // folga em cima e à direita: o (x) fica inteiro dentro da área
+          // que aceita toque (antes só um quarto dele respondia)
+          Padding(
+            padding: const EdgeInsets.only(top: 10, right: 10),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              // título, fazenda e mês parados; só a lista rola (ver _lista)
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Chuvas Registradas',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: _azul,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.nomeFazenda,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                  ),
-                  const SizedBox(height: 6),
-                  _navegacao(),
-                  const SizedBox(height: 6),
-                  Flexible(
-                    child: _escolhendo
-                        ? SingleChildScrollView(child: _escolhaMesAno())
-                        : _lista(),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.nomeFazenda,
+                      style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                    ),
+                    const SizedBox(height: 6),
+                    _navegacao(),
+                    const SizedBox(height: 6),
+                    Flexible(
+                      child: _escolhendo
+                          ? SingleChildScrollView(child: _escolhaMesAno())
+                          : _lista(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           // (x) no canto: fecha sem mudar nada
           Positioned(
-            top: -10,
-            right: -10,
+            top: 0,
+            right: 0,
             child: Material(
               color: _azul,
               shape: const CircleBorder(

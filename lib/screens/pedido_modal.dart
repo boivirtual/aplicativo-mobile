@@ -955,161 +955,174 @@ class _PedidoModalState extends State<PedidoModal> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                    child: Text(
-                      _editando == null
-                          ? 'Pedido'
-                          : 'Pedido ${_editando! + 1} — editando',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                    ),
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      controller: _rolagem,
-                      padding: EdgeInsets.fromLTRB(
-                        12,
-                        4,
-                        12,
-                        tecladoAberto ? 160 : 12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _daVez('tipo', _selectTipo()),
-                          // Produto: só quando a Modalidade tem produto
-                          // cadastrado (senão o próximo é a Descrição)
-                          if (_comProduto) ...[
-                            const SizedBox(height: 12),
-                            _daVez('produto', _selectProduto()),
-                          ],
-                          // Descrição só sem Produto cadastrado na modalidade
-                          // (e no Serviço Externo e Outros); exemplos de
-                          // acordo com a modalidade
-                          if (_comDescricao) ...[
-                            const SizedBox(height: 12),
-                            _daVez(
-                              'descricao',
-                              CampoTextoTopo(
-                                rotulo: 'Descrição',
-                                corRotulo: _corRotulo,
-                                controller: _descricaoController,
-                                focusNode: _descricaoFoco,
-                                dica: exemplos.$1.isEmpty ? null : exemplos.$1,
-                                altura: null,
-                                linhas: 2,
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 12),
-                          // produto do cadastro: Quantidade (número inteiro)
-                          // menor e, na mesma linha, a apresentação dele
-                          if (_produtoDoCadastro)
-                            Row(
-                              children: [
-                                SizedBox(
-                                  width: 120,
-                                  child: _daVez(
-                                    'quantidade',
-                                    CampoTextoTopo(
-                                      rotulo: 'Quantidade',
-                                      corRotulo: _corRotulo,
-                                      controller: _qtdeController,
-                                      focusNode: _qtdeFoco,
-                                      dica: 'Ex: 10',
-                                      altura: 64,
-                                      keyboardType: TextInputType.number,
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter.digitsOnly,
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    _apresentacao,
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      color: _corRotulo,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            _daVez(
-                              'quantidade',
-                              CampoTextoTopo(
-                                rotulo: 'Quantidade',
-                                corRotulo: _corRotulo,
-                                controller: _qtdeController,
-                                focusNode: _qtdeFoco,
-                                dica: exemplos.$2.isEmpty ? null : exemplos.$2,
-                                altura: 64,
-                              ),
-                            ),
-                          const SizedBox(height: 12),
-                          // tocar na urgência confirma o pedido novo (na
-                          // edição, só escolhe)
-                          _opcoesUrgencia(),
-                          // pedido novo com "Outro": depois de descrever a
-                          // urgência, confirma aqui
-                          if (_editando == null && _urgencia == 'Outro') ...[
-                            const SizedBox(height: 14),
-                            _botao('Confirmar Pedido', _confirmar),
-                          ],
-                          // editando um da lista: Confirmar Edição e
-                          // Cancelar, como antes
-                          if (_editando != null) ...[
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _botao(
-                                    'Confirmar Edição',
-                                    _confirmar,
-                                    cor: _azulBotao,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _botao(
-                                    'Cancelar',
-                                    _cancelarEdicao,
-                                    cor: const Color(0xFFE9ECEF),
-                                    corTexto: const Color(0xFF333333),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                          const SizedBox(height: 4),
-                          if (_pedidos.isNotEmpty) _listaPedidos(),
-                        ],
+            // folga em cima e à direita: o (x) fica inteiro dentro da área
+            // que aceita toque (antes só um quarto dele respondia)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, right: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                      child: Text(
+                        _editando == null
+                            ? 'Pedido'
+                            : 'Pedido ${_editando! + 1} — editando',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          color: _azulTitulo,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    Flexible(
+                      child: SingleChildScrollView(
+                        controller: _rolagem,
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          4,
+                          12,
+                          tecladoAberto ? 160 : 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _daVez('tipo', _selectTipo()),
+                            // Produto: só quando a Modalidade tem produto
+                            // cadastrado (senão o próximo é a Descrição)
+                            if (_comProduto) ...[
+                              const SizedBox(height: 12),
+                              _daVez('produto', _selectProduto()),
+                            ],
+                            // Descrição só sem Produto cadastrado na modalidade
+                            // (e no Serviço Externo e Outros); exemplos de
+                            // acordo com a modalidade
+                            if (_comDescricao) ...[
+                              const SizedBox(height: 12),
+                              _daVez(
+                                'descricao',
+                                CampoTextoTopo(
+                                  rotulo: 'Descrição',
+                                  corRotulo: _corRotulo,
+                                  controller: _descricaoController,
+                                  focusNode: _descricaoFoco,
+                                  dica: exemplos.$1.isEmpty
+                                      ? null
+                                      : exemplos.$1,
+                                  altura: null,
+                                  linhas: 2,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            // produto do cadastro: Quantidade (número inteiro)
+                            // menor e, na mesma linha, a apresentação dele
+                            if (_produtoDoCadastro)
+                              Row(
+                                children: [
+                                  SizedBox(
+                                    width: 120,
+                                    child: _daVez(
+                                      'quantidade',
+                                      CampoTextoTopo(
+                                        rotulo: 'Quantidade',
+                                        corRotulo: _corRotulo,
+                                        controller: _qtdeController,
+                                        focusNode: _qtdeFoco,
+                                        dica: 'Ex: 10',
+                                        altura: 64,
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      _apresentacao,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: _corRotulo,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              _daVez(
+                                'quantidade',
+                                CampoTextoTopo(
+                                  rotulo: 'Quantidade',
+                                  corRotulo: _corRotulo,
+                                  controller: _qtdeController,
+                                  focusNode: _qtdeFoco,
+                                  dica: exemplos.$2.isEmpty
+                                      ? null
+                                      : exemplos.$2,
+                                  altura: 64,
+                                ),
+                              ),
+                            const SizedBox(height: 12),
+                            // tocar na urgência confirma o pedido novo (na
+                            // edição, só escolhe)
+                            _opcoesUrgencia(),
+                            // pedido novo com "Outro": depois de descrever a
+                            // urgência, confirma aqui
+                            if (_editando == null && _urgencia == 'Outro') ...[
+                              const SizedBox(height: 14),
+                              _botao('Confirmar Pedido', _confirmar),
+                            ],
+                            // editando um da lista: Confirmar Edição e
+                            // Cancelar, como antes
+                            if (_editando != null) ...[
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _botao(
+                                      'Confirmar Edição',
+                                      _confirmar,
+                                      cor: _azulBotao,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: _botao(
+                                      'Cancelar',
+                                      _cancelarEdicao,
+                                      cor: const Color(0xFFE9ECEF),
+                                      corTexto: const Color(0xFF333333),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(height: 4),
+                            if (_pedidos.isNotEmpty) _listaPedidos(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             // (x) no canto: fecha; os pedidos da lista valem do jeito que estão
             // (só o que está nos campos e não foi confirmado se perde)
             Positioned(
-              top: -10,
-              right: -10,
+              top: 0,
+              right: 0,
               child: Material(
                 color: _azulTitulo,
                 shape: const CircleBorder(

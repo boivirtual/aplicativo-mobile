@@ -466,115 +466,123 @@ class _ChegadaSaidaModalState extends State<ChegadaSaidaModal> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                    child: Text(
-                      _editando == null
-                          ? 'Chegada / Saída'
-                          : '${_nome(_editando!)} — editando',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                    ),
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      controller: _rolagem,
-                      padding: EdgeInsets.fromLTRB(
-                        12,
-                        4,
-                        12,
-                        tecladoAberto ? 160 : 12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // opções lado a lado: sem a borda do campo da vez
-                          _opcoesTipo(),
-                          // "De onde veio" (Chegada) / "Para onde foi" (Saída)
-                          if (_tipo != null) ...[
-                            const SizedBox(height: 12),
-                            _daVez(
-                              'local',
-                              CampoTextoTopo(
-                                rotulo: _rotuloLocal,
-                                corRotulo: _corRotulo,
-                                controller: _localController,
-                                focusNode: _localFoco,
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                              ),
-                            ),
-                          ],
-                          // Produtos e o Confirmar só depois de escolher
-                          // Chegada ou Saída
-                          if (_tipo != null) ...[
-                            const SizedBox(height: 12),
-                            _daVez(
-                              'produtos',
-                              CampoTextoTopo(
-                                rotulo: 'Produtos e Quantidades',
-                                corRotulo: _corRotulo,
-                                controller: _produtosController,
-                                focusNode: _produtosFoco,
-                                altura: null,
-                                linhas: 3,
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            if (_editando == null)
-                              // sempre ativo: faltando campo, marca em vermelho
-                              _botao(
-                                'Confirmar',
-                                _confirmar,
-                                chave: _chaveBotoes,
-                              )
-                            else
-                              Row(
-                                key: _chaveBotoes,
-                                children: [
-                                  Expanded(
-                                    child: _botao(
-                                      'Confirmar Edição',
-                                      _confirmar,
-                                      cor: _azulBotao,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: _botao(
-                                      'Cancelar',
-                                      _cancelarEdicao,
-                                      cor: const Color(0xFFE9ECEF),
-                                      corTexto: const Color(0xFF333333),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                          ],
-                          if (_movimentos.isNotEmpty) _listaMovimentos(),
-                        ],
+            // folga em cima e à direita: o (x) fica inteiro dentro da área
+            // que aceita toque (antes só um quarto dele respondia)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, right: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                      child: Text(
+                        _editando == null
+                            ? 'Chegada / Saída'
+                            : '${_nome(_editando!)} — editando',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          color: _azulTitulo,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    Flexible(
+                      child: SingleChildScrollView(
+                        controller: _rolagem,
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          4,
+                          12,
+                          tecladoAberto ? 160 : 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // opções lado a lado: sem a borda do campo da vez
+                            _opcoesTipo(),
+                            // "De onde veio" (Chegada) / "Para onde foi" (Saída)
+                            if (_tipo != null) ...[
+                              const SizedBox(height: 12),
+                              _daVez(
+                                'local',
+                                CampoTextoTopo(
+                                  rotulo: _rotuloLocal,
+                                  corRotulo: _corRotulo,
+                                  controller: _localController,
+                                  focusNode: _localFoco,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                ),
+                              ),
+                            ],
+                            // Produtos e o Confirmar só depois de escolher
+                            // Chegada ou Saída
+                            if (_tipo != null) ...[
+                              const SizedBox(height: 12),
+                              _daVez(
+                                'produtos',
+                                CampoTextoTopo(
+                                  rotulo: 'Produtos e Quantidades',
+                                  corRotulo: _corRotulo,
+                                  controller: _produtosController,
+                                  focusNode: _produtosFoco,
+                                  altura: null,
+                                  linhas: 3,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              if (_editando == null)
+                                // sempre ativo: faltando campo, marca em vermelho
+                                _botao(
+                                  'Confirmar',
+                                  _confirmar,
+                                  chave: _chaveBotoes,
+                                )
+                              else
+                                Row(
+                                  key: _chaveBotoes,
+                                  children: [
+                                    Expanded(
+                                      child: _botao(
+                                        'Confirmar Edição',
+                                        _confirmar,
+                                        cor: _azulBotao,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _botao(
+                                        'Cancelar',
+                                        _cancelarEdicao,
+                                        cor: const Color(0xFFE9ECEF),
+                                        corTexto: const Color(0xFF333333),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            ],
+                            if (_movimentos.isNotEmpty) _listaMovimentos(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             // (x) no canto: fecha; os lançamentos da lista valem do jeito que
             // estão (só o que está nos campos e não foi confirmado se perde)
             Positioned(
-              top: -10,
-              right: -10,
+              top: 0,
+              right: 0,
               child: Material(
                 color: _azulTitulo,
                 shape: const CircleBorder(

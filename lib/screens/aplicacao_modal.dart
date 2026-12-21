@@ -276,148 +276,154 @@ class _AplicacaoModalState extends State<AplicacaoModal> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                  child: Text(
-                    'Aplicação ${widget.numero}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                  ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    // teclado aberto: folga embaixo para o último campo
-                    // (ex.: Volume) subir acima do Confirmar
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      4,
-                      12,
-                      tecladoAberto ? 160 : 4,
+          // folga em cima e à direita: o (x) fica inteiro dentro da área
+          // que aceita toque (antes só um quarto dele respondia)
+          Padding(
+            padding: const EdgeInsets.only(top: 10, right: 10),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                    child: Text(
+                      'Aplicação ${widget.numero}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ..._select('tipo', 'Tipo', _tipo, _tipos, (v) {
-                          // outro tipo: o produto escolhido deixa de valer
-                          if (v != null && v != _tipo) {
-                            _produto = null;
-                            _produtoController.clear();
-                            _tipo = v;
-                          }
-                        }),
-                        const SizedBox(height: 8),
-                        // Vacina: select; Vermífugo e Carrapaticida: digitado
-                        if (_produtoDigitado)
-                          CampoTextoTopo(
-                            key: ValueKey(_tipo),
-                            rotulo: 'Nome do Produto',
-                            corRotulo: _corRotulo,
-                            controller: _produtoController,
-                            altura: _altura,
-                            dica: _exemploProduto[_tipo],
-                            textCapitalization: TextCapitalization.words,
-                          )
-                        else
-                          ..._select(
-                            'produto',
-                            'Nome do Produto',
-                            _produto,
-                            _produtosVacina,
-                            (v) => _produto = v,
-                            comSelecione: true,
-                          ),
-                        const SizedBox(height: 8),
-                        CampoTextoTopo(
-                          rotulo: 'Quantidade de Animais por Categoria',
-                          corRotulo: _corRotulo,
-                          controller: _qtdeController,
-                          altura: _altura,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        ..._select(
-                          'categoria',
-                          'Categoria Animal',
-                          _categoria,
-                          _categorias,
-                          (v) => _categoria = v,
-                        ),
-                        const SizedBox(height: 12),
-                        _rotulo('Dose Aplicada'),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: CampoTextoTopo(
-                                rotulo: 'Volume',
-                                corRotulo: _corRotulo,
-                                controller: _volumeController,
-                                altura: _altura,
-                                dica: 'Ex: 5',
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                              ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      // teclado aberto: folga embaixo para o último campo
+                      // (ex.: Volume) subir acima do Confirmar
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        4,
+                        12,
+                        tecladoAberto ? 160 : 4,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ..._select('tipo', 'Tipo', _tipo, _tipos, (v) {
+                            // outro tipo: o produto escolhido deixa de valer
+                            if (v != null && v != _tipo) {
+                              _produto = null;
+                              _produtoController.clear();
+                              _tipo = v;
+                            }
+                          }),
+                          const SizedBox(height: 8),
+                          // Vacina: select; Vermífugo e Carrapaticida: digitado
+                          if (_produtoDigitado)
+                            CampoTextoTopo(
+                              key: ValueKey(_tipo),
+                              rotulo: 'Nome do Produto',
+                              corRotulo: _corRotulo,
+                              controller: _produtoController,
+                              altura: _altura,
+                              dica: _exemploProduto[_tipo],
+                              textCapitalization: TextCapitalization.words,
+                            )
+                          else
+                            ..._select(
+                              'produto',
+                              'Nome do Produto',
+                              _produto,
+                              _produtosVacina,
+                              (v) => _produto = v,
+                              comSelecione: true,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: _select(
-                                  'unidade',
-                                  'Unidade',
-                                  _unidade,
-                                  _unidades,
-                                  (v) => _unidade = v,
+                          const SizedBox(height: 8),
+                          CampoTextoTopo(
+                            rotulo: 'Quantidade de Animais por Categoria',
+                            corRotulo: _corRotulo,
+                            controller: _qtdeController,
+                            altura: _altura,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          ..._select(
+                            'categoria',
+                            'Categoria Animal',
+                            _categoria,
+                            _categorias,
+                            (v) => _categoria = v,
+                          ),
+                          const SizedBox(height: 12),
+                          _rotulo('Dose Aplicada'),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: CampoTextoTopo(
+                                  rotulo: 'Volume',
+                                  corRotulo: _corRotulo,
+                                  controller: _volumeController,
+                                  altura: _altura,
+                                  dica: 'Ex: 5',
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                  ],
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: SizedBox(
-                    height: 48,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _verde,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      onPressed: _confirmar,
-                      child: const Text(
-                        'Confirmar Aplicação',
-                        style: TextStyle(fontSize: 16, color: Colors.white),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: _select(
+                                    'unidade',
+                                    'Unidade',
+                                    _unidade,
+                                    _unidades,
+                                    (v) => _unidade = v,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _verde,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: _confirmar,
+                        child: const Text(
+                          'Confirmar Aplicação',
+                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           // (x) no canto: fecha sem criar nada
           Positioned(
-            top: -10,
-            right: -10,
+            top: 0,
+            right: 0,
             child: Material(
               color: _azulTitulo,
               shape: const CircleBorder(

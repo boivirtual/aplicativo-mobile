@@ -367,120 +367,125 @@ class _TratamentoModalState extends State<TratamentoModal> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
-                  child: Text(
-                    'Tratamento ${widget.numero}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18, color: _azulTitulo),
-                  ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    controller: _rolagem,
-                    // teclado aberto: folga embaixo para o último campo
-                    // (ex.: Volume) subir acima do Confirmar
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      4,
-                      12,
-                      tecladoAberto ? 160 : 4,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ..._listaMultipla(
-                          'Categoria Animal',
-                          _categorias,
-                          _categoriasMarcadas,
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CampoTextoTopo(
-                                rotulo: 'Qtde Animais',
-                                corRotulo: _corRotulo,
-                                controller: _qtdeController,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: CampoTextoTopo(
-                                rotulo: 'Id do Brinco',
-                                rotuloComplemento: '(opcional)',
-                                corRotulo: _corRotulo,
-                                controller: _brincoController,
-                                textCapitalization:
-                                    TextCapitalization.characters,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        ..._listaMultipla(
-                          'Sintomas',
-                          _sintomasOpcoes,
-                          _sintomasMarcados,
-                        ),
-                        const SizedBox(height: 12),
-                        CampoTextoTopo(
-                          rotulo: 'Tratamento Aplicado',
-                          corRotulo: _corRotulo,
-                          controller: _tratamentoController,
-                          dica: 'Ex: Pomada cicatrizante',
-                          // mais alto: várias linhas
-                          altura: null,
-                          linhas: 3,
-                          textCapitalization: TextCapitalization.sentences,
-                        ),
-                        const SizedBox(height: 8),
-                        _campoResponsavel(),
-                        if (_responsavelAberto) _listaResponsavel(),
-                      ],
+          // folga em cima e à direita: o (x) fica inteiro dentro da área
+          // que aceita toque (antes só um quarto dele respondia)
+          Padding(
+            padding: const EdgeInsets.only(top: 10, right: 10),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 44, 6),
+                    child: Text(
+                      'Tratamento ${widget.numero}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18, color: _azulTitulo),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: SizedBox(
-                    height: 48,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _verde,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      controller: _rolagem,
+                      // teclado aberto: folga embaixo para o último campo
+                      // (ex.: Volume) subir acima do Confirmar
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        4,
+                        12,
+                        tecladoAberto ? 160 : 4,
                       ),
-                      onPressed: _confirmar,
-                      child: const Text(
-                        'Confirmar Tratamento',
-                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ..._listaMultipla(
+                            'Categoria Animal',
+                            _categorias,
+                            _categoriasMarcadas,
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: CampoTextoTopo(
+                                  rotulo: 'Qtde Animais',
+                                  corRotulo: _corRotulo,
+                                  controller: _qtdeController,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: CampoTextoTopo(
+                                  rotulo: 'Id do Brinco',
+                                  rotuloComplemento: '(opcional)',
+                                  corRotulo: _corRotulo,
+                                  controller: _brincoController,
+                                  textCapitalization:
+                                      TextCapitalization.characters,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          ..._listaMultipla(
+                            'Sintomas',
+                            _sintomasOpcoes,
+                            _sintomasMarcados,
+                          ),
+                          const SizedBox(height: 12),
+                          CampoTextoTopo(
+                            rotulo: 'Tratamento Aplicado',
+                            corRotulo: _corRotulo,
+                            controller: _tratamentoController,
+                            dica: 'Ex: Pomada cicatrizante',
+                            // mais alto: várias linhas
+                            altura: null,
+                            linhas: 3,
+                            textCapitalization: TextCapitalization.sentences,
+                          ),
+                          const SizedBox(height: 8),
+                          _campoResponsavel(),
+                          if (_responsavelAberto) _listaResponsavel(),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _verde,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: _confirmar,
+                        child: const Text(
+                          'Confirmar Tratamento',
+                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           // (x) no canto: fecha sem criar nada
           Positioned(
-            top: -10,
-            right: -10,
+            top: 0,
+            right: 0,
             child: Material(
               color: _azulTitulo,
               shape: const CircleBorder(

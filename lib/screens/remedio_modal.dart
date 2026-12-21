@@ -757,226 +757,232 @@ class _RemedioModalState extends State<RemedioModal> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(12, 14, 44, 6),
-                    child: Text(
-                      'Aplicação de Remédio(s)',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 18, color: _azulTitulo),
-                    ),
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      controller: _rolagem,
-                      padding: EdgeInsets.fromLTRB(
-                        12,
-                        4,
-                        12,
-                        tecladoAberto ? 160 : 4,
+            // folga em cima e à direita: o (x) fica inteiro dentro da área
+            // que aceita toque (antes só um quarto dele respondia)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, right: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(12, 14, 44, 6),
+                      child: Text(
+                        'Aplicação de Remédio(s)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 18, color: _azulTitulo),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _tituloGrupo('Categoria'),
-                          _select(
-                            'Categoria Animal',
-                            _categorias,
-                            valor: _categoria,
-                            aoEscolher: (v) => _categoria = v,
-                            habilitado: !_categoriaTravada,
-                          ),
-                          const SizedBox(height: 12),
-                          // travados: acinzentados, como o select da Categoria
-                          Opacity(
-                            opacity: _categoriaTravada ? 0.5 : 1,
-                            child: Row(
+                    ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        controller: _rolagem,
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          4,
+                          12,
+                          tecladoAberto ? 160 : 4,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _tituloGrupo('Categoria'),
+                            _select(
+                              'Categoria Animal',
+                              _categorias,
+                              valor: _categoria,
+                              aoEscolher: (v) => _categoria = v,
+                              habilitado: !_categoriaTravada,
+                            ),
+                            const SizedBox(height: 12),
+                            // travados: acinzentados, como o select da Categoria
+                            Opacity(
+                              opacity: _categoriaTravada ? 0.5 : 1,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _daVez(
+                                      'Qtde Animais',
+                                      CampoTextoTopo(
+                                        rotulo: 'Qtde Animais',
+                                        corRotulo: _corRotulo,
+                                        controller: _qtdeController,
+                                        onTap: _fecharSelect,
+                                        enabled: !_categoriaTravada,
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                        ],
+                                        // o Id do Brinco aparece/some conforme a qtde
+                                        onChanged: (_) => setState(() {}),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  // só com 1 animal; ao lado da Qtde, não obrigatório
+                                  Expanded(
+                                    child: _qtde == 1
+                                        ? CampoTextoTopo(
+                                            rotulo: 'Id do Brinco',
+                                            rotuloComplemento: '(opcional)',
+                                            corRotulo: _corRotulo,
+                                            controller: _brincoController,
+                                            onTap: _fecharSelect,
+                                            enabled: !_categoriaTravada,
+                                            textCapitalization:
+                                                TextCapitalization.characters,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            _tituloGrupo(
+                              _editando == null
+                                  ? 'Remédio(s)'
+                                  : 'Remédio(s) — editando',
+                            ),
+                            _select(
+                              'Tipo',
+                              _tipos,
+                              valor: _tipo,
+                              aoEscolher: _escolherTipo,
+                            ),
+                            const SizedBox(height: 12),
+                            // Nome do Produto: na Vacina, select das vacinas; nos
+                            // outros tipos, digitado
+                            if (_tipo == 'Vacina')
+                              _select(
+                                'Nome do Produto',
+                                _vacinas,
+                                valor: _produtoController.text.isEmpty
+                                    ? null
+                                    : _produtoController.text,
+                                aoEscolher: (v) => _produtoController.text = v,
+                              )
+                            else
+                              _daVez(
+                                'Nome do Produto',
+                                CampoTextoTopo(
+                                  rotulo: 'Nome do Produto',
+                                  corRotulo: _corRotulo,
+                                  controller: _produtoController,
+                                  onTap: _fecharSelect,
+                                  textCapitalization:
+                                      TextCapitalization.characters,
+                                ),
+                              ),
+                            // Sintomas: só no Medicamento
+                            if (_tipo == 'Medicamento') ...[
+                              const SizedBox(height: 12),
+                              _select(
+                                'Sintomas',
+                                _sintomas,
+                                marcados: _sintomasMarcados,
+                              ),
+                              // marcou "Outro": digita qual é o sintoma
+                              if (_pedeSintomaOutro) ...[
+                                const SizedBox(height: 12),
+                                _daVez(
+                                  'Qual Sintoma?',
+                                  CampoTextoTopo(
+                                    rotulo: 'Qual Sintoma?',
+                                    corRotulo: _corRotulo,
+                                    controller: _sintomaOutroController,
+                                    onTap: _fecharSelect,
+                                    textCapitalization:
+                                        TextCapitalization.sentences,
+                                  ),
+                                ),
+                              ],
+                            ],
+                            const SizedBox(height: 12),
+                            Row(
+                              key: _chaveDose,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
                                   child: _daVez(
-                                    'Qtde Animais',
+                                    'Dose Aplicada',
                                     CampoTextoTopo(
-                                      rotulo: 'Qtde Animais',
+                                      rotulo: 'Dose Aplicada',
                                       corRotulo: _corRotulo,
-                                      controller: _qtdeController,
+                                      controller: _doseController,
                                       onTap: _fecharSelect,
-                                      enabled: !_categoriaTravada,
-                                      keyboardType: TextInputType.number,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
                                       inputFormatters: [
-                                        FilteringTextInputFormatter.digitsOnly,
+                                        FilteringTextInputFormatter.allow(
+                                          RegExp(r'[0-9,]'),
+                                        ),
                                       ],
-                                      // o Id do Brinco aparece/some conforme a qtde
-                                      onChanged: (_) => setState(() {}),
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                // só com 1 animal; ao lado da Qtde, não obrigatório
                                 Expanded(
-                                  child: _qtde == 1
-                                      ? CampoTextoTopo(
-                                          rotulo: 'Id do Brinco',
-                                          rotuloComplemento: '(opcional)',
-                                          corRotulo: _corRotulo,
-                                          controller: _brincoController,
-                                          onTap: _fecharSelect,
-                                          enabled: !_categoriaTravada,
-                                          textCapitalization:
-                                              TextCapitalization.characters,
-                                        )
-                                      : const SizedBox.shrink(),
+                                  child: _select(
+                                    'Unidade',
+                                    _unidades,
+                                    valor: _unidade,
+                                    aoEscolher: (v) => _unidade = v,
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 18),
-                          _tituloGrupo(
-                            _editando == null
-                                ? 'Remédio(s)'
-                                : 'Remédio(s) — editando',
-                          ),
-                          _select(
-                            'Tipo',
-                            _tipos,
-                            valor: _tipo,
-                            aoEscolher: _escolherTipo,
-                          ),
-                          const SizedBox(height: 12),
-                          // Nome do Produto: na Vacina, select das vacinas; nos
-                          // outros tipos, digitado
-                          if (_tipo == 'Vacina')
-                            _select(
-                              'Nome do Produto',
-                              _vacinas,
-                              valor: _produtoController.text.isEmpty
-                                  ? null
-                                  : _produtoController.text,
-                              aoEscolher: (v) => _produtoController.text = v,
-                            )
-                          else
-                            _daVez(
-                              'Nome do Produto',
-                              CampoTextoTopo(
-                                rotulo: 'Nome do Produto',
-                                corRotulo: _corRotulo,
-                                controller: _produtoController,
-                                onTap: _fecharSelect,
-                                textCapitalization:
-                                    TextCapitalization.characters,
+                            const SizedBox(height: 14),
+                            // editando um remédio da lista: Confirmar Edição / Cancelar
+                            if (_editando != null)
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _botaoGuardar(
+                                      'Confirmar Edição',
+                                      _confirmarEdicao,
+                                      cor: _azulBotao,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: _botaoGuardar(
+                                      'Cancelar',
+                                      () => setState(_sairDaEdicao),
+                                      cor: const Color(0xFFE9ECEF),
+                                      corTexto: const Color(0xFF333333),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              // Confirmar (verde, btn-success): guarda o remédio na lista e limpa
+                              // os campos para o próximo; sempre ativo — faltando campo, marca em
+                              // vermelho. Para encerrar, o (x) do canto.
+                              _botaoGuardar(
+                                'Confirmar',
+                                _guardarEOutro,
+                                cor: _verde,
                               ),
-                            ),
-                          // Sintomas: só no Medicamento
-                          if (_tipo == 'Medicamento') ...[
-                            const SizedBox(height: 12),
-                            _select(
-                              'Sintomas',
-                              _sintomas,
-                              marcados: _sintomasMarcados,
-                            ),
-                            // marcou "Outro": digita qual é o sintoma
-                            if (_pedeSintomaOutro) ...[
-                              const SizedBox(height: 12),
-                              _daVez(
-                                'Qual Sintoma?',
-                                CampoTextoTopo(
-                                  rotulo: 'Qual Sintoma?',
-                                  corRotulo: _corRotulo,
-                                  controller: _sintomaOutroController,
-                                  onTap: _fecharSelect,
-                                  textCapitalization:
-                                      TextCapitalization.sentences,
-                                ),
-                              ),
-                            ],
+                            if (_aplicacoes.isNotEmpty) _listaAplicacoes(),
                           ],
-                          const SizedBox(height: 12),
-                          Row(
-                            key: _chaveDose,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _daVez(
-                                  'Dose Aplicada',
-                                  CampoTextoTopo(
-                                    rotulo: 'Dose Aplicada',
-                                    corRotulo: _corRotulo,
-                                    controller: _doseController,
-                                    onTap: _fecharSelect,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.allow(
-                                        RegExp(r'[0-9,]'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _select(
-                                  'Unidade',
-                                  _unidades,
-                                  valor: _unidade,
-                                  aoEscolher: (v) => _unidade = v,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          // editando um remédio da lista: Confirmar Edição / Cancelar
-                          if (_editando != null)
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _botaoGuardar(
-                                    'Confirmar Edição',
-                                    _confirmarEdicao,
-                                    cor: _azulBotao,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _botaoGuardar(
-                                    'Cancelar',
-                                    () => setState(_sairDaEdicao),
-                                    cor: const Color(0xFFE9ECEF),
-                                    corTexto: const Color(0xFF333333),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            // Confirmar (verde, btn-success): guarda o remédio na lista e limpa
-                            // os campos para o próximo; sempre ativo — faltando campo, marca em
-                            // vermelho. Para encerrar, o (x) do canto.
-                            _botaoGuardar(
-                              'Confirmar',
-                              _guardarEOutro,
-                              cor: _verde,
-                            ),
-                          if (_aplicacoes.isNotEmpty) _listaAplicacoes(),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             // (x) no canto: fecha sem guardar os campos da tela
             Positioned(
-              top: -10,
-              right: -10,
+              top: 0,
+              right: 0,
               child: Material(
                 color: _azulTitulo,
                 shape: const CircleBorder(

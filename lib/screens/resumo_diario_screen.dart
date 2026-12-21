@@ -3307,9 +3307,15 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     final quando = hoje ? 'Hoje' : 'No dia ${_formatar(_data)}';
     final pesados = _animaisPesados;
     return [
-      // a pesagem do dia vira um card para confirmar (obrigatório para o
-      // Próximo), como as atividades
-      const SizedBox(height: 4),
+      // a pergunta primeiro; embaixo, os cards (a pesagem do dia é o
+      // primeiro, obrigatório para o Próximo)
+      Padding(
+        padding: const EdgeInsets.fromLTRB(0, 4, 0, 10),
+        child: Text(
+          'Quais atividades foram realizadas?',
+          style: _negrito(17, _corRotulo).copyWith(height: 1.5),
+        ),
+      ),
       _cardSecao1(
         pesados > 0
             ? '$quando pesamos $pesados '

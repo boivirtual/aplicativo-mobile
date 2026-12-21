@@ -3216,7 +3216,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             // "Hoje" (dia passado: a data) e, embaixo, uma atividade por
             // tópico, com a palavra-chave como link para o programa
             Text(
-              hoje ? 'Hoje' : _formatar(_data),
+              hoje ? 'Hoje' : 'Em ${_formatar(_data)}',
               style: _textoMedio(17, _corRotulo),
             ),
             const SizedBox(height: 6),

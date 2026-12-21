@@ -3319,8 +3319,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       _cardSecao1(
         pesados > 0
             ? '$quando pesamos $pesados '
-                  '${pesados == 1 ? 'animal' : 'animais'}. Confirma?'
-            : '$quando não pesamos animais. Confirma?',
+                  '${pesados == 1 ? 'animal' : 'animais'}.'
+            : '$quando não pesamos animais.',
         Icons.monitor_weight_outlined,
         _pesagemConfirmada,
         (v) => setState(() => _pesagemConfirmada = v),

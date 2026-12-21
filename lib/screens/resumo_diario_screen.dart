@@ -935,7 +935,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         // sem valor em negrito
         if (a.mudouPasto) 'mudei_pasto': ('Trocamos animais de pasto', '', ''),
         if (a.nutricao)
-          'nutricao': ('Distribuímos Nutrição nos Cochos', '', ''),
+          'nutricao': ('Distribuímos nutrição', '', ''),
         // quantidade em negrito na frente, singular ou plural
         if (a.nascimentos > 0)
           'nascimento': (
@@ -1862,11 +1862,10 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
                 const TextSpan(text: ' os dados On-Line?\n\n'),
                 const TextSpan(
                   text:
-                      'Se algum usuário ainda não enviou os dados do '
-                      'celular, eles ',
+                      'O que não foi enviado ',
                 ),
                 TextSpan(
-                  text: 'não entrarão neste resumo',
+                  text: 'ficará fora do resumo',
                   style: _textoForte(15, Colors.black87),
                 ),
                 const TextSpan(text: '.'),
@@ -3166,12 +3165,12 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Seção 2: como cada atividade sem registro no dia aparece na conversa
   /// (texto normal + a palavra que vira link para o programa).
   static const _frasesNaoRegistradas = <String, (String, String)>{
-    'choveu': ('não ', 'Choveu'),
-    'mudei_pasto': ('os animais estão nos mesmos ', 'Pastos'),
-    'nutricao': ('ninguém distribuiu ', 'Nutrição'),
-    'nascimento': ('não houve ', 'Nascimentos'),
-    'aborto_natimorto': ('nenhum animal ', 'Abortou/Natimorto'),
-    'morte': ('nenhum animal ', 'Morreu'),
+    'choveu': ('Não ', 'Choveu'),
+    'mudei_pasto': ('Não mudamos animais de ', 'Pasto'),
+    'nutricao': ('Não distribuímos ', 'Nutrição'),
+    'nascimento': ('Não houve ', 'Nascimento'),
+    'aborto_natimorto': ('Não houve ', 'Aborto/Natimorto'),
+    'morte': ('Não houve ', 'Morte'),
   };
 
   /// Seção 2 — "Atividades NÃO Registradas": uma conversa com o usuário
@@ -3210,33 +3209,53 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
           children: [
             Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
             const SizedBox(height: 10),
-            Text.rich(
-              TextSpan(
-                style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
-                children: [
-                  // dia passado: a data no lugar do "Hoje"
-                  TextSpan(
-                    text: hoje ? 'Hoje ' : 'No dia ${_formatar(_data)} ',
-                  ),
-                  for (var i = 0; i < chaves.length; i++) ...[
-                    if (i > 0) const TextSpan(text: ', '),
-                    TextSpan(text: _frasesNaoRegistradas[chaves[i]]!.$1),
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.baseline,
-                      baseline: TextBaseline.alphabetic,
-                      child: GestureDetector(
-                        onTap: () => _abrirPrograma(chaves[i]),
-                        child: Text(
-                          _frasesNaoRegistradas[chaves[i]]!.$2,
-                          style: link,
+            // "Hoje" (dia passado: a data) e, embaixo, uma atividade por
+            // tópico, com a palavra-chave como link para o programa
+            Text(
+              hoje ? 'Hoje' : 'No dia ${_formatar(_data)}',
+              style: _textoMedio(17, _corRotulo),
+            ),
+            const SizedBox(height: 6),
+            for (final chave in chaves)
+              Padding(
+                padding: const EdgeInsets.only(left: 6, bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '•  ',
+                      style: _textoMedio(
+                        17,
+                        _corRotulo,
+                      ).copyWith(height: 1.5),
+                    ),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          style: _textoMedio(
+                            17,
+                            _corRotulo,
+                          ).copyWith(height: 1.5),
+                          children: [
+                            TextSpan(text: _frasesNaoRegistradas[chave]!.$1),
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.baseline,
+                              baseline: TextBaseline.alphabetic,
+                              child: GestureDetector(
+                                onTap: () => _abrirPrograma(chave),
+                                child: Text(
+                                  _frasesNaoRegistradas[chave]!.$2,
+                                  style: link,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ],
-                  const TextSpan(text: '.'),
-                ],
+                ),
               ),
-            ),
             const SizedBox(height: 24),
             Text(
               'Você Confirma todas as afirmativas acima?',
@@ -4574,7 +4593,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
 
   /// Card do tamanho do conteúdo ([ajustado], Seção 1): o texto fica
   /// sempre numa linha só — se não couber, a fonte encolhe um pouco em vez
-  /// de quebrar (ex.: Distribuímos Nutrição nos Cochos).
+  /// de quebrar (ex.: Distribuímos nutrição).
   static Widget _umaLinha(bool ajustado, Widget texto) => ajustado
       ? FittedBox(
           fit: BoxFit.scaleDown,

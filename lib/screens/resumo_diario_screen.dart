@@ -816,8 +816,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
 
   /// Seção 4 pronta para o Próximo: a pesagem do dia confirmada e alguma
   /// atividade (ou "Nenhuma das Atividades") marcada.
-  bool get _secao4Completa =>
-      _pesagemConfirmada && _curralMarcadas.isNotEmpty;
+  bool get _secao4Completa => _pesagemConfirmada && _curralMarcadas.isNotEmpty;
 
   /// Card da pesagem do dia ("Hoje pesamos N animais. Confirma?") marcado.
   /// Volta a desmarcar se a quantidade de pesados mudar.

@@ -3307,25 +3307,52 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     final quando = hoje ? 'Hoje' : _formatar(_data);
     final pesados = _animaisPesados;
     return [
-      // a pergunta primeiro; embaixo, os cards (a pesagem do dia é o
-      // primeiro, obrigatório para o Próximo)
+      // a pesagem do dia como informação (sem card) e, na frente, o card
+      // "Confirma?" — obrigatório: o Próximo avisa se não foi confirmada
       Padding(
-        padding: const EdgeInsets.fromLTRB(0, 4, 0, 10),
+        padding: const EdgeInsets.fromLTRB(0, 4, 0, 14),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              pesados > 0
+                  ? '$quando pesamos $pesados '
+                        '${pesados == 1 ? 'animal' : 'animais'}.'
+                  : '$quando não pesamos animais.',
+              style: _textoMedio(17, _corRotulo),
+            ),
+            _linhaMarcar(
+              'Confirma?',
+              Icons.check_circle_outline,
+              _pesagemConfirmada,
+              (v) => setState(() => _pesagemConfirmada = v),
+              // mesmo visual dos cards das atividades
+              valor: '',
+              semCaixa: true,
+              fundo: const Color(0xFFF9FCFF),
+              fundoMarcado: const Color(0xFFCFE5FA),
+              ajustado: true,
+              semBorda: true,
+              recuo: 6,
+              acao: SizedBox(
+                width: 28,
+                child: _pesagemConfirmada
+                    ? Icon(Icons.check, color: Colors.green[600], size: 28)
+                    : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
         child: Text(
-          'Quais atividades foram realizadas?',
+          'Quais outras atividades foram realizadas?',
           style: _negrito(17, _corRotulo).copyWith(height: 1.5),
         ),
       ),
-      _cardSecao1(
-        pesados > 0
-            ? '$quando pesamos $pesados '
-                  '${pesados == 1 ? 'animal' : 'animais'}.'
-            : '$quando não pesamos animais.',
-        Icons.monitor_weight_outlined,
-        _pesagemConfirmada,
-        (v) => setState(() => _pesagemConfirmada = v),
-      ),
-      const SizedBox(height: 8),
       // cards das atividades, no padrão da Seção 1
       // "Nenhuma das Atividades" fica escondida enquanto tiver alguma atividade
       // marcada (evita apagar tudo num toque sem querer); desmarcou todas, volta

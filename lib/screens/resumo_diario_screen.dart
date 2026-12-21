@@ -934,8 +934,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         if (chuva != null) 'choveu': ('Choveu ', '${_mm(chuva)} mm', ''),
         // sem valor em negrito
         if (a.mudouPasto) 'mudei_pasto': ('Trocamos animais de pasto', '', ''),
-        if (a.nutricao)
-          'nutricao': ('Distribuímos nutrição', '', ''),
+        if (a.nutricao) 'nutricao': ('Distribuímos nutrição', '', ''),
         // quantidade em negrito na frente, singular ou plural
         if (a.nascimentos > 0)
           'nascimento': (
@@ -1860,10 +1859,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
                   style: _textoForte(15, Colors.black87),
                 ),
                 const TextSpan(text: ' os dados On-Line?\n\n'),
-                const TextSpan(
-                  text:
-                      'O que não foi enviado ',
-                ),
+                const TextSpan(text: 'O que não foi enviado '),
                 TextSpan(
                   text: 'ficará fora do resumo',
                   style: _textoForte(15, Colors.black87),
@@ -3224,10 +3220,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
                   children: [
                     Text(
                       '•  ',
-                      style: _textoMedio(
-                        17,
-                        _corRotulo,
-                      ).copyWith(height: 1.5),
+                      style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
                     ),
                     Expanded(
                       child: Text.rich(
@@ -3378,11 +3371,13 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
-          const SizedBox(height: 10),
           Text(
             'Agora vamos para a Fábrica de Ração!',
             style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
+          ),
+          Text(
+            'Alguma mistura feita hoje?',
+            style: _negrito(17, _corRotulo).copyWith(height: 1.5),
           ),
         ],
       ),
@@ -3422,8 +3417,6 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
-          const SizedBox(height: 10),
           // pendentes do último resumo: primeiro confirmar um a um
           if (_pendentes.isNotEmpty)
             Text(
@@ -3442,7 +3435,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
               _pendentesTrazidos > 0
                   ? 'Quais outros serviços foram necessários hoje?'
                   : 'Quais os serviços foram necessários hoje?',
-              style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
+              style: _negrito(17, _corRotulo).copyWith(height: 1.5),
             ),
         ],
       ),
@@ -3490,11 +3483,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
-          const SizedBox(height: 10),
           Text(
             'O que precisa ser comprado ou reposto?',
-            style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
+            style: _negrito(17, _corRotulo).copyWith(height: 1.5),
           ),
         ],
       ),
@@ -3532,11 +3523,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
-          const SizedBox(height: 10),
           Text(
             'Quais produtos chegaram ou saíram da fazenda hoje?',
-            style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
+            style: _negrito(17, _corRotulo).copyWith(height: 1.5),
           ),
         ],
       ),
@@ -3576,12 +3565,9 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
-          const SizedBox(height: 10),
           Text(
-            'Me conta mais sobre o uso de máquinas, sobre a equipe ou alguma '
-            'observação que você queira informar.',
-            style: _textoMedio(17, _corRotulo).copyWith(height: 1.5),
+            'Mais alguma informação hoje?',
+            style: _negrito(17, _corRotulo).copyWith(height: 1.5),
           ),
         ],
       ),

@@ -814,11 +814,11 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Quantos remédios estão na lista do modal (aparece no card).
   int get _qtdeRemedios => (_remedio?['aplicacoes'] as List?)?.length ?? 0;
 
-  /// Seção 4 pronta para o Próximo: a pesagem do dia confirmada e alguma
-  /// atividade (ou "Nenhuma das Atividades") marcada.
-  bool get _secao4Completa => _pesagemConfirmada && _curralMarcadas.isNotEmpty;
+  /// Seção 4: o Próximo acende com alguma atividade (ou "Nenhuma das
+  /// Atividades") marcada; a pesagem sem o "Confirma?" é avisada no toque.
+  bool get _secao4Completa => _curralMarcadas.isNotEmpty;
 
-  /// Card da pesagem do dia ("Hoje pesamos N animais. Confirma?") marcado.
+  /// "Confirma?" da pesagem do dia marcado (obrigatório para seguir).
   /// Volta a desmarcar se a quantidade de pesados mudar.
   bool _pesagemConfirmada = false;
 
@@ -2160,6 +2160,11 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       // Atividades do Curral: alguma atividade marcada (o Próximo fica
       // desativado até isso)
       if (!_secao4Completa) return;
+      // a pesagem do dia tem que ser confirmada
+      if (!_pesagemConfirmada) {
+        await AppAlert.erro(context, 'Confirme a pesagem do dia.');
+        return;
+      }
       setState(() => _secao = 5);
       return;
     }

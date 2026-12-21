@@ -814,9 +814,14 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// Quantos remédios estão na lista do modal (aparece no card).
   int get _qtdeRemedios => (_remedio?['aplicacoes'] as List?)?.length ?? 0;
 
-  /// Seção 4 pronta para o Próximo: alguma atividade (ou "Nenhuma das
-  /// Atividades") marcada.
-  bool get _secao4Completa => _curralMarcadas.isNotEmpty;
+  /// Seção 4 pronta para o Próximo: a pesagem do dia confirmada e alguma
+  /// atividade (ou "Nenhuma das Atividades") marcada.
+  bool get _secao4Completa =>
+      _pesagemConfirmada && _curralMarcadas.isNotEmpty;
+
+  /// Card da pesagem do dia ("Hoje pesamos N animais. Confirma?") marcado.
+  /// Volta a desmarcar se a quantidade de pesados mudar.
+  bool _pesagemConfirmada = false;
 
   /// Card "Aplicamos Remédio(s)": abre o modal (com o que já foi informado,
   /// se tiver). Ao fechar (Encerrar ou x) vale a lista do modal: com remédios
@@ -923,6 +928,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     final chave = '$fazenda|${_formatar(data)}';
     setState(() {
       _atividadesDia = a;
+      // a quantidade de pesados mudou: a pesagem tem que ser confirmada de novo
+      if (a.pesados != _animaisPesados) _pesagemConfirmada = false;
       _animaisPesados = a.pesados;
       _nutricoesDia = a.nutricoes;
       _pastosAlteradosDia = a.pastosAlterados;
@@ -968,6 +975,8 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
       // tudo igual, a Seção 2 também vem confirmada
       if (_aplicarResumoSalvo && _resumoSalvo != null) {
         _aplicarResumoSalvo = false;
+        // resumo já gravado: a pesagem já tinha sido confirmada
+        _pesagemConfirmada = true;
         if (_marcarDoResumoSalvo(a) &&
             _resumoSalvo!['confirmou_nao_registradas'] == 'S') {
           _secao2Confirmada = true;
@@ -3299,40 +3308,27 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     final quando = hoje ? 'Hoje' : 'No dia ${_formatar(_data)}';
     final pesados = _animaisPesados;
     return [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(0, 4, 0, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$_primeiroNome!', style: _negrito(19, _corRotulo)),
-            const SizedBox(height: 10),
-            Text.rich(
-              TextSpan(
-                // mesmo peso do "Me conta mais clicando nas Atividades..."
-                style: _negrito(17, _corRotulo).copyWith(height: 1.5),
-                children: pesados > 0
-                    ? [
-                        TextSpan(text: '$quando pesamos '),
-                        TextSpan(text: '$pesados'),
-                        TextSpan(
-                          text: ' ${pesados == 1 ? 'animal' : 'animais'}.',
-                        ),
-                      ]
-                    : [TextSpan(text: '$quando não pesamos animais.')],
-              ),
-            ),
-          ],
-        ),
+      // a pesagem do dia vira um card para confirmar (obrigatório para o
+      // Próximo), como as atividades
+      const SizedBox(height: 4),
+      _cardSecao1(
+        pesados > 0
+            ? '$quando pesamos $pesados '
+                  '${pesados == 1 ? 'animal' : 'animais'}. Confirma?'
+            : '$quando não pesamos animais. Confirma?',
+        Icons.monitor_weight_outlined,
+        _pesagemConfirmada,
+        (v) => setState(() => _pesagemConfirmada = v),
       ),
-      // cards das atividades, no padrão da Seção 1
+      const SizedBox(height: 16),
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(
-          'Me conta mais clicando nas Atividades para Confirmar!',
-          // sem o negrito (a frase de cima é que fica em destaque)
-          style: _textoMedio(14, _corRotulo),
+          'Quais outras atividades foram realizadas?',
+          style: _negrito(17, _corRotulo).copyWith(height: 1.5),
         ),
       ),
+      // cards das atividades, no padrão da Seção 1
       // "Nenhuma das Atividades" fica escondida enquanto tiver alguma atividade
       // marcada (evita apagar tudo num toque sem querer); desmarcou todas, volta
       for (final a in _atividadesCurralDia)
@@ -4308,6 +4304,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
     _obsLiberada = false;
     _curralMarcadas.clear();
     _remedio = null;
+    _pesagemConfirmada = false;
     _outrasAtividadesController.clear();
     _nenhumaMistura = false;
     _misturas = [];

@@ -3325,14 +3325,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
         _pesagemConfirmada,
         (v) => setState(() => _pesagemConfirmada = v),
       ),
-      const SizedBox(height: 16),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(
-          'Quais outras atividades foram realizadas?',
-          style: _negrito(17, _corRotulo).copyWith(height: 1.5),
-        ),
-      ),
+      const SizedBox(height: 8),
       // cards das atividades, no padrão da Seção 1
       // "Nenhuma das Atividades" fica escondida enquanto tiver alguma atividade
       // marcada (evita apagar tudo num toque sem querer); desmarcou todas, volta

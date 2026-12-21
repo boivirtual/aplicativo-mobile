@@ -3216,7 +3216,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
             // "Hoje" (dia passado: a data) e, embaixo, uma atividade por
             // tópico, com a palavra-chave como link para o programa
             Text(
-              hoje ? 'Hoje' : 'No dia ${_formatar(_data)}',
+              hoje ? 'Hoje' : _formatar(_data),
               style: _textoMedio(17, _corRotulo),
             ),
             const SizedBox(height: 6),
@@ -3304,7 +3304,7 @@ class _ResumoDiarioScreenState extends State<ResumoDiarioScreen>
   /// na Seção 2, começando pela pesagem do dia.
   List<Widget> _conversaCurral() {
     final hoje = DateUtils.isSameDay(_data, _hoje());
-    final quando = hoje ? 'Hoje' : 'No dia ${_formatar(_data)}';
+    final quando = hoje ? 'Hoje' : _formatar(_data);
     final pesados = _animaisPesados;
     return [
       // a pergunta primeiro; embaixo, os cards (a pesagem do dia é o
